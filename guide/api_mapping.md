@@ -49,3 +49,7 @@ Read a saved run from its directory for further analysis.
 For `task="spot_capacity"`, supply an indexed capacity vector and reference labels in `obs["cell_type"]`. CytoSPACE estimates fractions with Seurat by default and may sample the same reference more than once. Tangram Refinement preserves cell-to-spot probabilities before constrained assignment.
 
 `result.refine_coordinates(segmentation)` returns experimental inferred coordinates. Only runs with local candidate scores support this operation. Check `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
+
+### External candidates
+
+Call `run.with_candidates(scores, semantics="similarity", axis="reference")` to create a separate run with labeled candidates. DataFrame rows must match reference IDs and columns must match spatial IDs. Use `axis="spatial"` for the transpose. Declare similarity, distance, probability or mass. Mark absent candidates with NaN. For repeated draws, this interface assumes a shared score per reference and spot. Preserve any native coordinates separately.
