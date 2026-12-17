@@ -17,4 +17,10 @@ Visium HD uses Bin2cell 0.3.5 to aggregate 2 µm bins by published cell membersh
 
 Use the same environment for your Jupyter kernel. Set SMK_RAW and SPATIALMAPKIT_DATA to a writable directory to reuse downloads. Install curl for range requests. The ATAC example also needs Rscript with Matrix and SeuratObject. Follow the original providers' data terms.
 
-[Quick start with Visium](visium.md).
+[Quick start with Visium](quick.md).
+
+## Optional Visium environments
+
+Use Python 3.11 for isolated model environments. Set `SMK_CYTOSPACE_PYTHON` to the interpreter with [CytoSPACE 1.1.0](https://github.com/digitalcytometry/CytoSPACE/tree/6dfc9bd37d8c52697d86d4affd144a427619c81a), NumPy below 2, pandas 2.1–2.2, datatable, Scanpy and OR-Tools 9.10.4067. Put Rscript with Seurat and dplyr on PATH for fraction estimation.
+
+Set `SMK_TANGRAM_REFINEMENT_PYTHON` to a refined-tangram 0.1.0 interpreter. For segmentation, install the stardist or cellpose extra, or set `SMK_SEGMENTATION_PYTHON` to an environment with the selected model. First use may download weights. The Visium notebook also uses tifffile, scikit-image and scikit-learn.

@@ -181,7 +181,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -203,7 +203,8 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium with inferred nuclear coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -250,7 +251,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -269,7 +270,12 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 </div>
 <p>Visium HD uses Bin2cell 0.3.5 to aggregate 2 µm bins by published cell membership. Allow several GB of free space for temporary Parquet files.</p>
 <p>Use the same environment for your Jupyter kernel. Set SMK_RAW and SPATIALMAPKIT_DATA to a writable directory to reuse downloads. Install curl for range requests. The ATAC example also needs Rscript with Matrix and SeuratObject. Follow the original providers’ data terms.</p>
-<p><a class="reference internal" href="visium.html"><span class="std std-doc">Quick start with Visium</span></a>.</p>
+<p><a class="reference internal" href="quick.html"><span class="std std-doc">Quick start with Visium</span></a>.</p>
+<section id="optional-visium-environments">
+<h2>Optional Visium environments<a class="headerlink" href="#optional-visium-environments" title="Link to this heading">¶</a></h2>
+<p>Use Python 3.11 for isolated model environments. Set <code class="docutils literal notranslate"><span class="pre">SMK_CYTOSPACE_PYTHON</span></code> to the interpreter with <a class="reference external" href="https://github.com/digitalcytometry/CytoSPACE/tree/6dfc9bd37d8c52697d86d4affd144a427619c81a">CytoSPACE 1.1.0</a>, NumPy below 2, pandas 2.1–2.2, datatable, Scanpy and OR-Tools 9.10.4067. Put Rscript with Seurat and dplyr on PATH for fraction estimation.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">SMK_TANGRAM_REFINEMENT_PYTHON</span></code> to a refined-tangram 0.1.0 interpreter. For segmentation, install the stardist or cellpose extra, or set <code class="docutils literal notranslate"><span class="pre">SMK_SEGMENTATION_PYTHON</span></code> to an environment with the selected model. First use may download weights. The Visium notebook also uses tifffile, scikit-image and scikit-learn.</p>
+</section>
 </section>
 
         </article>
@@ -315,8 +321,27 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Installation</a><ul>
+<li><a class="reference internal" href="#optional-visium-environments">Optional Visium environments</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

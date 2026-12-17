@@ -203,7 +203,8 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium with inferred nuclear coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -299,6 +300,11 @@
 <dd><p>Sum raw peak counts over explicit peak_id and gene pairs. Record the genome build.</p>
 </dd></dl>
 
+<section id="tissue-images-and-spot-capacity">
+<h2>Tissue images and spot capacity<a class="headerlink" href="#tissue-images-and-spot-capacity" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">smk.pp.segment_cells(spatial,</span> <span class="pre">method=&quot;stardist&quot;,</span> <span class="pre">image_key=&quot;hires&quot;)</span></code> accepts StarDist, <code class="docutils literal notranslate"><span class="pre">cellpose_sam</span></code>, <code class="docutils literal notranslate"><span class="pre">mask</span></code> (integer labels) or <code class="docutils literal notranslate"><span class="pre">centroids</span></code> (indexed x and y). Set <code class="docutils literal notranslate"><span class="pre">scale=1</span></code> for full-resolution pixels. For a crop, <code class="docutils literal notranslate"><span class="pre">origin</span></code> gives its upper-left corner in full-resolution pixels.</p>
+<p><code class="docutils literal notranslate"><span class="pre">smk.pp.estimate_cells_per_spot(spatial,</span> <span class="pre">method=&quot;cytospace&quot;)</span></code> returns indexed integer counts. CytoSPACE defaults to five cells per spot as a mean prior. Other choices include cell2spatial, cellmap, swot, tangram, spaotsc, segmentation, fixed and custom. Supply a total or a total estimator for relative distributions. Keep validation genes out of the input with <code class="docutils literal notranslate"><span class="pre">features</span></code>.</p>
+</section>
 </section>
 
         </article>
@@ -364,6 +370,7 @@
 <li><a class="reference internal" href="#spatialmapkit.pp.join_reference"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pp.join_reference()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.pp.aggregate_bins"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pp.aggregate_bins()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.pp.gene_activity"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pp.gene_activity()</span></code></a></li>
+<li><a class="reference internal" href="#tissue-images-and-spot-capacity">Tissue images and spot capacity</a></li>
 </ul>
 </li>
 </ul>

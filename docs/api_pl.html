@@ -203,7 +203,8 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium with inferred nuclear coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -281,6 +282,10 @@
 <dd><p>Align spatial IDs and coordinates, then draw measured and predicted values with shared per-feature scales.</p>
 </dd></dl>
 
+<section id="tissue-overlays">
+<h2>Tissue overlays<a class="headerlink" href="#tissue-overlays" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">smk.pl.segmentation(spatial,</span> <span class="pre">segmentation)</span></code> to inspect centroids, <code class="docutils literal notranslate"><span class="pre">smk.pl.capacity(spatial,</span> <span class="pre">capacity)</span></code> for spot counts and <code class="docutils literal notranslate"><span class="pre">smk.pl.spatial(refined,</span> <span class="pre">color=&quot;cell_type&quot;)</span></code> for inferred positions.</p>
+</section>
 </section>
 
         </article>
@@ -343,6 +348,7 @@
 <li><a class="reference internal" href="#spatialmapkit.pl.spatial"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pl.spatial()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.pl.composition"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pl.composition()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.pl.compare"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pl.compare()</span></code></a></li>
+<li><a class="reference internal" href="#tissue-overlays">Tissue overlays</a></li>
 </ul>
 </li>
 </ul>

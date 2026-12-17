@@ -31,3 +31,7 @@ print(prediction.obs["prediction_valid"].value_counts())
 Use `run.transfer(assay)` for a measurement table indexed by reference cell ID. Use `run.composition(key="cell_type")` for reference annotations. Keep the validity mask when exporting results. Locations with zero capacity have no prediction.
 
 [Map a tissue](visium.md) · [Transfer antibodies](protein.md) · [Browse API signatures](reference.md)
+
+## From tissue to nuclei
+
+Use the [Quick start](quick.md) for RNA-derived spot counts and [Visium](visium.md) for segmentation and inferred nuclear positions. In the latter workflow, select the image scale, estimate counts from nuclei, solve the spot assignment and call `result.refine_coordinates(segmentation)`. Retain spot resolution for comparison with measured RNA. After Bin2cell reconstruction each position represents one cell.

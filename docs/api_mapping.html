@@ -203,7 +203,8 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium with inferred nuclear coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -323,6 +324,11 @@
 <dd><p>Read a saved run from its directory for further analysis.</p>
 </dd></dl>
 
+<section id="spot-assignments">
+<h2>Spot assignments<a class="headerlink" href="#spot-assignments" title="Link to this heading">¶</a></h2>
+<p>For <code class="docutils literal notranslate"><span class="pre">task=&quot;spot_capacity&quot;</span></code>, supply an indexed capacity vector and reference labels in <code class="docutils literal notranslate"><span class="pre">obs[&quot;cell_type&quot;]</span></code>. CytoSPACE estimates fractions with Seurat by default and may sample the same reference more than once. Tangram Refinement preserves cell-to-spot probabilities before constrained assignment.</p>
+<p><code class="docutils literal notranslate"><span class="pre">result.refine_coordinates(segmentation)</span></code> returns experimental inferred coordinates. Only runs with local candidate scores support this operation. Check <code class="docutils literal notranslate"><span class="pre">location_status</span></code> and <code class="docutils literal notranslate"><span class="pre">attrs[&quot;unmatched_nuclei&quot;]</span></code>. A matched nucleus does not establish cell identity.</p>
+</section>
 </section>
 
         </article>
@@ -392,6 +398,7 @@
 <li><a class="reference internal" href="#spatialmapkit.MappingRun.composition"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.MappingRun.composition()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.MappingRun.write"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.MappingRun.write()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.io.read_result"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_result()</span></code></a></li>
+<li><a class="reference internal" href="#spot-assignments">Spot assignments</a></li>
 </ul>
 </li>
 </ul>

@@ -8,7 +8,7 @@ SpatialMapKit is a Python library for **single-cell to spatial mapping** and **p
 :gutter: 3
 
 ::::{grid-item-card} Map cells to tissue
-:link: visium
+:link: quick
 :link-type: doc
 :img-top: _static/home-visium.png
 
@@ -50,7 +50,7 @@ Choose the spatial unit and prepare your data.
 :link: tutorials
 :link-type: doc
 
-Follow eight examples with real tissue data.
+Follow nine examples with real tissue data.
 ::::
 
 ::::{grid-item-card} API reference

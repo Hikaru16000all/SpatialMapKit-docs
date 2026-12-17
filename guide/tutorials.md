@@ -6,9 +6,15 @@
 :gutter: 3
 
 :::{grid-item-card} Quick start · Visium
+:link: quick
+:link-type: doc
+:img-top: _static/quick-figure-2.png
+:::
+
+:::{grid-item-card} Visium with inferred nuclear coordinates
 :link: visium
 :link-type: doc
-:img-top: _static/visium-figure-2.png
+:img-top: _static/visium-figure-4.png
 :::
 
 :::{grid-item-card} Visium HD
@@ -65,7 +71,8 @@
 ```{toctree}
 :hidden:
 
-Quick start · Visium <visium>
+Quick start · Visium <quick>
+Visium with inferred nuclear coordinates <visium>
 Visium HD <hd>
 Stereo-seq <stereo>
 Xenium <xenium>

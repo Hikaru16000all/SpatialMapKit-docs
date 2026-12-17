@@ -203,7 +203,8 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Quick start · Visium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium with inferred nuclear coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -286,6 +287,10 @@
 <p>Use <code class="docutils literal notranslate"><span class="pre">run.transfer(assay)</span></code> for a measurement table indexed by reference cell ID. Use <code class="docutils literal notranslate"><span class="pre">run.composition(key=&quot;cell_type&quot;)</span></code> for reference annotations. Keep the validity mask when exporting results. Locations with zero capacity have no prediction.</p>
 <p><a class="reference internal" href="visium.html"><span class="std std-doc">Map a tissue</span></a> · <a class="reference internal" href="protein.html"><span class="std std-doc">Transfer antibodies</span></a> · <a class="reference internal" href="reference.html"><span class="std std-doc">Browse API signatures</span></a></p>
 </section>
+<section id="from-tissue-to-nuclei">
+<h2>From tissue to nuclei<a class="headerlink" href="#from-tissue-to-nuclei" title="Link to this heading">¶</a></h2>
+<p>Use the <a class="reference internal" href="quick.html"><span class="std std-doc">Quick start</span></a> for RNA-derived spot counts and <a class="reference internal" href="visium.html"><span class="std std-doc">Visium</span></a> for segmentation and inferred nuclear positions. In the latter workflow, select the image scale, estimate counts from nuclei, solve the spot assignment and call <code class="docutils literal notranslate"><span class="pre">result.refine_coordinates(segmentation)</span></code>. Retain spot resolution for comparison with measured RNA. After Bin2cell reconstruction each position represents one cell.</p>
+</section>
 </section>
 
         </article>
@@ -347,6 +352,7 @@
 <li><a class="reference internal" href="#start-with-a-spatial-unit">Start with a spatial unit</a></li>
 <li><a class="reference internal" href="#prepare-rna">Prepare RNA</a></li>
 <li><a class="reference internal" href="#reuse-the-assignment">Reuse the assignment</a></li>
+<li><a class="reference internal" href="#from-tissue-to-nuclei">From tissue to nuclei</a></li>
 </ul>
 </li>
 </ul>

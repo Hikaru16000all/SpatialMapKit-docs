@@ -43,3 +43,9 @@ Save inputs, assignments, provenance and any native scores to a new directory. K
 ```{py:function} spatialmapkit.io.read_result(path)
 Read a saved run from its directory for further analysis.
 ```
+
+## Spot assignments
+
+For `task="spot_capacity"`, supply an indexed capacity vector and reference labels in `obs["cell_type"]`. CytoSPACE estimates fractions with Seurat by default and may sample the same reference more than once. Tangram Refinement preserves cell-to-spot probabilities before constrained assignment.
+
+`result.refine_coordinates(segmentation)` returns experimental inferred coordinates. Only runs with local candidate scores support this operation. Check `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
