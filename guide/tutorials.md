@@ -10,7 +10,7 @@ Each tutorial starts with the original data and ends with a spatial result. See 
 
 **[Visium HD](hd.md)** · Reconstruct kidney cells with Bin2cell, map across samples and predict withheld RNA.
 
-**[Stereo-seq](stereo.md)** · Compare withheld Apod, Apoe and Cck in the mouse olfactory bulb at cell and neighborhood scales.
+**[Stereo-seq](stereo.md)** · Compare withheld Apoe, Apod and Pcp4 in the mouse olfactory bulb in individual segmented cells.
 
 **[Xenium](xenium.md)** · Reconstruct RNA inside native renal cell boundaries.
 
