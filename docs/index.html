@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=60a35295" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=43d3c0ab" />
     
     
 
@@ -181,7 +181,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -251,15 +251,16 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="spatialmapkit">
 <h1>SpatialMapKit<a class="headerlink" href="#spatialmapkit" title="Link to this heading">¶</a></h1>
-<p>Map single-cell RNA profiles to tissue locations using shared genes. Each assignment identifies its source cell, so you can trace an RNA reconstruction or a transferred measurement back to the reference.</p>
-<p><a class="reference internal" href="install.html"><span class="std std-doc">Installation</span></a> · <a class="reference internal" href="quick.html"><span class="std std-doc">Getting started</span></a> · <a class="reference internal" href="reference.html"><span class="std std-doc">API reference</span></a></p>
+<p>SpatialMapKit is a Python library for <strong>single-cell to spatial mapping</strong> and <strong>paired feature transfer</strong>. It uses shared RNA measurements to match reference cells to tissue spots or segmented cells.</p>
+<section id="key-applications">
+<h2>Key applications<a class="headerlink" href="#key-applications" title="Link to this heading">¶</a></h2>
 <div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
 <div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
 <div class="sd-col sd-d-flex-row docutils">
@@ -267,8 +268,11 @@
 <img alt="" class="sd-card-img-top" src="_images/visium-figure-2.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-Mapping</div>
-<p class="sd-card-text">Map P26 Xenium cells to Visium spots and reconstruct three withheld genes.</p>
+Map cells to tissue</div>
+<p class="sd-card-text">Assign multiple cells to each Visium spot or match individual segmented cells. Compare measured and reconstructed RNA for genes held out of mapping.</p>
+</div>
+<div class="sd-card-footer docutils">
+<p class="sd-card-text">Explore Visium →</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="visium.html"><span class="doc">Visium and Xenium in breast tissue</span></a></div>
 </div>
@@ -277,16 +281,54 @@ Mapping</div>
 <img alt="" class="sd-card-img-top" src="_images/protein-figure-2.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-Feature transfer</div>
-<p class="sd-card-text">Follow paired antibodies from reference cells into a kidney tumor field.</p>
+Transfer paired features</div>
+<p class="sd-card-text">Use the RNA map to transfer measurements paired with reference cells, including antibody counts and ATAC-derived gene activity.</p>
+</div>
+<div class="sd-card-footer docutils">
+<p class="sd-card-text">Explore protein transfer →</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="protein.html"><span class="doc">Protein transfer in renal carcinoma</span></a></div>
 </div>
 </div>
 </div>
-<p><a class="reference internal" href="tutorials.html"><span class="std std-doc">Explore all nine tutorials</span></a></p>
+</section>
+<section id="getting-started">
+<h2>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="install.html"><span class="std std-doc">Install SpatialMapKit</span></a> from an authorized checkout. Then <a class="reference internal" href="quick.html"><span class="std std-doc">run your first mapping</span></a> and trace a predicted antibody count back to its source cell in a kidney tumor.</p>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-3 sd-row-cols-lg-3 sd-g-2 sd-g-xs-2 sd-g-sm-2 sd-g-md-2 sd-g-lg-2 docutils">
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+User guide</div>
+<p class="sd-card-text">Choose the spatial unit and prepare your data.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="guide.html"><span class="doc">User guide</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Tutorials</div>
+<p class="sd-card-text">Follow nine examples with real tissue data.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials.html"><span class="doc">Tutorials</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+API reference</div>
+<p class="sd-card-text">Find classes, functions and parameters.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="reference.html"><span class="doc">API reference</span></a></div>
+</div>
+</div>
+</div>
 <div class="toctree-wrapper compound">
 </div>
+</section>
 </section>
 
         </article>
@@ -322,8 +364,28 @@ Feature transfer</div>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">SpatialMapKit</a><ul>
+<li><a class="reference internal" href="#key-applications">Key applications</a></li>
+<li><a class="reference internal" href="#getting-started">Getting started</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

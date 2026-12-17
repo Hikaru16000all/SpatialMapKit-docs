@@ -1,30 +1,65 @@
 # SpatialMapKit
 
-Map single-cell RNA profiles to tissue locations using shared genes. Each assignment identifies its source cell, so you can trace an RNA reconstruction or a transferred measurement back to the reference.
+SpatialMapKit is a Python library for **single-cell to spatial mapping** and **paired feature transfer**. It uses shared RNA measurements to match reference cells to tissue spots or segmented cells.
 
-[Installation](install.md) · [Getting started](quick.md) · [API reference](reference.md)
+## Key applications
 
-::::{grid} 1 1 2 2
+:::::{grid} 1 1 2 2
 :gutter: 3
 
-:::{grid-item-card} Mapping
+::::{grid-item-card} Map cells to tissue
 :link: visium
 :link-type: doc
 :img-top: _static/visium-figure-2.png
 
-Map P26 Xenium cells to Visium spots and reconstruct three withheld genes.
-:::
+Assign multiple cells to each Visium spot or match individual segmented cells. Compare measured and reconstructed RNA for genes held out of mapping.
 
-:::{grid-item-card} Feature transfer
+:::{card-footer}
+Explore Visium →
+:::
+::::
+
+::::{grid-item-card} Transfer paired features
 :link: protein
 :link-type: doc
 :img-top: _static/protein-figure-2.png
 
-Follow paired antibodies from reference cells into a kidney tumor field.
+Use the RNA map to transfer measurements paired with reference cells, including antibody counts and ATAC-derived gene activity.
+
+:::{card-footer}
+Explore protein transfer →
 :::
 ::::
+:::::
 
-[Explore all nine tutorials](tutorials.md)
+## Getting started
+
+[Install SpatialMapKit](install.md) from an authorized checkout. Then [run your first mapping](quick.md) and trace a predicted antibody count back to its source cell in a kidney tumor.
+
+:::::{grid} 1 1 3 3
+:gutter: 2
+
+::::{grid-item-card} User guide
+:link: guide
+:link-type: doc
+
+Choose the spatial unit and prepare your data.
+::::
+
+::::{grid-item-card} Tutorials
+:link: tutorials
+:link-type: doc
+
+Follow nine examples with real tissue data.
+::::
+
+::::{grid-item-card} API reference
+:link: reference
+:link-type: doc
+
+Find classes, functions and parameters.
+::::
+:::::
 
 ```{toctree}
 :hidden:
