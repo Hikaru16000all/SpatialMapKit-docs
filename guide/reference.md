@@ -9,6 +9,5 @@ api_mapping
 api_datasets
 api_pp
 api_pl
-api_bench
 api_methods
 ```

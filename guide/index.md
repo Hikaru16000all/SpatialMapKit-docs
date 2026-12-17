@@ -1,68 +1,30 @@
 # SpatialMapKit
 
-Map single-cell RNA profiles to tissue locations. Trace each assignment to its source cell, transfer linked measurements and compare methods on held-out observations.
+Map single-cell RNA profiles to tissue locations using shared genes. Each assignment identifies its source cell, so you can trace an RNA reconstruction or a transferred measurement back to the reference.
 
-![Coronal brain section with measured Hpca and Mbp RNA on registered capture sites](_static/brain.png)
-
-**Mouse brain · Visium**
-The curved bands of *Hpca* signal follow the hippocampal formation. *Mbp* highlights a different arc above it. The same tissue image sits beneath both measurements. [Explore the section](slice.md).
-
-## Paired measurements in tissue
+[Installation](install.md) · [Getting started](quick.md) · [API reference](reference.md)
 
 ::::{grid} 1 1 2 2
 :gutter: 3
 
-:::{grid-item-card} Protein · Kidney tumor
+:::{grid-item-card} Mapping
+:link: visium
+:link-type: doc
+:img-top: _static/visium-figure-1.png
+
+Locate a mouse brain field and assign two source cells per spot.
+:::
+
+:::{grid-item-card} Feature transfer
 :link: protein
 :link-type: doc
-:img-top: _static/renal-dapi.png
+:img-top: _static/protein-figure-2.png
 
-Trace CD45, CD68 and HLA-DR across the same DAPI field.
-:::
-
-:::{grid-item-card} ATAC · Embryonic mouse brain
-:link: atac
-:link-type: doc
-:img-top: _static/misar.png
-
-Compare three gene activity maps on the original H&E section.
+Follow paired antibodies from reference cells into a kidney tumor field.
 :::
 ::::
 
-## Documentation
-
-::::{grid} 1 1 2 2
-:gutter: 3
-
-:::{grid-item-card} Get started
-:link: install
-:link-type: doc
-
-Set up Python and check your installation.
-:::
-
-:::{grid-item-card} User guide
-:link: guide
-:link-type: doc
-
-Choose a spatial unit and prepare two AnnData objects.
-:::
-
-:::{grid-item-card} Tutorials
-:link: tutorials
-:link-type: doc
-
-Explore tissue sections, paired measurements and benchmarks.
-:::
-
-:::{grid-item-card} API reference
-:link: reference
-:link-type: doc
-
-Find parameters and return values by module.
-:::
-::::
-
+[Explore all nine tutorials](tutorials.md)
 
 ```{toctree}
 :hidden:

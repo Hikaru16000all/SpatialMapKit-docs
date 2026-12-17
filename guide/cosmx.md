@@ -1,32 +1,156 @@
-# Register a CosMx lung cancer field
+# CosMx in lung carcinoma
+
+## Introduction
 
 Use the [NanoString FFPE NSCLC collection](https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html), Lung5 replicate 2. We need the complete first two fields of the count table. Only the leading 25 MB are requested. Verify their cell keys against the complete metadata before use.
 
-![Lung5 field 1 fluorescence composite](_static/cosmx_real-0.png)
+## Import packages
 
-## Check label registration
-
-The original field coordinates have the opposite vertical direction from the raster. The image and mask must have identical shapes. Cell zero represents background.
-
-Flip the vertical coordinate with `height - 1 - y`. Of 2,304 centroids, 2,302 fall inside the corresponding cell label. Match 2,302 query cells against 3,664 reference cells after RNA filtering.
-
-## Map between different fields
-
-Reference cells come from FOV 2. The first field is evaluated using withheld EPCAM and CD74 RNA. Segmentation labels are used for drawing only.
+Load readers and configure the raw data cache.
 
 ```python
+from pathlib import Path
+import os
+raw = Path(os.environ.get("SMK_RAW", "raw")).resolve()
+raw.mkdir(exist_ok=True, parents=True)
+import subprocess
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+```
+
+## Download the data
+
+Retrieve expression and imaging data from the same specimen.
+
+```python
+base = "https://nanostring-public-share.s3.us-west-2.amazonaws.com/SMI/Lung5_Rep2/"
+files = ["CellComposite/CellComposite_F001.jpg", "CellLabels/CellLabels_F001.tif",
+         "Lung5_Rep2_metadata_file.csv", "Lung5_Rep2_exprMat_file.csv"]
+def fetch(name):
+    out = raw / name.split("/")[-1]
+    if not out.exists():
+        opts = ["-r", "0-24999999"] if "exprMat" in name else []
+        subprocess.run(["curl", "-fsSL", "--retry", "4", *opts, base+name, "-o", str(out)], check=True)
+    return out
+with ThreadPoolExecutor(4) as pool:
+    background, labels, meta, counts = list(pool.map(fetch, files))
+```
+
+## Load and preprocess
+
+Check the vertically flipped centroids against segmentation IDs and withhold EPCAM and CD74.
+
+```python
+from PIL import Image
+import numpy as np
+import pandas as pd
+import tifffile
+import matplotlib.pyplot as plt
+import spatialmapkit as smk
+from anndata import AnnData
+
+image = np.asarray(Image.open(background).convert("RGB"))
+mask = tifffile.imread(labels)
+assert image.shape[:2] == mask.shape
+metadata = pd.read_csv(meta)
+a = metadata.loc[metadata.fov.eq(1) & metadata.cell_ID.gt(0)]
+x = a.CenterX_local_px.to_numpy()
+y = mask.shape[0]-1-a.CenterY_local_px.to_numpy()
+agreement = (mask[y,x] == a.cell_ID.to_numpy()).mean()
+assert agreement > .99
+print(len(a), agreement)
+```
+
+```text
+2304 0.9991319444444444
+```
+
+```python
+import io
+prefix = counts.read_bytes()
+df = pd.read_csv(io.BytesIO(prefix[:prefix.rfind(b"\n")]))
+df = df.loc[df.fov.isin([1,2]) & df.cell_ID.gt(0)].set_index(["fov","cell_ID"], verify_integrity=True)
+expected = metadata[metadata.fov.isin([1,2]) & metadata.cell_ID.gt(0)]
+assert set(df.index) == set(zip(expected.fov,expected.cell_ID))
+genes = df.columns[~df.columns.str.match("^(NegPrb|Negative|SystemControl|FalseCode|Blank)",case=False)]
+markers = ["EPCAM","CD74"]
+train = genes.difference(markers,sort=False)
+df = df[df[train].sum(1)>0]
+q,r = df.loc[1].copy(),df.loc[2].copy()
+qids = q.index.to_numpy(dtype=int)
+q.index = "f1_" + q.index.astype(str)
+r.index = "f2_" + r.index.astype(str)
+used = train[(q[train].sum(0)>0) & (r[train].sum(0)>0)]
 st,ref = AnnData(q[used]),AnnData(r[used])
 st.obsm["spatial"] = a.set_index("cell_ID").loc[qids,["CenterX_local_px","CenterY_local_px"]].values
+```
+
+## Explore the tissue
+
+Inspect the original field before mapping.
+
+```python
+from matplotlib.colors import Normalize
+from matplotlib.cm import ScalarMappable
+fig,ax = plt.subplots(figsize=(9,6),layout="constrained")
+ax.imshow(image)
+ax.set_title("Lung5  /  FOV 1    ·    original morphology composite")
+ax.axis("off")
+
+plt.show()
+```
+
+![CosMx in lung carcinoma, figure 1](_static/cosmx-figure-1.png)
+
+## Run mapping
+
+Fit using only the remaining RNA features.
+
+```python
 run = smk.Mapping(ref,st).prepare().solve()
+```
+
+## Transfer features
+
+Transfer the two withheld RNA features to the query cells.
+
+```python
 pred = run.transfer(r[markers]).to_df()
 print(st.shape, ref.shape)
 print(pred.corrwith(q[markers],method="spearman"))
 ```
 
-![EPCAM and CD74 measured and transferred onto lung tumor morphology](_static/cosmx_real-1.png)
+```text
+(2302, 958) (3664, 958)
+```
 
-## Show the field and the same label pixels in both rows
+```text
+EPCAM    0.407599
+CD74     0.418674
+dtype: float64
+```
 
-The composite above preserves the source channels. Overlay colors encode log counts for the selected gene. Zero is transparent. Label masks are sampled without interpolation.
+## Visualize the results
 
-CD74 appears more widespread after transfer. EPCAM preserves part of the cluster at the upper left. Neither overlay is smoothed.
+Color the original segmentation pixels. CD74 spreads more widely after transfer.
+
+```python
+fig, axes = plt.subplots(2,2,figsize=(12,8.6), layout="constrained")
+for j,g in enumerate(markers):
+    norm = Normalize(0,np.log1p(max(q[g].max(),pred[g].max())))
+    for i,frame in enumerate([q,pred]):
+        ax = axes[i,j]
+        values = np.zeros(mask.max()+1)
+        values[qids] = np.log1p(frame[g].values)
+        color = plt.cm.autumn(norm(values),bytes=True)
+        color[:,3] = np.where(values>0,200,0)
+        ax.imshow(image)
+        ax.imshow(color[mask],interpolation="nearest")
+        ax.set_title(g + ("  /  measured" if i==0 else "  /  transferred"))
+        ax.axis("off")
+    fig.colorbar(ScalarMappable(norm,cmap="autumn"),ax=axes[:,j],orientation="horizontal",
+                 label="log(1 + RNA count)",shrink=.7,pad=.03)
+plt.show()
+```
+
+![CosMx in lung carcinoma, figure 2](_static/cosmx-figure-2.png)

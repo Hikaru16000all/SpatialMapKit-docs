@@ -203,20 +203,15 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="quick.html">A first map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slice.html">Anatomy of a Visium section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cosmx.html">CosMx</a></li>
 <li class="toctree-l2"><a class="reference internal" href="merfish.html">MERFISH</a></li>
-<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Three data tracks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparison.html">Two methods on one split</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer.html">Add a method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">ATAC transfer</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="reference.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -224,7 +219,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api_datasets.html">Datasets and readers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pp.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pl.html">Plotting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api_bench.html">Method benchmarking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_methods.html">Developer API</a></li>
 </ul>
 </li>
@@ -270,7 +264,7 @@
 </section>
 <section id="prepare-rna">
 <h2>Prepare RNA<a class="headerlink" href="#prepare-rna" title="Link to this heading">¶</a></h2>
-<p>Use two AnnData objects with observations in rows and genes in columns. Match gene identifiers across assays. Put the spatial coordinates in <code class="docutils literal notranslate"><span class="pre">obsm[&quot;spatial&quot;]</span></code> in x, y order. Select a count layer explicitly if X has already been transformed. Reserve evaluation genes before computing training features or normalizing the spatial matrix.</p>
+<p>Use two AnnData objects with observations in rows and genes in columns. Match gene identifiers across assays. Put the spatial coordinates in <code class="docutils literal notranslate"><span class="pre">obsm[&quot;spatial&quot;]</span></code> in x, y order. Select a count layer explicitly if X has already been transformed. Keep paired measurements aligned to the original reference IDs.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">spatialmapkit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smk</span>
 
 <span class="n">ds</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"single_res/xenium@1"</span><span class="p">)</span>
@@ -285,13 +279,13 @@
 </section>
 <section id="reuse-the-assignment">
 <h2>Reuse the assignment<a class="headerlink" href="#reuse-the-assignment" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">genes</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">truth</span><span class="p">[</span><span class="s2">"rna"</span><span class="p">]</span><span class="o">.</span><span class="n">columns</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">genes</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">spatial</span><span class="o">.</span><span class="n">var_names</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="n">prediction</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">reconstruct</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="o">.</span><span class="n">obs</span><span class="p">[</span><span class="s2">"prediction_valid"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
 </pre></div>
 </div>
 <p>Use <code class="docutils literal notranslate"><span class="pre">run.transfer(assay)</span></code> for a measurement table indexed by reference cell ID. Use <code class="docutils literal notranslate"><span class="pre">run.composition(key=&quot;cell_type&quot;)</span></code> for reference annotations. Keep the validity mask when exporting results. Locations with zero capacity have no prediction.</p>
-<p><a class="reference internal" href="slice.html"><span class="std std-doc">Map a real tissue</span></a> · <a class="reference internal" href="benchmark.html"><span class="std std-doc">Compare methods</span></a> · <a class="reference internal" href="reference.html"><span class="std std-doc">Browse API signatures</span></a></p>
+<p><a class="reference internal" href="visium.html"><span class="std std-doc">Map a tissue</span></a> · <a class="reference internal" href="protein.html"><span class="std std-doc">Transfer antibodies</span></a> · <a class="reference internal" href="reference.html"><span class="std std-doc">Browse API signatures</span></a></p>
 </section>
 </section>
 

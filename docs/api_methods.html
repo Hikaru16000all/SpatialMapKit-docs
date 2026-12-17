@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Method benchmarking" href="api_bench.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Plotting" href="api_pl.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Developer API - SpatialMapKit</title>
@@ -203,20 +203,15 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="quick.html">A first map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slice.html">Anatomy of a Visium section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cosmx.html">CosMx</a></li>
 <li class="toctree-l2"><a class="reference internal" href="merfish.html">MERFISH</a></li>
-<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Three data tracks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparison.html">Two methods on one split</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer.html">Add a method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">ATAC transfer</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="reference.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -224,7 +219,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api_datasets.html">Datasets and readers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pp.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pl.html">Plotting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api_bench.html">Method benchmarking</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Developer API</a></li>
 </ul>
 </li>
@@ -288,12 +282,6 @@
 <dd><p>Register a session-local adapter that returns a score graph, assignments or a composition table.</p>
 </dd></dl>
 
-<dl class="py function">
-<dt class="sig sig-object py" id="spatialmapkit.bench.register_metric">
-<span class="sig-prename descclassname"><span class="pre">spatialmapkit.bench.</span></span><span class="sig-name descname"><span class="pre">register_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requires</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.bench.register_metric" title="Link to this definition">¶</a></dt>
-<dd><p>Register a scoring callback taking aligned predictions, measurements and a valid-row mask. Declare the optimization direction.</p>
-</dd></dl>
-
 </section>
 
         </article>
@@ -302,14 +290,14 @@
         
         <div class="related-pages">
           
-          <a class="prev-page" href="api_bench.html">
+          <a class="prev-page" href="api_pl.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Method benchmarking</div>
+                <div class="title">Plotting</div>
                 
               </div>
             </a>
@@ -348,7 +336,6 @@
 <li><a class="reference internal" href="#spatialmapkit.methods.info"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.methods.info()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.methods.spec"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.methods.spec()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.methods.register"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.methods.register()</span></code></a></li>
-<li><a class="reference internal" href="#spatialmapkit.bench.register_metric"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.bench.register_metric()</span></code></a></li>
 </ul>
 </li>
 </ul>

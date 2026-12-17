@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Three data tracks" href="benchmark.html"><link rel="prev" title="Register a CosMx lung cancer field" href="cosmx.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Protein transfer in renal carcinoma" href="protein.html"><link rel="prev" title="CosMx in lung carcinoma" href="cosmx.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Cortical layers in the mouse visual cortex - SpatialMapKit</title>
+        <title>MERFISH in visual cortex - SpatialMapKit</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -203,20 +203,15 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="quick.html">A first map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slice.html">Anatomy of a Visium section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cosmx.html">CosMx</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">MERFISH</a></li>
-<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Three data tracks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparison.html">Two methods on one split</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer.html">Add a method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">ATAC transfer</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="reference.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -224,7 +219,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api_datasets.html">Datasets and readers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pp.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pl.html">Plotting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api_bench.html">Method benchmarking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_methods.html">Developer API</a></li>
 </ul>
 </li>
@@ -262,32 +256,147 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="cortical-layers-in-the-mouse-visual-cortex">
-<h1>Cortical layers in the mouse visual cortex<a class="headerlink" href="#cortical-layers-in-the-mouse-visual-cortex" title="Link to this heading">¶</a></h1>
+          <section id="merfish-in-visual-cortex">
+<h1>MERFISH in visual cortex<a class="headerlink" href="#merfish-in-visual-cortex" title="Link to this heading">¶</a></h1>
+<section id="introduction">
+<h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
 <p>Use the <a class="reference external" href="https://github.com/spacetx-spacejam/data">Allen VISp SpaceTx release</a> with the stitched DAPI maximum-intensity projection and the cell expression table from the same sample. The display transformation below is estimated from the DAPI signal and cell coordinates only.</p>
-<p><img alt="Visual cortex DAPI mosaic with measured and transferred Gad2 and Slc17a7" src="_images/merfish_real-0.png" /></p>
-<section id="register-the-overview">
-<h2>Register the overview<a class="headerlink" href="#register-the-overview" title="Link to this heading">¶</a></h2>
-<p>Estimate axis scales and translations on 1,500 cells, keeping the original orientation. Test the alignment on the remaining 899 cells with ±20 pixel horizontal offsets. This checks nuclear enrichment, not subcellular precision.</p>
-<p>Mean DAPI intensity at the validation centroids was 8,698, compared with 3,326 and 3,152 at the shifted locations. Registration is estimated. The projection alone cannot resolve individual cell boundaries.</p>
 </section>
-<section id="map-with-two-rna-markers-withheld">
-<h2>Map with two RNA markers withheld<a class="headerlink" href="#map-with-two-rna-markers-withheld" title="Link to this heading">¶</a></h2>
-<p>The 799 queries and remaining eligible references are disjoint cells from the same image. Exclude Gad2 and Slc17a7 before assignment. The DAPI fit never enters the solver. Cells with zero training counts stay in the DAPI overview and are excluded from assignment.</p>
-<p>Exclude 23 cells with no remaining counts. Use 799 cells as queries and 1,577 as references.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">,</span><span class="n">ref</span> <span class="o">=</span> <span class="n">AnnData</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">q</span><span class="p">]),</span><span class="n">AnnData</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">r</span><span class="p">])</span>
+<section id="import-packages">
+<h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
+<p>Load readers and configure the raw data cache.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SMK_RAW"</span><span class="p">,</span> <span class="s2">"raw"</span><span class="p">))</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+<span class="n">raw</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">/</span> <span class="n">filename</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"curl"</span><span class="p">,</span> <span class="s2">"-fsSL"</span><span class="p">,</span> <span class="s2">"--retry"</span><span class="p">,</span> <span class="s2">"3"</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="s2">"-o"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="o">!=</span> <span class="n">size</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unexpected file size for </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tifffile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">spatialmapkit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">anndata</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnnData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">map_coordinates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">differential_evolution</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</pre></div>
+</div>
+</section>
+<section id="download-the-data">
+<h2>Download the data<a class="headerlink" href="#download-the-data" title="Link to this heading">¶</a></h2>
+<p>Retrieve expression and imaging data from the same specimen.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">base</span> <span class="o">=</span> <span class="s2">"https://s3.amazonaws.com/starfish.data.spacetx/spacejam2/MERFISH_Allen_VISp/"</span>
+<span class="n">file</span> <span class="o">=</span> <span class="n">download</span><span class="p">(</span><span class="s2">"fixed_1001844875.csv"</span><span class="p">,</span> <span class="n">base</span><span class="o">+</span><span class="s2">"fixed_1001844875.csv"</span><span class="p">,</span> <span class="mi">1536640</span><span class="p">)</span>
+<span class="n">photo</span> <span class="o">=</span> <span class="n">download</span><span class="p">(</span><span class="s2">"DAPI_Overview.tif"</span><span class="p">,</span> <span class="n">base</span><span class="o">+</span><span class="s2">"DAPI_Overview.tif"</span><span class="p">,</span> <span class="mi">841150632</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="load-and-preprocess">
+<h2>Load and preprocess<a class="headerlink" href="#load-and-preprocess" title="Link to this heading">¶</a></h2>
+<p>Fit the DAPI transform on 1,500 cells. Compare 899 other centroids against shifted controls. Exclude cells with zero training RNA.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+<span class="n">xy</span> <span class="o">=</span> <span class="n">table</span><span class="p">[[</span><span class="s2">"x_um"</span><span class="p">,</span><span class="s2">"y_um"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">tissue</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">tifffile</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">photo</span><span class="p">))</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="mi">1956</span><span class="p">,</span><span class="mi">2150</span><span class="p">),</span> <span class="n">Image</span><span class="o">.</span><span class="n">Resampling</span><span class="o">.</span><span class="n">BOX</span><span class="p">)</span>
+<span class="n">field</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">tissue</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2399</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">),</span> <span class="mi">1500</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">test</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">setdiff1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">)),</span><span class="n">fit</span><span class="p">)</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">xy</span> <span class="o">-</span> <span class="n">xy</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">project</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+    <span class="n">sx</span><span class="p">,</span><span class="n">sy</span><span class="p">,</span><span class="n">dx</span><span class="p">,</span><span class="n">dy</span> <span class="o">=</span> <span class="n">v</span>
+    <span class="k">return</span> <span class="n">u</span> <span class="o">/</span> <span class="p">[</span><span class="n">sx</span><span class="p">,</span><span class="n">sy</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">dx</span><span class="p">,</span><span class="n">dy</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">brightness</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="n">ids</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">map_coordinates</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">project</span><span class="p">(</span><span class="n">v</span><span class="p">)[</span><span class="n">ids</span><span class="p">,::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="n">v</span> <span class="o">=</span> <span class="n">differential_evolution</span><span class="p">(</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span><span class="o">-</span><span class="n">brightness</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="n">fit</span><span class="p">),</span>
+    <span class="p">[(</span><span class="mf">1.055</span><span class="p">,</span><span class="mf">1.145</span><span class="p">),(</span><span class="mf">1.07</span><span class="p">,</span><span class="mf">1.15</span><span class="p">),(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span><span class="mi">115</span><span class="p">),(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span><span class="mi">130</span><span class="p">)],</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span><span class="n">popsize</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span><span class="n">maxiter</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">x</span>
+<span class="n">controls</span> <span class="o">=</span> <span class="p">[</span><span class="n">brightness</span><span class="p">(</span><span class="n">v</span><span class="o">+</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">d</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span><span class="n">test</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">[</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span><span class="mi">20</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">brightness</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="n">test</span><span class="p">),</span> <span class="n">controls</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">brightness</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="n">test</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.5</span><span class="o">*</span><span class="nb">max</span><span class="p">(</span><span class="n">controls</span><span class="p">)</span>
+<span class="n">pixels</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[1.07839569 1.07868533 7.36163481 7.87802944] 8698.362625139043 [np.float64(3326.436040044494), np.float64(3151.845383759733)]
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">panel</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">get_loc</span><span class="p">(</span><span class="s2">"area"</span><span class="p">)]</span>
+<span class="n">markers</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Gad2"</span><span class="p">,</span><span class="s2">"Slc17a7"</span><span class="p">]</span>
+<span class="n">train</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">markers</span><span class="p">,</span><span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="n">train</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">counts</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="s2">"cell_"</span> <span class="o">+</span> <span class="n">table</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+<span class="n">eligible</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Excluded for zero training counts:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">eligible</span><span class="p">))</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">eligible</span><span class="p">)</span>
+<span class="n">q</span><span class="p">,</span><span class="n">r</span> <span class="o">=</span> <span class="n">ids</span><span class="p">[:</span><span class="mi">799</span><span class="p">],</span><span class="n">ids</span><span class="p">[</span><span class="mi">799</span><span class="p">:]</span>
+<span class="n">st</span><span class="p">,</span><span class="n">ref</span> <span class="o">=</span> <span class="n">AnnData</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">q</span><span class="p">]),</span><span class="n">AnnData</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">r</span><span class="p">])</span>
 <span class="n">st</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">xy</span><span class="p">[</span><span class="n">q</span><span class="p">]</span>
-<span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span><span class="n">st</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
-<span class="n">assay</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="n">markers</span><span class="p">]</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Excluded for zero training counts: 23
+</pre></div>
+</div>
+</section>
+<section id="explore-the-tissue">
+<h2>Explore the tissue<a class="headerlink" href="#explore-the-tissue" title="Link to this heading">¶</a></h2>
+<p>Inspect the original field before mapping.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">field</span><span class="p">,</span><span class="n">cmap</span><span class="o">=</span><span class="s2">"bone"</span><span class="p">,</span><span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">vmax</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">field</span><span class="p">,</span><span class="mf">99.7</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><img alt="MERFISH in visual cortex, figure 1" src="_images/merfish-figure-1.png" /></p>
+</section>
+<section id="run-mapping">
+<h2>Run mapping<a class="headerlink" href="#run-mapping" title="Link to this heading">¶</a></h2>
+<p>Fit using only the remaining RNA features.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span><span class="n">st</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="transfer-features">
+<h2>Transfer features<a class="headerlink" href="#transfer-features" title="Link to this heading">¶</a></h2>
+<p>Transfer the two withheld RNA features to the query cells.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">assay</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="n">markers</span><span class="p">]</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
 <span class="n">measured</span> <span class="o">=</span> <span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">obs_names</span><span class="p">]</span>
 <span class="n">predicted</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ref</span><span class="o">.</span><span class="n">obs_names</span><span class="p">])</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">predicted</span><span class="o">.</span><span class="n">corrwith</span><span class="p">(</span><span class="n">measured</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"spearman"</span><span class="p">))</span>
 </pre></div>
 </div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Gad2       0.621817
+Slc17a7    0.700316
+dtype: float64
+</pre></div>
+</div>
 </section>
-<section id="compare-the-same-cells-in-the-original-field">
-<h2>Compare the same cells in the original field<a class="headerlink" href="#compare-the-same-cells-in-the-original-field" title="Link to this heading">¶</a></h2>
-<p>The first panel shows the full DAPI image. Colored rings mark cells with detected transcripts. A cell can carry both signals. Colors indicate presence only.</p>
+<section id="visualize-the-results">
+<h2>Visualize the results<a class="headerlink" href="#visualize-the-results" title="Link to this heading">¶</a></h2>
+<p>Rings show transcript detection. Registration is estimated from the same specimen.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span><span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span><span class="mf">5.4</span><span class="p">),</span><span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span><span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,[</span><span class="s2">"VISp  /  DAPI"</span><span class="p">,</span><span class="s2">"Measured RNA"</span><span class="p">,</span><span class="s2">"Transferred RNA"</span><span class="p">]):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">field</span><span class="p">,</span><span class="n">cmap</span><span class="o">=</span><span class="s2">"bone"</span><span class="p">,</span><span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">vmax</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">field</span><span class="p">,</span><span class="mf">99.7</span><span class="p">))</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="n">weight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span><span class="n">frame</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">:],[</span><span class="n">measured</span><span class="p">,</span><span class="n">predicted</span><span class="p">]):</span>
+    <span class="k">for</span> <span class="n">gene</span><span class="p">,</span><span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">markers</span><span class="p">,[</span><span class="s2">"#ffba39"</span><span class="p">,</span><span class="s2">"#33eabb"</span><span class="p">]):</span>
+        <span class="n">loc</span> <span class="o">=</span> <span class="n">pixels</span><span class="p">[</span><span class="n">q</span><span class="p">][</span><span class="n">frame</span><span class="p">[</span><span class="n">gene</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">*</span><span class="n">loc</span><span class="o">.</span><span class="n">T</span><span class="p">,</span><span class="n">s</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span><span class="n">edgecolors</span><span class="o">=</span><span class="n">color</span><span class="p">,</span><span class="n">facecolors</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span><span class="n">linewidths</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">label</span><span class="o">=</span><span class="n">gene</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower right"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><img alt="MERFISH in visual cortex, figure 2" src="_images/merfish-figure-2.png" /></p>
 </section>
 </section>
 
@@ -296,12 +405,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="benchmark.html">
+          <a class="next-page" href="protein.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Three data tracks</div>
+                <div class="title">Protein transfer in renal carcinoma</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -312,7 +421,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Register a CosMx lung cancer field</div>
+                <div class="title">CosMx in lung carcinoma</div>
                 
               </div>
             </a>
@@ -346,10 +455,15 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Cortical layers in the mouse visual cortex</a><ul>
-<li><a class="reference internal" href="#register-the-overview">Register the overview</a></li>
-<li><a class="reference internal" href="#map-with-two-rna-markers-withheld">Map with two RNA markers withheld</a></li>
-<li><a class="reference internal" href="#compare-the-same-cells-in-the-original-field">Compare the same cells in the original field</a></li>
+<li><a class="reference internal" href="#">MERFISH in visual cortex</a><ul>
+<li><a class="reference internal" href="#introduction">Introduction</a></li>
+<li><a class="reference internal" href="#import-packages">Import packages</a></li>
+<li><a class="reference internal" href="#download-the-data">Download the data</a></li>
+<li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>
+<li><a class="reference internal" href="#explore-the-tissue">Explore the tissue</a></li>
+<li><a class="reference internal" href="#run-mapping">Run mapping</a></li>
+<li><a class="reference internal" href="#transfer-features">Transfer features</a></li>
+<li><a class="reference internal" href="#visualize-the-results">Visualize the results</a></li>
 </ul>
 </li>
 </ul>

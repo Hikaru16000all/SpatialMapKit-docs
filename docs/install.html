@@ -181,7 +181,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -203,20 +203,15 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="quick.html">A first map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slice.html">Anatomy of a Visium section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cosmx.html">CosMx</a></li>
 <li class="toctree-l2"><a class="reference internal" href="merfish.html">MERFISH</a></li>
-<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Three data tracks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparison.html">Two methods on one split</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer.html">Add a method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">ATAC transfer</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="reference.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -224,7 +219,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api_datasets.html">Datasets and readers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pp.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pl.html">Plotting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api_bench.html">Method benchmarking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_methods.html">Developer API</a></li>
 </ul>
 </li>
@@ -257,29 +251,25 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
-<p>The documentation is public. Running these examples requires access to the development version of SpatialMapKit with the Mapping and bench APIs. The original 0.2.2 wheel predates these interfaces.</p>
+<p>The documentation is public. Running these examples requires access to the development version of SpatialMapKit with the Mapping API. The original 0.2.2 wheel predates these interfaces.</p>
 <p>From an authorized source checkout, create a Python 3.13 environment and activate it before installing the package.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 <span class="c1"># Linux or macOS</span>
 <span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 <span class="c1"># Windows PowerShell users can instead run .venv\Scripts\Activate.ps1</span>
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[notebooks,benchmark]"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[notebooks]"</span>
 python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import spatialmapkit as smk; print(smk.datasets.list())"</span>
 </pre></div>
 </div>
-<p>The Visium HD example also uses Scanpy. Install it with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">scanpy</span></code> if needed.</p>
-<p>Try the <a class="reference internal" href="quick.html"><span class="std std-doc">offline example</span></a> first. For real examples, set <code class="docutils literal notranslate"><span class="pre">SPATIALMAPKIT_DATA</span></code> to a writable data directory. Each dataset page identifies the original provider. Follow its terms of use.</p>
-<section id="image-readers">
-<h2>Image readers<a class="headerlink" href="#image-readers" title="Link to this heading">¶</a></h2>
-<p>Install Pillow, tifffile and imagecodecs for microscopy images. The RNA projection uses scikit-learn and threadpoolctl. The notebooks extra includes these packages in the current source checkout. For archive range requests, install curl and ensure the server returns partial content.</p>
-</section>
+<p>Use the same environment for your Jupyter kernel. Set SMK_RAW and SPATIALMAPKIT_DATA to a writable directory to reuse downloads. Install curl for range requests. The ATAC example also needs Rscript with Matrix and SeuratObject. Follow the original providers’ data terms.</p>
+<p><a class="reference internal" href="quick.html"><span class="std std-doc">Start with the kidney tumor example</span></a>.</p>
 </section>
 
         </article>
@@ -325,27 +315,8 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">Installation</a><ul>
-<li><a class="reference internal" href="#image-readers">Image readers</a></li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>

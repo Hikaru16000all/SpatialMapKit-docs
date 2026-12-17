@@ -2,7 +2,7 @@
 
 [Read the documentation](https://hikaru16000all.github.io/SpatialMapKit-docs/) · [Browse tutorials](https://hikaru16000all.github.io/SpatialMapKit-docs/tutorials.html)
 
-SpatialMapKit maps reference cells to tissue locations using shared RNA measurements. These public guides demonstrate mapping, paired feature transfer and method evaluation. Running the Python examples requires separate access to SpatialMapKit.
+SpatialMapKit maps reference cells to tissue locations using shared RNA measurements. These public guides demonstrate mapping and paired feature transfer. Running the Python examples requires separate access to SpatialMapKit.
 
 ## Build locally
 

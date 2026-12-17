@@ -203,20 +203,15 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="quick.html">A first map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slice.html">Anatomy of a Visium section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cosmx.html">CosMx</a></li>
 <li class="toctree-l2"><a class="reference internal" href="merfish.html">MERFISH</a></li>
-<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Three data tracks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparison.html">Two methods on one split</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer.html">Add a method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">ATAC transfer</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="reference.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -224,7 +219,6 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Datasets and readers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pp.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pl.html">Plotting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api_bench.html">Method benchmarking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_methods.html">Developer API</a></li>
 </ul>
 </li>
@@ -267,7 +261,7 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="spatialmapkit.datasets.list">
 <span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">track</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.list" title="Link to this definition">¶</a></dt>
-<dd><p>List example IDs. Filter by simulated, real_visium or single_res.</p>
+<dd><p>List example IDs. Filter by real_visium or single_res.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -285,13 +279,7 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="spatialmapkit.datasets.load">
 <span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">variant</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'tutorial'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.load" title="Link to this definition">¶</a></dt>
-<dd><p>Prepare the reference, spatial RNA and separate evaluation targets.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="spatialmapkit.datasets.simulate">
-<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pseudo_spots'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">groupby</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cell_type'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_spots</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cells_per_spot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'without_replacement'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hex'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">noise</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'poisson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">17</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.simulate" title="Link to this definition">¶</a></dt>
-<dd><p>Generate pseudo-spots from raw counts with known contributors. Set seed separately from the solver seed.</p>
+<dd><p>Prepare the reference and spatial RNA on a common feature panel.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -392,7 +380,6 @@
 <li><a class="reference internal" href="#spatialmapkit.datasets.info"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.info()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.datasets.fetch"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.fetch()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.datasets.load"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.load()</span></code></a></li>
-<li><a class="reference internal" href="#spatialmapkit.datasets.simulate"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.simulate()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.io.read_visium"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_visium()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.io.read_visium_hd"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_visium_hd()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.io.read_xenium"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_xenium()</span></code></a></li>

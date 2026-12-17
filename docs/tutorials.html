@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="A first map" href="quick.html"><link rel="prev" title="User guide" href="guide.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Getting started" href="quick.html"><link rel="prev" title="User guide" href="guide.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Tutorials - SpatialMapKit</title>
@@ -203,20 +203,15 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="quick.html">A first map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slice.html">Anatomy of a Visium section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cosmx.html">CosMx</a></li>
 <li class="toctree-l2"><a class="reference internal" href="merfish.html">MERFISH</a></li>
-<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Three data tracks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparison.html">Two methods on one split</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer.html">Add a method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">ATAC transfer</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="reference.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -224,7 +219,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api_datasets.html">Datasets and readers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pp.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pl.html">Plotting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api_bench.html">Method benchmarking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_methods.html">Developer API</a></li>
 </ul>
 </li>
@@ -264,211 +258,21 @@
         <article role="main" id="furo-main-content">
           <section id="tutorials">
 <h1>Tutorials<a class="headerlink" href="#tutorials" title="Link to this heading">¶</a></h1>
-<p>Start with a small kidney tumor field or select a tissue and platform. Each guide links to the original data where applicable.</p>
-<section id="tissue-atlas">
-<h2>Tissue atlas<a class="headerlink" href="#tissue-atlas" title="Link to this heading">¶</a></h2>
-<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/brain-compare.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Mouse brain · Visium</div>
-<p class="sd-card-text">Trace the hippocampal arc across measured and reconstructed RNA.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="heldout.html"><span class="doc">Hold out a gene panel</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/protein_real-0.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Kidney tumor · Xenium</div>
-<p class="sd-card-text">Find the sampled region and follow the same cell outlines through protein transfer.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="protein.html"><span class="doc">Protein transfer in renal carcinoma</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/colon.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Colon · Visium HD</div>
-<p class="sd-card-text">Locate the selected bins in the registered tissue frame.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="hd.html"><span class="doc">Visium HD in colorectal tissue</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/thymus.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Thymus · Stereo-seq</div>
-<p class="sd-card-text">Go from the entire segmented section to 500 cells.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="stereo.html"><span class="doc">A local Stereo-seq thymus region</span></a></div>
-</div>
-</div>
-</div>
+<p>Each tutorial starts with the original data and ends with a spatial result. See <a class="reference internal" href="install.html"><span class="std std-doc">installation</span></a> before running the examples.</p>
+<section id="mapping">
+<h2>Mapping<a class="headerlink" href="#mapping" title="Link to this heading">¶</a></h2>
+<p><strong><a class="reference internal" href="quick.html"><span class="std std-doc">Getting started</span></a></strong> · Trace the source of one antibody estimate in a renal tumor.</p>
+<p><strong><a class="reference internal" href="visium.html"><span class="std std-doc">Visium</span></a></strong> · Assign two reference profiles per brain spot.</p>
+<p><strong><a class="reference internal" href="hd.html"><span class="std std-doc">Visium HD</span></a></strong> · Locate epithelial and stromal RNA across 1,600 colorectal bins.</p>
+<p><strong><a class="reference internal" href="stereo.html"><span class="std std-doc">Stereo-seq</span></a></strong> · Map a local field in the mouse thymus.</p>
+<p><strong><a class="reference internal" href="xenium.html"><span class="std std-doc">Xenium</span></a></strong> · Reconstruct RNA inside native renal cell boundaries.</p>
+<p><strong><a class="reference internal" href="cosmx.html"><span class="std std-doc">CosMx</span></a></strong> · Transfer two withheld genes between lung tumor fields.</p>
+<p><strong><a class="reference internal" href="merfish.html"><span class="std std-doc">MERFISH</span></a></strong> · Locate Gad2 and Slc17a7 in visual cortex.</p>
 </section>
-<section id="mapping-and-reconstruction">
-<h2>Mapping and reconstruction<a class="headerlink" href="#mapping-and-reconstruction" title="Link to this heading">¶</a></h2>
-<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-A first map</div>
-<p class="sd-card-text">Trace a transferred antibody count to its source cell.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="quick.html"><span class="doc">A first map</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Anatomy of a Visium section</div>
-<p class="sd-card-text">Locate the hippocampal formation on a coronal section.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="slice.html"><span class="doc">Anatomy of a Visium section</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Mapping a section</div>
-<p class="sd-card-text">Reconstruct tissue RNA with two source cells per spot.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="visium.html"><span class="doc">Mapping a mouse brain section</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Hold out a gene panel</div>
-<p class="sd-card-text">Compare predicted and measured patterns in the same tissue.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="heldout.html"><span class="doc">Hold out a gene panel</span></a></div>
-</div>
-</div>
-</div>
-</section>
-<section id="paired-measurements">
-<h2>Paired measurements<a class="headerlink" href="#paired-measurements" title="Link to this heading">¶</a></h2>
-<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/renal-dapi.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Protein in renal carcinoma</div>
-<p class="sd-card-text">Compare three antibodies inside measured cell boundaries.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="protein.html"><span class="doc">Protein transfer in renal carcinoma</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/misar.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Chromatin in embryonic brain</div>
-<p class="sd-card-text">Compare measured and transferred ATAC gene activity on MISAR-seq histology.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="atac.html"><span class="doc">Chromatin activity in embryonic mouse brain</span></a></div>
-</div>
-</div>
-</div>
-</section>
-<section id="platform-workflows">
-<h2>Platform workflows<a class="headerlink" href="#platform-workflows" title="Link to this heading">¶</a></h2>
-<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Visium HD</div>
-<p class="sd-card-text">Locate an 8 µm grid on a colorectal tissue image.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="hd.html"><span class="doc">Visium HD in colorectal tissue</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Xenium</div>
-<p class="sd-card-text">Place a cell neighborhood in the context of a kidney tumor section.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="xenium.html"><span class="doc">Xenium cell-level RNA mapping</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Stereo-seq</div>
-<p class="sd-card-text">Map a local CellBin region in mouse thymus.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="stereo.html"><span class="doc">A local Stereo-seq thymus region</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/cosmx_real-1.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-CosMx</div>
-<p class="sd-card-text">Separate fields of view in a lung tumor.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="cosmx.html"><span class="doc">Register a CosMx lung cancer field</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<img alt="" class="sd-card-img-top" src="_images/merfish_real-0.png" />
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-MERFISH</div>
-<p class="sd-card-text">Compare neural populations in mouse visual cortex.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="merfish.html"><span class="doc">Cortical layers in the mouse visual cortex</span></a></div>
-</div>
-</div>
-</div>
-</section>
-<section id="method-benchmarking">
-<h2>Method benchmarking<a class="headerlink" href="#method-benchmarking" title="Link to this heading">¶</a></h2>
-<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Three data tracks</div>
-<p class="sd-card-text">Choose inputs and metrics for each experiment.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="benchmark.html"><span class="doc">Three data tracks</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Two methods on one split</div>
-<p class="sd-card-text">Compare RNA recovery on an identical set of locations.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="comparison.html"><span class="doc">Two methods on one split</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Add a method</div>
-<p class="sd-card-text">Connect a score matrix to a common decoder.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="developer.html"><span class="doc">Add a method</span></a></div>
-</div>
-</div>
-</div>
+<section id="feature-transfer">
+<h2>Feature transfer<a class="headerlink" href="#feature-transfer" title="Link to this heading">¶</a></h2>
+<p><strong><a class="reference internal" href="protein.html"><span class="std std-doc">Protein transfer</span></a></strong> · Transfer CD45, CD68 and HLA-DR on native DAPI.</p>
+<p><strong><a class="reference internal" href="atac.html"><span class="std std-doc">ATAC transfer</span></a></strong> · Transfer peak-derived gene activity between Slide-tags melanoma nuclei.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -484,7 +288,7 @@ Add a method</div>
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">A first map</div>
+                <div class="title">Getting started</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -530,11 +334,8 @@ Add a method</div>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Tutorials</a><ul>
-<li><a class="reference internal" href="#tissue-atlas">Tissue atlas</a></li>
-<li><a class="reference internal" href="#mapping-and-reconstruction">Mapping and reconstruction</a></li>
-<li><a class="reference internal" href="#paired-measurements">Paired measurements</a></li>
-<li><a class="reference internal" href="#platform-workflows">Platform workflows</a></li>
-<li><a class="reference internal" href="#method-benchmarking">Method benchmarking</a></li>
+<li><a class="reference internal" href="#mapping">Mapping</a></li>
+<li><a class="reference internal" href="#feature-transfer">Feature transfer</a></li>
 </ul>
 </li>
 </ul>

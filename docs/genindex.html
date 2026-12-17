@@ -201,20 +201,15 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="quick.html">A first map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slice.html">Anatomy of a Visium section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
-<li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visium.html">Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cosmx.html">CosMx</a></li>
 <li class="toctree-l2"><a class="reference internal" href="merfish.html">MERFISH</a></li>
-<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Three data tracks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparison.html">Two methods on one split</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer.html">Add a method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protein.html">Protein transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">ATAC transfer</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="reference.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -222,7 +217,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api_datasets.html">Datasets and readers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pp.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_pl.html">Plotting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api_bench.html">Method benchmarking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api_methods.html">Developer API</a></li>
 </ul>
 </li>
@@ -261,7 +255,7 @@
           
 <section class="genindex-section">
   <h1 id="index">Index</h1>
-  <div class="genindex-jumpbox"><a href="#B"><strong>B</strong></a> | <a href="#C"><strong>C</strong></a> | <a href="#E"><strong>E</strong></a> | <a href="#I"><strong>I</strong></a> | <a href="#P"><strong>P</strong></a> | <a href="#R"><strong>R</strong></a> | <a href="#S"><strong>S</strong></a> | <a href="#T"><strong>T</strong></a> | <a href="#W"><strong>W</strong></a></div>
+  <div class="genindex-jumpbox"><a href="#B"><strong>B</strong></a> | <a href="#C"><strong>C</strong></a> | <a href="#I"><strong>I</strong></a> | <a href="#P"><strong>P</strong></a> | <a href="#R"><strong>R</strong></a> | <a href="#S"><strong>S</strong></a> | <a href="#T"><strong>T</strong></a> | <a href="#W"><strong>W</strong></a></div>
 </section>
 <section id="B" class="genindex-section">
   <h2>B</h2>
@@ -271,18 +265,6 @@
     built-in function
 
         <ul>
-          <li><a href="api_bench.html#spatialmapkit.bench.case">spatialmapkit.bench.case()</a>
-</li>
-          <li><a href="api_bench.html#spatialmapkit.bench.compare">spatialmapkit.bench.compare()</a>
-</li>
-          <li><a href="api_bench.html#spatialmapkit.bench.datasets">spatialmapkit.bench.datasets()</a>
-</li>
-          <li><a href="api_bench.html#spatialmapkit.bench.evaluate">spatialmapkit.bench.evaluate()</a>
-</li>
-          <li><a href="api_bench.html#spatialmapkit.bench.metrics">spatialmapkit.bench.metrics()</a>
-</li>
-          <li><a href="api_methods.html#spatialmapkit.bench.register_metric">spatialmapkit.bench.register_metric()</a>
-</li>
           <li><a href="api_datasets.html#spatialmapkit.datasets.fetch">spatialmapkit.datasets.fetch()</a>
 </li>
           <li><a href="api_datasets.html#spatialmapkit.datasets.info">spatialmapkit.datasets.info()</a>
@@ -290,8 +272,6 @@
           <li><a href="api_datasets.html#spatialmapkit.datasets.list">spatialmapkit.datasets.list()</a>
 </li>
           <li><a href="api_datasets.html#spatialmapkit.datasets.load">spatialmapkit.datasets.load()</a>
-</li>
-          <li><a href="api_datasets.html#spatialmapkit.datasets.simulate">spatialmapkit.datasets.simulate()</a>
 </li>
           <li><a href="api_datasets.html#spatialmapkit.io.read_cosmx">spatialmapkit.io.read_cosmx()</a>
 </li>
@@ -315,15 +295,11 @@
 </li>
           <li><a href="api_methods.html#spatialmapkit.methods.spec">spatialmapkit.methods.spec()</a>
 </li>
-          <li><a href="api_pl.html#spatialmapkit.pl.benchmark">spatialmapkit.pl.benchmark()</a>
-</li>
           <li><a href="api_pl.html#spatialmapkit.pl.compare">spatialmapkit.pl.compare()</a>
 </li>
           <li><a href="api_pl.html#spatialmapkit.pl.composition">spatialmapkit.pl.composition()</a>
 </li>
           <li><a href="api_pl.html#spatialmapkit.pl.mapping">spatialmapkit.pl.mapping()</a>
-</li>
-          <li><a href="api_pl.html#spatialmapkit.pl.resource_usage">spatialmapkit.pl.resource_usage()</a>
 </li>
           <li><a href="api_pl.html#spatialmapkit.pl.spatial">spatialmapkit.pl.spatial()</a>
 </li>
@@ -356,26 +332,12 @@
   </tr></table>
 </section>
 
-<section id="E" class="genindex-section">
-  <h2>E</h2>
-  <table style="width: 100%" class="indextable genindextable"><tr>
-    <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api_bench.html#spatialmapkit.bench.Runs.evaluate">evaluate() (spatialmapkit.bench.Runs method)</a>
-</li>
-    </ul></td>
-  </tr></table>
-</section>
-
 <section id="I" class="genindex-section">
   <h2>I</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api_bench.html#spatialmapkit.bench.Benchmark.inspect">inspect() (spatialmapkit.bench.Benchmark method)</a>
-
-        <ul>
-          <li><a href="api_mapping.html#spatialmapkit.PreparedMapping.inspect">(spatialmapkit.PreparedMapping method)</a>
+        <li><a href="api_mapping.html#spatialmapkit.PreparedMapping.inspect">inspect() (spatialmapkit.PreparedMapping method)</a>
 </li>
-        </ul></li>
     </ul></td>
   </tr></table>
 </section>
@@ -397,10 +359,6 @@
         <li><a href="api_mapping.html#spatialmapkit.MappingRun.reconstruct">reconstruct() (spatialmapkit.MappingRun method)</a>
 </li>
     </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api_bench.html#spatialmapkit.bench.Benchmark.run">run() (spatialmapkit.bench.Benchmark method)</a>
-</li>
-    </ul></td>
   </tr></table>
 </section>
 
@@ -410,50 +368,6 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api_mapping.html#spatialmapkit.PreparedMapping.solve">solve() (spatialmapkit.PreparedMapping method)</a>
 </li>
-        <li><a href="api_bench.html#spatialmapkit.bench.Benchmark">spatialmapkit.bench.Benchmark (built-in class)</a>
-</li>
-        <li>
-    spatialmapkit.bench.case()
-
-        <ul>
-          <li><a href="api_bench.html#spatialmapkit.bench.case">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.bench.compare()
-
-        <ul>
-          <li><a href="api_bench.html#spatialmapkit.bench.compare">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.bench.datasets()
-
-        <ul>
-          <li><a href="api_bench.html#spatialmapkit.bench.datasets">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.bench.evaluate()
-
-        <ul>
-          <li><a href="api_bench.html#spatialmapkit.bench.evaluate">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.bench.metrics()
-
-        <ul>
-          <li><a href="api_bench.html#spatialmapkit.bench.metrics">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.bench.register_metric()
-
-        <ul>
-          <li><a href="api_methods.html#spatialmapkit.bench.register_metric">built-in function</a>
-</li>
-        </ul></li>
         <li>
     spatialmapkit.datasets.fetch()
 
@@ -480,13 +394,6 @@
 
         <ul>
           <li><a href="api_datasets.html#spatialmapkit.datasets.load">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.datasets.simulate()
-
-        <ul>
-          <li><a href="api_datasets.html#spatialmapkit.datasets.simulate">built-in function</a>
 </li>
         </ul></li>
         <li>
@@ -538,8 +445,6 @@
           <li><a href="api_datasets.html#spatialmapkit.io.read_xenium">built-in function</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api_mapping.html#spatialmapkit.Mapping">spatialmapkit.Mapping (built-in class)</a>
 </li>
         <li>
@@ -556,6 +461,8 @@
           <li><a href="api_methods.html#spatialmapkit.methods.list">built-in function</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li>
     spatialmapkit.methods.register()
 
@@ -568,13 +475,6 @@
 
         <ul>
           <li><a href="api_methods.html#spatialmapkit.methods.spec">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.pl.benchmark()
-
-        <ul>
-          <li><a href="api_pl.html#spatialmapkit.pl.benchmark">built-in function</a>
 </li>
         </ul></li>
         <li>
@@ -596,13 +496,6 @@
 
         <ul>
           <li><a href="api_pl.html#spatialmapkit.pl.mapping">built-in function</a>
-</li>
-        </ul></li>
-        <li>
-    spatialmapkit.pl.resource_usage()
-
-        <ul>
-          <li><a href="api_pl.html#spatialmapkit.pl.resource_usage">built-in function</a>
 </li>
         </ul></li>
         <li>
@@ -673,10 +566,6 @@
   <h2>T</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api_bench.html#spatialmapkit.bench.Scores.table">table() (spatialmapkit.bench.Scores method)</a>
-</li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api_mapping.html#spatialmapkit.MappingRun.transfer">transfer() (spatialmapkit.MappingRun method)</a>
 </li>
     </ul></td>
@@ -687,12 +576,8 @@
   <h2>W</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api_bench.html#spatialmapkit.bench.Scores.write">write() (spatialmapkit.bench.Scores method)</a>
-
-        <ul>
-          <li><a href="api_mapping.html#spatialmapkit.MappingRun.write">(spatialmapkit.MappingRun method)</a>
+        <li><a href="api_mapping.html#spatialmapkit.MappingRun.write">write() (spatialmapkit.MappingRun method)</a>
 </li>
-        </ul></li>
     </ul></td>
   </tr></table>
 </section>

@@ -1,7 +1,7 @@
 # Datasets and readers
 
 ```{py:function} spatialmapkit.datasets.list(track=None)
-List example IDs. Filter by simulated, real_visium or single_res.
+List example IDs. Filter by real_visium or single_res.
 ```
 
 ```{py:function} spatialmapkit.datasets.info(name)
@@ -13,11 +13,7 @@ Download original inputs into a cache and return paths.
 ```
 
 ```{py:function} spatialmapkit.datasets.load(name, *, variant='tutorial', cache_dir=None)
-Prepare the reference, spatial RNA and separate evaluation targets.
-```
-
-```{py:function} spatialmapkit.datasets.simulate(reference=None, *, mode='pseudo_spots', groupby='cell_type', n_spots=32, cells_per_spot=2, sampling='without_replacement', layout='hex', noise='poisson', depth_scale=1.0, seed=17, layer=None)
-Generate pseudo-spots from raw counts with known contributors. Set seed separately from the solver seed.
+Prepare the reference and spatial RNA on a common feature panel.
 ```
 
 ```{py:function} spatialmapkit.io.read_visium(counts, positions)
