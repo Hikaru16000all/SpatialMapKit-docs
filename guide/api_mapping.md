@@ -48,7 +48,9 @@ Read a saved run from its directory for further analysis.
 
 For `task="spot_capacity"`, supply an indexed capacity vector and reference labels in `obs["cell_type"]`. CytoSPACE estimates fractions with Seurat by default and may sample the same reference more than once. Tangram Refinement preserves cell-to-spot probabilities before constrained assignment.
 
-`result.refine_coordinates(segmentation)` returns experimental inferred coordinates. Only runs with local candidate scores support this operation. Check `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
+`result.refine_coordinates(segmentation)` returns experimental inferred coordinates. The default `neighborhood` method requires local candidate scores. Check `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
+
+For `method="neighborhood_area"`, also pass `object_area` indexed by segmentation ID and `reference_depth` indexed by reference ID. Use positive finite Series with raw training RNA totals and exclude validation genes. The cost combines distance divided by spot diameter with the absolute gap in within-spot percentile ranks. `method="area_rank"` uses the rank gap alone and does not require candidate scores. Area and RNA depth may be weakly associated across specimens.
 
 ### External candidates
 

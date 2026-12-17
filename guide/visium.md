@@ -45,7 +45,7 @@ from skimage.segmentation import find_boundaries
 ```
 
 ```text
-SpatialMapKit 0.2.2
+SpatialMapKit 0.3.0
 ```
 
 ## Download the data
@@ -209,13 +209,24 @@ print(query.n_obs,capacity.sum())
 
 ## Run mapping
 
-Run Tangram Refinement and assign cells to spots using the segmented counts. Nuclear matches are experimental inferred coordinates.
+Run Tangram Refinement with the segmented spot counts. The experimental within-spot step combines neighborhood scores with ranks of nuclear area and reference RNA depth. Coordinates are inferred.
 
 ```python
 result=(smk.Mapping(reference,query,task='spot_capacity')
         .prepare(features=genes,capacity=capacity)
         .solve(method='tangram_refinement',seed=50))
-refined=result.refine_coordinates(segmentation=segmentation)
+# Measure mask area in pixels and use only training RNA counts.
+labels, sizes = np.unique(segmentation.labels, return_counts=True)
+positive = labels > 0
+area = pd.Series(sizes[positive], index=labels[positive].astype(str))
+depth = reference[:, genes].to_df().sum(axis=1)
+assert not set(held).intersection(genes)
+refined = result.refine_coordinates(
+    segmentation=segmentation, method='neighborhood_area',
+    object_area=area, reference_depth=depth,
+)
+assert refined.refinement_method.eq('neighborhood_area').all()
+print(refined.location_status.value_counts().to_string())
 assert refined.spatial_id.equals(result.assignments.spatial_id)
 assert refined.nucleus_id.is_unique and refined.nucleus_id.notna().all()
 fig,axes=plt.subplots(1,2,figsize=(11,5),layout='constrained')
@@ -225,8 +236,16 @@ for ax,title in zip(axes,['Assigned spot centers','Inferred coordinates']):
     ax.set_title(title)
 spot_xy=loc.loc[refined.spatial_id,[5,4]].to_numpy()
 axes[0].scatter(*spot_xy.T,s=16,color='cyan')
-axes[1].scatter(refined.x,refined.y,s=5,color='cyan')
+# Colors distinguish the reference RNA clusters.
+cluster = refined.cell_type.astype(int)
+axes[1].scatter(refined.x, refined.y, c=cluster, cmap='tab10', vmin=0, vmax=9,
+                s=13, edgecolors='white', linewidths=.35)
 plt.show()
+```
+
+```text
+location_status
+inferred    461
 ```
 
 ![Visium with inferred nuclear coordinates, figure 4](_static/visium-figure-4.png)

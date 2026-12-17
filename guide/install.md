@@ -1,8 +1,8 @@
 # Installation
 
-The documentation is public. Running these examples requires access to the development version of SpatialMapKit with the Mapping API. The original 0.2.2 wheel predates these interfaces.
+Authorized users can install the private 0.3.0 wheel with `python -m pip install spatialmapkit-0.3.0-py3-none-any.whl`. To run the tutorials, extract the 0.3.0 source distribution and follow the steps below.
 
-From an authorized source checkout, create a Python 3.13 environment and activate it before installing the package.
+From the extracted source directory, create a Python 3.13 environment and activate it before installing the package.
 
 ```bash
 python -m venv .venv
