@@ -264,6 +264,8 @@
         <article role="main" id="furo-main-content">
           <section id="a-local-stereo-seq-thymus-region">
 <h1>A local Stereo-seq thymus region<a class="headerlink" href="#a-local-stereo-seq-thymus-region" title="Link to this heading">¶</a></h1>
+<p><img alt="Full mouse thymus cell segmentation and the local field" src="_images/thymus.png" /></p>
+<p>The left panel renders all 208,334 CellBin outlines. The red box locates the region shown on the right. Its rounded edge comes from the distance-based sample selection. Color shows total measured RNA counts within each selected cell. White gaps have no selected polygon. Both panels use the original cell boundaries.</p>
 <p>Download the <a class="reference external" href="https://demo.stomicsdb.tech/A02677B5_Mouse_Thymus_Stereo-CITE_FF_V1.0_DAPI/outs/A02677B5.cellbin.gef">A02677B5 mouse thymus CellBin file</a> from <a class="reference external" href="https://en.stomics.tech/col1301/index">STOmics</a>. The example uses 500 segmented cells near the center. The reference contains 1,600 cells outside this region with a gap of 100 coordinate units.</p>
 <section id="extract-the-cells">
 <h2>Extract the cells<a class="headerlink" href="#extract-the-cells" title="Link to this heading">¶</a></h2>
@@ -312,6 +314,31 @@
 </pre></div>
 </div>
 <p>This design tests a local assignment. A whole-organ image requires the aligned source stain or the complete set of recorded cell boundaries.</p>
+</section>
+<section id="recover-the-boundary-coordinates">
+<h2>Recover the boundary coordinates<a class="headerlink" href="#recover-the-boundary-coordinates" title="Link to this heading">¶</a></h2>
+<p>The GEF stores vertices relative to each cell center and pads the arrays with a sentinel. Apply the offsets in the original coordinate frame. The code below draws the actual polygons and keeps the selected cells in the same order as their counts.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyCollection</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"A02677B5.cellbin.gef"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
+    <span class="n">borders</span> <span class="o">=</span> <span class="n">handle</span><span class="p">[</span><span class="s2">"cellBin/cellBorder"</span><span class="p">][:]</span>
+<span class="n">shapes</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">q</span><span class="p">:</span>
+    <span class="n">offsets</span> <span class="o">=</span> <span class="n">borders</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">shapes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">offsets</span><span class="p">[</span><span class="n">offsets</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">32767</span><span class="p">]</span> <span class="o">+</span> <span class="n">xy</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">patches</span> <span class="o">=</span> <span class="n">PolyCollection</span><span class="p">(</span><span class="n">shapes</span><span class="p">,</span> <span class="n">array</span><span class="o">=</span><span class="n">cells</span><span class="p">[</span><span class="s2">"expCount"</span><span class="p">][</span><span class="n">q</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"BuGn"</span><span class="p">,</span>
+                         <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">add_collection</span><span class="p">(</span><span class="n">patches</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">autoscale_view</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">patches</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"RNA counts"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
 </section>
 </section>
 
@@ -373,6 +400,7 @@
 <li><a class="reference internal" href="#">A local Stereo-seq thymus region</a><ul>
 <li><a class="reference internal" href="#extract-the-cells">Extract the cells</a></li>
 <li><a class="reference internal" href="#check-counts-and-map">Check counts and map</a></li>
+<li><a class="reference internal" href="#recover-the-boundary-coordinates">Recover the boundary coordinates</a></li>
 </ul>
 </li>
 </ul>

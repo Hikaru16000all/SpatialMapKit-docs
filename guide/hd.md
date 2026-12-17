@@ -40,4 +40,4 @@ run = smk.Mapping(reference[:, panel], query).prepare().solve("cosine")
 print(run.assignments.head())
 ```
 
-This example chooses a single source profile per retained bin. A bin can include parts of multiple cells. The assignment does not establish segmentation.
+The example retains 467 of 512 bins with usable signal. It chooses a single source profile per retained bin. A bin can include parts of multiple cells. The assignment does not establish segmentation.

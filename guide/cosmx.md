@@ -37,7 +37,10 @@ def to_data(frame):
 st, reference = to_data(query), to_data(ref)
 st.obsm["spatial"] = query[["CenterX_local_px", "CenterY_local_px"]].to_numpy()
 keep = (st.X.sum(0) > 0) & (reference.X.sum(0) > 0)
-run = smk.Mapping(reference[:, keep], st[:, keep]).prepare().solve()
+st, reference = st[:, keep].copy(), reference[:, keep].copy()
+reference = reference[reference.X.sum(1) > 0].copy()
+st = st[st.X.sum(1) > 0].copy()
+run = smk.Mapping(reference, st).prepare().solve()
 print(run.assignments.head())
 ```
 

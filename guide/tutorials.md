@@ -2,6 +2,45 @@
 
 Start with an offline example or select a tissue and platform. Each guide links to the original data where applicable.
 
+## Tissue atlas
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item-card} Mouse brain · Visium
+:link: heldout
+:link-type: doc
+:img-top: _static/brain-compare.png
+
+Trace the hippocampal arc across measured and reconstructed RNA.
+:::
+
+:::{grid-item-card} Kidney tumor · Xenium
+:link: protein
+:link-type: doc
+:img-top: _static/renal-section.png
+
+Find the sampled region and follow the same cell outlines through protein transfer.
+:::
+
+:::{grid-item-card} Colon · Visium HD
+:link: hd
+:link-type: doc
+:img-top: _static/colon.png
+
+Locate the selected bins in the registered tissue frame.
+:::
+
+:::{grid-item-card} Thymus · Stereo-seq
+:link: stereo
+:link-type: doc
+:img-top: _static/thymus.png
+
+Go from the entire segmented section to 500 cells.
+:::
+
+::::
+
 ## Mapping and reconstruction
 
 ::::{grid} 1 1 2 2

@@ -1,5 +1,9 @@
 # A local Stereo-seq thymus region
 
+![Full mouse thymus cell segmentation and the local field](_static/thymus.png)
+
+The left panel renders all 208,334 CellBin outlines. The red box locates the region shown on the right. Its rounded edge comes from the distance-based sample selection. Color shows total measured RNA counts within each selected cell. White gaps have no selected polygon. Both panels use the original cell boundaries.
+
 Download the [A02677B5 mouse thymus CellBin file](https://demo.stomicsdb.tech/A02677B5_Mouse_Thymus_Stereo-CITE_FF_V1.0_DAPI/outs/A02677B5.cellbin.gef) from [STOmics](https://en.stomics.tech/col1301/index). The example uses 500 segmented cells near the center. The reference contains 1,600 cells outside this region with a gap of 100 coordinate units.
 
 ## Extract the cells
@@ -50,3 +54,29 @@ print(run.assignments.shape)
 ```
 
 This design tests a local assignment. A whole-organ image requires the aligned source stain or the complete set of recorded cell boundaries.
+
+## Recover the boundary coordinates
+
+The GEF stores vertices relative to each cell center and pads the arrays with a sentinel. Apply the offsets in the original coordinate frame. The code below draws the actual polygons and keeps the selected cells in the same order as their counts.
+
+```python
+from matplotlib.collections import PolyCollection
+import matplotlib.pyplot as plt
+
+with h5py.File("A02677B5.cellbin.gef") as handle:
+    borders = handle["cellBin/cellBorder"][:]
+shapes = []
+for i in q:
+    offsets = borders[i]
+    shapes.append(offsets[offsets[:, 0] != 32767] + xy[i])
+fig, ax = plt.subplots(figsize=(6, 6))
+patches = PolyCollection(shapes, array=cells["expCount"][q], cmap="BuGn",
+                         edgecolors="grey", linewidths=0.2)
+ax.add_collection(patches)
+ax.autoscale_view()
+ax.set_aspect("equal")
+ax.invert_yaxis()
+ax.set_axis_off()
+fig.colorbar(patches, ax=ax, label="RNA counts")
+plt.show()
+```

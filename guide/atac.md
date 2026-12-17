@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 from scipy.io import mmread
 from anndata import AnnData
+from scipy.sparse import csr_matrix
 
 xy = pd.read_csv("xy.csv", index_col=0)
 X = mmread("rna.mtx").T.tocsr()
@@ -55,7 +56,7 @@ activity = pd.DataFrame(scores, index=xy.index)
 rows = np.random.default_rng(50).permutation(np.flatnonzero((depth > 0) & (X.sum(1).A1 > 0)))
 q, r = rows[:len(rows)//3], rows[len(rows)//3:]
 panel = np.argsort(-X[r].sum(0).A1.astype(float))[:1200]
-data = AnnData(X[:, panel], obs=pd.DataFrame(index=xy.index),
+data = AnnData(csr_matrix(X[:, panel]), obs=pd.DataFrame(index=xy.index),
                var=pd.DataFrame(index=genes[panel]))
 data.obsm["spatial"] = xy.to_numpy()
 query = data[q].copy()

@@ -13,4 +13,6 @@ python -m pip install -e ".[notebooks,benchmark]"
 python -c "import spatialmapkit as smk; print(smk.datasets.list())"
 ```
 
+The Visium HD example also uses Scanpy. Install it with `python -m pip install scanpy` if needed.
+
 Try the [offline example](quick.md) first. For real examples, set `SPATIALMAPKIT_DATA` to a writable data directory. Each dataset page identifies the original provider. Follow its terms of use.
