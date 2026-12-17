@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Test whether RNA profiles can recover the distribution of Apoe, Apod and Pcp4 in individual segmented cells. Reference and target cells come from the same section.
+The [STOmics mouse olfactory bulb dataset](https://en.stomics.tech/col1331/index.html) provides Stereo-seq RNA counts, cell coordinates and segmentation boundaries in an adjusted CellBin file.
 
 ## Import packages
 

@@ -11,8 +11,6 @@ article figcaption {font-size:.94em;text-align:left}
 article .highlight {border-radius:7px}
 article .highlight pre {max-height:32rem;overflow:auto}
 article section:has(>section#introduction)>section h2 {border-top:1px solid var(--color-background-border);padding-top:1em}
-article section:has(>section#introduction)>section {counter-increment:step}
-article section:has(>section#introduction)>section h2:before {content:counter(step,decimal-leading-zero);color:var(--color-brand-content);font:600 .88rem var(--font-stack--monospace);margin-right:.8rem;vertical-align:middle}
 article section#visualize-the-results img {border:1px solid var(--color-background-border);box-sizing:border-box}
 
 /* Landing page and example gallery */

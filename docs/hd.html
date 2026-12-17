@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=9c511da5" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
     
     
 
@@ -260,7 +260,7 @@
 <h1>Visium HD from bins to cells<a class="headerlink" href="#visium-hd-from-bins-to-cells" title="Link to this heading">¶</a></h1>
 <section id="introduction">
 <h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>Reconstruct individual mouse kidney cells from 2 µm bins before matching them to segmented cells in a second control sample. Bin2cell aggregates counts using the published cell masks. It does not infer new masks in this example.</p>
+<p>NCBI GEO provides Visium HD RNA counts in 2 µm bins, tissue images and cell segmentation data for two mouse kidney samples, <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934">47822-7</a> and <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935">47822-8</a>.</p>
 </section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
@@ -367,7 +367,7 @@
 </section>
 <section id="load-and-preprocess">
 <h2>Load and preprocess<a class="headerlink" href="#load-and-preprocess" title="Link to this heading">¶</a></h2>
-<p>Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Slc34a1, Slc12a1 or Fxyd2. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 training counts in both samples.</p>
+<p>Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Slc34a1, Slc12a1 or Fxyd2. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 training counts in both samples. Bin2cell aggregates counts using the published masks without inferring new masks.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">read_counts</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">selected</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">h</span><span class="p">:</span>
         <span class="n">g</span><span class="o">=</span><span class="n">h</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span>

@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Reconstruct individual mouse kidney cells from 2 µm bins before matching them to segmented cells in a second control sample. Bin2cell aggregates counts using the published cell masks. It does not infer new masks in this example.
+NCBI GEO provides Visium HD RNA counts in 2 µm bins, tissue images and cell segmentation data for two mouse kidney samples, [47822-7](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934) and [47822-8](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935).
 
 ## Import packages
 
@@ -112,7 +112,7 @@ reference_path=original(source,'cell_filtered_feature_cell_matrix.h5')
 
 ## Load and preprocess
 
-Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Slc34a1, Slc12a1 or Fxyd2. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 training counts in both samples.
+Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Slc34a1, Slc12a1 or Fxyd2. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 training counts in both samples. Bin2cell aggregates counts using the published masks without inferring new masks.
 
 ```python
 def read_counts(path, selected=None):

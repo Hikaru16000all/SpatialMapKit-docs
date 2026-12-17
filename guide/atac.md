@@ -2,11 +2,11 @@
 
 ## Introduction
 
-Match nuclei by RNA, then transfer accessibility from paired peaks. This example uses the original nuclear coordinates without a registered tissue image. Install R, Matrix and SeuratObject and put Rscript on PATH.
+The [eSpatial Slide-tags collection](https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data) provides paired nuclear RNA counts, ATAC peak counts and spatial coordinates from human melanoma. Gene annotations come from UCSC RefSeq (hg38).
 
 ## Import packages
 
-Prepare the Python environment.
+Prepare the Python environment. Install R with Matrix and SeuratObject and make Rscript available on PATH.
 
 ```python
 from pathlib import Path

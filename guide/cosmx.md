@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Use the [NanoString FFPE NSCLC collection](https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html), Lung5 replicate 2. We need the complete first two fields of the count table. Only the leading 25 MB are requested. Verify their cell keys against the complete metadata before use.
+The [NanoString CosMx lung cancer dataset](https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html) provides single-cell RNA counts, fluorescence images and segmentation masks for FFPE non-small cell lung cancer tissue (Lung5, replicate 2).
 
 ## Import packages
 
@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ## Download the data
 
-Retrieve expression and imaging data from the same specimen.
+Retrieve expression and imaging data from the same specimen. Download the first 25 MB of the count table for the first two fields and check cell IDs against the full metadata.
 
 ```python
 base = "https://nanostring-public-share.s3.us-west-2.amazonaws.com/SMI/Lung5_Rep2/"

@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Use the [Allen VISp SpaceTx release](https://github.com/spacetx-spacejam/data) with the stitched DAPI maximum-intensity projection and the cell expression table from the same sample. The display transformation below is estimated from the DAPI signal and cell coordinates only.
+The [Allen VISp SpaceTx release](https://github.com/spacetx-spacejam/data) provides MERFISH single-cell RNA counts, cell coordinates and a stitched DAPI projection of mouse visual cortex.
 
 ## Import packages
 

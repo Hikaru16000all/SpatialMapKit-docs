@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=9c511da5" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
     
     
 
@@ -260,11 +260,11 @@
 <h1>ATAC transfer in Slide-tags melanoma<a class="headerlink" href="#atac-transfer-in-slide-tags-melanoma" title="Link to this heading">¶</a></h1>
 <section id="introduction">
 <h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>Match nuclei by RNA, then transfer accessibility from paired peaks. This example uses the original nuclear coordinates without a registered tissue image. Install R, Matrix and SeuratObject and put Rscript on PATH.</p>
+<p>The <a class="reference external" href="https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data">eSpatial Slide-tags collection</a> provides paired nuclear RNA counts, ATAC peak counts and spatial coordinates from human melanoma. Gene annotations come from UCSC RefSeq (hg38).</p>
 </section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
-<p>Prepare the Python environment.</p>
+<p>Prepare the Python environment. Install R with Matrix and SeuratObject and make Rscript available on PATH.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">subprocess</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span><span class="o">,</span><span class="w"> </span><span class="nn">gzip</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

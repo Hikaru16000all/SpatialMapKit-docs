@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Use shared RNA profiles to map P26 Xenium cells into an independent coordinate frame on the P26 Visium image. The sample code alone does not establish cell correspondence.
+Breast tumor sample P26 has [Visium spot RNA counts and tissue images](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10145012) and [Xenium single-cell RNA counts](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10116355) in NCBI GEO.
 
 ## Import packages
 
@@ -80,7 +80,7 @@ sc=geo('GSM10116355_P26_Xe5k_cell_feature_matrix.h5',167930832)
 
 ## Load and preprocess
 
-Match unique gene identifiers and confirm their symbols. Reserve the full test panel before filtering and feature selection. Use the registered Visium pixel scale. Only expression enters the solver.
+Match unique gene identifiers and confirm their symbols. Reserve the full test panel before filtering and feature selection. Use the registered Visium pixel scale. Only expression enters the solver. The common sample code does not establish cell correspondence.
 
 ```python
 def counts(path):

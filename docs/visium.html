@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=9c511da5" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
     
     
 
@@ -260,7 +260,7 @@
 <h1>Visium and Xenium in breast tissue<a class="headerlink" href="#visium-and-xenium-in-breast-tissue" title="Link to this heading">¶</a></h1>
 <section id="introduction">
 <h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>Use shared RNA profiles to map P26 Xenium cells into an independent coordinate frame on the P26 Visium image. The sample code alone does not establish cell correspondence.</p>
+<p>Breast tumor sample P26 has <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10145012">Visium spot RNA counts and tissue images</a> and <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10116355">Xenium single-cell RNA counts</a> in NCBI GEO.</p>
 </section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
@@ -335,7 +335,7 @@
 </section>
 <section id="load-and-preprocess">
 <h2>Load and preprocess<a class="headerlink" href="#load-and-preprocess" title="Link to this heading">¶</a></h2>
-<p>Match unique gene identifiers and confirm their symbols. Reserve the full test panel before filtering and feature selection. Use the registered Visium pixel scale. Only expression enters the solver.</p>
+<p>Match unique gene identifiers and confirm their symbols. Reserve the full test panel before filtering and feature selection. Use the registered Visium pixel scale. Only expression enters the solver. The common sample code does not establish cell correspondence.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">counts</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="n">g</span><span class="o">=</span><span class="n">f</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span>

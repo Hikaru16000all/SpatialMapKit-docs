@@ -2,7 +2,7 @@
 
 ## Introduction
 
-[10x Xenium human kidney cancer](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma), CC BY 4.0. The notebook reads RNA, cell centroids, morphology and cell boundaries from the same export. Use SMK_RAW for the cache. Downloading the two image-related members requires about 740 MB. The DAPI channel is only used to display tissue.
+Single-cell RNA and antibody counts, cell boundaries and DAPI images come from the [10x Genomics Xenium human renal carcinoma dataset](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma) (CC BY 4.0).
 
 ## Import packages
 
@@ -50,7 +50,7 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Read selected members of the original 10x archive using HTTP range requests.
+Read selected members of the original 10x archive using HTTP range requests. Set SMK_RAW to the cache directory. The two imaging files require about 740 MB in total.
 
 ```python
 import struct, zlib
