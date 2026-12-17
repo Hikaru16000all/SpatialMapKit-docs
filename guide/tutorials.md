@@ -6,11 +6,11 @@ Each tutorial starts with the original data and ends with a spatial result. See 
 
 **[Getting started](quick.md)** · Trace the source of one antibody estimate in a renal tumor.
 
-**[Visium](visium.md)** · Reconstruct withheld RNA across 1,438 mouse kidney spots.
+**[Visium](visium.md)** · Map human breast cancer tissue to an independent single-cell reference.
 
 **[Visium HD](hd.md)** · Reconstruct kidney cells with Bin2cell, map across samples and predict withheld RNA.
 
-**[Stereo-seq](stereo.md)** · Map a local field in the mouse thymus.
+**[Stereo-seq](stereo.md)** · Locate Rag1, Cd74 and Top2a across the thymus and compare withheld RNA in a local field.
 
 **[Xenium](xenium.md)** · Reconstruct RNA inside native renal cell boundaries.
 
