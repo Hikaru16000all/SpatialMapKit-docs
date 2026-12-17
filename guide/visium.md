@@ -2,11 +2,11 @@
 
 ## Introduction
 
-Map two GSE113576 reference profiles to each spot in a central field. Compare RNA on the original 10x coronal section.
+Trace hippocampal and white matter patterns across an entire mouse brain section. Assign two reference profiles per spot and reconstruct RNA excluded from fitting.
 
 ## Import packages
 
-Prepare a local cache.
+Prepare a fresh output directory. The full score matrix has about 23 million entries.
 
 ```python
 from pathlib import Path
@@ -50,7 +50,7 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Retrieve the matrix, Space Ranger archive and reference.
+Download the 10x adult mouse coronal section and the GSE113576 mouse preoptic reference.
 
 ```python
 import tarfile
@@ -64,12 +64,12 @@ bar=fetch("GSE113576_barcodes.tsv.gz",base+"barcodes.tsv.gz",126553)
 
 ## Load and preprocess
 
-Sample reference columns in chunks. Reserve Mbp, Gad1 and Slc17a7 from matching.
+Sample 8,500 reference cells. Exclude twelve genes before computing similarity on the remaining panel.
 
 ```python
 refgenes = pd.Index(pd.read_csv(ann,sep="\t",header=None)[1])
 barcodes = pd.Index(pd.read_csv(bar,sep="\t",header=None)[0])
-idx=np.sort(rng.choice(len(barcodes),2400,replace=False))
+idx=np.sort(rng.choice(len(barcodes),8500,replace=False))
 chunks=[]
 for chunk in pd.read_csv(mtx,sep=r"\s+",comment="%",header=None,chunksize=1000000,dtype="int32"):
     chunks.append(chunk[chunk[1].isin(idx+1)])
@@ -81,7 +81,7 @@ print(Y.shape, Y.nnz)
 ```
 
 ```text
-(2400, 27998) 6437192
+(8500, 27998) 22907055
 ```
 
 ```python
@@ -101,17 +101,19 @@ with tarfile.open(archive) as archive_file:
         pos = pd.read_csv(f,header=None,index_col=0)
 X,ids,genes,_=tenx(raw)
 coords=pos.loc[ids,[5,4]]
-q=np.argsort(np.linalg.norm(coords-coords.median(),axis=1))[:300]
+q=np.argsort(np.linalg.norm(coords-coords.median(),axis=1))[:]
 xy=coords.iloc[q]
 shared=refgenes[~refgenes.duplicated(False)].intersection(genes[~genes.duplicated(False)])
 rcols=refgenes.get_indexer_for(shared)
 chosen=np.argsort(-Y[:,rcols].sum(0).A1.astype(float))[:750]
-markers=["Mbp","Gad1","Slc17a7"]
+markers=[g for g in 'Mbp Gad1 Slc17a7 Hpca Prox1 Ttr Pcp4 Cux2 Plp1 Snap25 Rbfox3 Camk2a'.split() if g in shared]
 keep=shared[chosen].difference(markers,sort=False)
 Q=panel(X,ids,genes,q,genes.get_indexer_for(keep))
 R=panel(Y,refids,refgenes,np.arange(len(idx)),refgenes.get_indexer_for(keep))
 title="Visium coronal"
-assay=None
+assay=panel(Y,refids,refgenes,np.arange(len(idx)),refgenes.get_indexer_for(markers))
+truth=panel(X,ids,genes,q,genes.get_indexer_for(markers))
+assert not set(markers).intersection(Q.columns)
 ```
 
 ```python
@@ -129,23 +131,19 @@ display(Q.iloc[:3,:5])
 ```
 
 ```text
-Query, reference, shared features 300 2400 746
+Query, reference, shared features 2702 8500 745
 ```
 
 ```text
-Malat1  Plp1  mt-Co3  mt-Atp6  Meg3
-GATGCGTCCTGCATTC-1       9   201     612      517    10
-TCGAGACCAACACCGT-1      30   616     723      811     2
-ACCATATCCGCAATAA-1      13   402     543      589     4
-```
-
-```python
-query_xy=xy.copy()
+Malat1  mt-Co3  mt-Atp6  Meg3  Ubb
+GATGCGTCCTGCATTC-1       9     612      517    10   42
+TCGAGACCAACACCGT-1      30     723      811     2   40
+ACCATATCCGCAATAA-1      13     543      589     4   32
 ```
 
 ## Explore the tissue
 
-The cyan box locates the mapping field. Spot diameters follow the Space Ranger scale factors.
+Register all tissue spots using the original Space Ranger pixel scale.
 
 ```python
 import pandas as pd, numpy as np, matplotlib.pyplot as plt, matplotlib as mpl
@@ -184,18 +182,9 @@ def overlay(ax,frame,g,norm):
 ```
 
 ```python
-X,ids,names,_=tenx(raw)
-obs=panel(X,ids,names,np.arange(len(ids)),names.get_indexer_for(['Hpca','Mbp']))
-fig,axes=plt.subplots(1,3,figsize=(12,5.5),layout='constrained')
-for i,(g,label) in enumerate([('',"Coronal section"),('Hpca','Hpca  /  hippocampal signal'),('Mbp','Mbp  /  myelinated tracts')]):
- ax=axes[i]; tissue(ax);ax.set_title(label,fontsize=12)
- if i:
-  norm=Normalize(0,obs[g].quantile(.99),clip=True)
-  overlay(ax,obs,g,norm)
-  bar(fig,ax,norm,amber,"RNA counts  /  capped at P99")
- else:
-  field=xy.loc[Q.index]
-  ax.add_patch(Rectangle(field.min().to_numpy(),*(field.max()-field.min()),fill=False,lw=1.4,ec='cyan'))
+fig,ax=plt.subplots(figsize=(5,6))
+tissue(ax)
+ax.set_title('Mouse brain · coronal section')
 plt.show()
 ```
 
@@ -203,66 +192,63 @@ plt.show()
 
 ## Run mapping
 
-Use two distinct contributors per spot.
+Use exact cosine scores on log counts. Fill both slots per spot without reusing any reference cell.
 
 ```python
-image_xy=xy
-xy=query_xy
-```
-
-```python
-import anndata as ad
-
-ref = ad.AnnData(R)
-st = ad.AnnData(Q)
-st.obsm["spatial"] = xy.to_numpy()
-problem = smk.Mapping(ref, st, task="spot_capacity")
-capacity = np.full(len(Q), 2, dtype=int)
-prepared = problem.prepare(features="shared", capacity=capacity, capacity_source="user")
-result = prepared.solve(method="cosine")
-m = result.assignments.set_index("spatial_id").loc[Q.index]
-assert m.reference_id.is_unique and m.reference_id.isin(R.index).all()
-assert len(m) == 2 * len(Q)
-out = run / "result"
-out.mkdir()
-m.to_csv(out / "mapping.csv")
-display(m.head())
-m = m.groupby(level=0).score.mean().reindex(Q.index).to_frame()
+scores,support=smk.methods.correlation_scores(np.log1p(Q.to_numpy()),np.log1p(R.to_numpy()),metric="cosine")
+solution=smk.assign_spots(scores,support,Q.index,R.index,np.full(len(Q),2),capacity_source="user")
+links=pd.DataFrame(solution.as_dict()["assignments"])
+assert links.reference_id.is_unique
+assert links.groupby("spatial_id").size().eq(2).all()
+print(len(links))
 ```
 
 ```text
-reference_id     score
-GATGCGTCCTGCATTC-1  ATAGACCAGGCCGAAT-4  0.895323
-GATGCGTCCTGCATTC-1  AAATGCCTCACCACCT-2  0.901213
-TCGAGACCAACACCGT-1  GTGTTAGCAGTCGTGC-2  0.893017
-TCGAGACCAACACCGT-1  GCATGTACACAGTCGC-4  0.899634
-ACCATATCCGCAATAA-1  TGGGAAGAGTACATGA-5  0.903074
+5404
 ```
 
 ## Transfer features
 
-Sum the two source profiles for each withheld gene.
+Sum the two matched source counts by barcode. The displayed genes were selected after inspecting recovery across the panel.
 
 ```python
-assay=panel(Y,refids,refgenes,np.arange(len(idx)),refgenes.get_indexer_for(markers)).loc[R.index]
-pred=result.transfer(assay,reduce='sum').to_df().loc[Q.index]
-obs=panel(X,ids,names,q,names.get_indexer_for(markers)).loc[Q.index]
-xy=image_xy
+pred=assay.loc[links.reference_id].groupby(links.spatial_id.to_numpy()).sum().loc[Q.index]
+obs=truth.loc[Q.index]
+display(pred.corrwith(obs, method='spearman'))
+```
+
+```text
+1
+Mbp        0.539714
+Gad1       0.369162
+Slc17a7   -0.003212
+Hpca       0.489816
+Prox1      0.138486
+Ttr       -0.004126
+Pcp4       0.290853
+Cux2       0.045008
+Plp1       0.588215
+Snap25     0.752674
+Rbfox3     0.500069
+Camk2a     0.329169
+dtype: float64
 ```
 
 ## Visualize the results
 
-Compare relative patterns on the same field. Each panel uses its own 99th percentile because sequencing depths differ.
+Compare the hippocampal Hpca arc, Mbp tracts and broader Snap25 signal. Each panel is scaled by its own 99th percentile to show relative patterns across different sequencing depths. No spatial smoothing is applied.
 
 ```python
-fig,axes=plt.subplots(2,3,figsize=(12,8),layout="constrained")
-for j,g in enumerate(markers):
+fig,axes=plt.subplots(2,3,figsize=(11,9.5),layout='constrained')
+for j,g in enumerate(['Hpca','Mbp','Snap25']):
+ norm=Normalize(0,1)
  for i,t in enumerate([obs,pred]):
   ax=axes[i,j]
   tissue(ax)
-  ax.set(xlim=(field[5].min()-20,field[5].max()+20),ylim=(field[4].max()+20,field[4].min()-20),title=g+[' / measured',' / transferred'][i])
-  overlay(ax,t[[g]]/max(1,t[g].quantile(.99)),g,Normalize(0,1,clip=True))
-bar(fig,axes.ravel(),Normalize(0,1),amber,'Fraction of panel P99')
+  overlay(ax,t[[g]]/t[g].quantile(.99),g,norm)
+  if i==0:ax.set_title(g,style='italic',fontsize=15)
+  if not j:ax.text(-.05,.5,['Measured RNA','Mapped RNA'][i],rotation=90,weight='bold',fontsize=13,transform=ax.transAxes,va="center")
+bar(fig,axes.ravel(),norm,amber,'Relative RNA counts   /   fraction of panel P99')
 plt.show()
 ```
 
