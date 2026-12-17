@@ -1,5 +1,9 @@
 # Three data tracks
 
+![Visium benchmark field on the mouse brain section](_static/benchmark_tracks-0.png)
+
+The Visium track uses this central field. The [single-cell track](xenium.md) uses the kidney tumor section.
+
 Start with data that can answer your question. Known cell destinations support location accuracy. The two real tissue examples have held-out RNA and support expression recovery.
 
 ```python

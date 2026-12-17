@@ -181,7 +181,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -208,7 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
 <li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in melanoma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
@@ -257,7 +257,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -276,6 +276,10 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 </div>
 <p>The Visium HD example also uses Scanpy. Install it with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">scanpy</span></code> if needed.</p>
 <p>Try the <a class="reference internal" href="quick.html"><span class="std std-doc">offline example</span></a> first. For real examples, set <code class="docutils literal notranslate"><span class="pre">SPATIALMAPKIT_DATA</span></code> to a writable data directory. Each dataset page identifies the original provider. Follow its terms of use.</p>
+<section id="image-readers">
+<h2>Image readers<a class="headerlink" href="#image-readers" title="Link to this heading">¶</a></h2>
+<p>Install Pillow, tifffile and imagecodecs for microscopy images. The RNA projection uses scikit-learn and threadpoolctl. The notebooks extra includes these packages in the current source checkout. For archive range requests, install curl and ensure the server returns partial content.</p>
+</section>
 </section>
 
         </article>
@@ -321,8 +325,27 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Installation</a><ul>
+<li><a class="reference internal" href="#image-readers">Image readers</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

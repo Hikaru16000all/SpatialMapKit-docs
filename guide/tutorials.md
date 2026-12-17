@@ -1,6 +1,6 @@
 # Tutorials
 
-Start with an offline example or select a tissue and platform. Each guide links to the original data where applicable.
+Start with a small kidney tumor field or select a tissue and platform. Each guide links to the original data where applicable.
 
 ## Tissue atlas
 
@@ -18,7 +18,7 @@ Trace the hippocampal arc across measured and reconstructed RNA.
 :::{grid-item-card} Kidney tumor · Xenium
 :link: protein
 :link-type: doc
-:img-top: _static/renal-section.png
+:img-top: _static/protein_real-0.png
 
 Find the sampled region and follow the same cell outlines through protein transfer.
 :::
@@ -50,7 +50,7 @@ Go from the entire segmented section to 500 cells.
 :link: quick
 :link-type: doc
 
-Assign known contributors to simulated spots.
+Trace a transferred antibody count to its source cell.
 :::
 
 :::{grid-item-card} Anatomy of a Visium section
@@ -83,15 +83,17 @@ Compare predicted and measured patterns in the same tissue.
 :::{grid-item-card} Protein in renal carcinoma
 :link: protein
 :link-type: doc
+:img-top: _static/renal-dapi.png
 
 Compare three antibodies inside measured cell boundaries.
 :::
 
-:::{grid-item-card} Chromatin in melanoma
+:::{grid-item-card} Chromatin in embryonic brain
 :link: atac
 :link-type: doc
+:img-top: _static/misar.png
 
-Test whether a melanocytic expression contrast appears in gene activity.
+Compare measured and transferred ATAC gene activity on MISAR-seq histology.
 :::
 ::::
 
@@ -124,15 +126,17 @@ Map a local CellBin region in mouse thymus.
 :::{grid-item-card} CosMx
 :link: cosmx
 :link-type: doc
+:img-top: _static/cosmx_real-1.png
 
-Separate fields of view in lymphoma tissue.
+Separate fields of view in a lung tumor.
 :::
 
 :::{grid-item-card} MERFISH
 :link: merfish
 :link-type: doc
+:img-top: _static/merfish_real-0.png
 
-Compare neural populations in a mouse preoptic section.
+Compare neural populations in mouse visual cortex.
 :::
 ::::
 
@@ -171,7 +175,7 @@ Anatomy of a Visium section <slice>
 Mapping a section <visium>
 Hold out a gene panel <heldout>
 Protein in renal carcinoma <protein>
-Chromatin in melanoma <atac>
+Chromatin in embryonic brain <atac>
 Visium HD <hd>
 Xenium <xenium>
 Stereo-seq <stereo>

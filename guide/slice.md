@@ -49,3 +49,13 @@ plt.show()
 ```
 
 [Reconstruct the section](visium.md)
+
+## From a whole section to the query field
+
+![Registered central field with measured training counts](_static/first_real_slice-0.png)
+
+The cyan box encloses the 160 spots in the small tutorial case. [Compare methods](comparison.md) or [map the entire section](visium.md).
+
+![Held-out Malat1 and mt-Co1 RNA in the central field](_static/first_real_slice-1.png)
+
+The first two held-out genes have different count ranges in the tissue and the reference. Both rows share a log-count scale within each column.

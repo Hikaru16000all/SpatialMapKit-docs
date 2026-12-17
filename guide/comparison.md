@@ -16,3 +16,9 @@ print(runs.evaluate(metrics=["coverage.spatial"]).table())
 ```
 
 The ordering changes between Pearson and Spearman correlation in [this example](benchmark.md). Choose the primary metric before comparing results. Additional metrics can reuse the assignment. Changing the held-out panel requires a new map.
+
+## Locate the evaluation field
+
+![Coronal section and registered query field](_static/heldout_rna_evaluation-1.png)
+
+The small teaching example uses 160 spots. For spatial comparisons across the hippocampus and cortex, see the [whole-section analysis](heldout.md).

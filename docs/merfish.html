@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Three data tracks" href="benchmark.html"><link rel="prev" title="CosMx fields in lymphoma" href="cosmx.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Three data tracks" href="benchmark.html"><link rel="prev" title="Register a CosMx lung cancer field" href="cosmx.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>MERFISH in the mouse preoptic region - SpatialMapKit</title>
+        <title>Cortical layers in the mouse visual cortex - SpatialMapKit</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -208,7 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
 <li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in melanoma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
@@ -262,47 +262,32 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="merfish-in-the-mouse-preoptic-region">
-<h1>MERFISH in the mouse preoptic region<a class="headerlink" href="#merfish-in-the-mouse-preoptic-region" title="Link to this heading">¶</a></h1>
-<p>Obtain the <a class="reference external" href="https://doi.org/10.5061/dryad.8t8s248">Moffitt and Bambah-Mukku MERFISH cell table</a> and the <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE113576">GSE113576 RNA reference</a>. Restrict the analysis to animal 12 and the plane at bregma 0.26. This preserves the tissue plane rather than pooling partially overlapping coordinates across sections.</p>
-<section id="choose-the-section">
-<h2>Choose the section<a class="headerlink" href="#choose-the-section" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">spatialmapkit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smk</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">anndata</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnnData</span>
-
-<span class="n">reader</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"Moffitt_and_Bambah-Mukku_et_al_merfish_all_cells.csv"</span><span class="p">,</span>
-                     <span class="n">index_col</span><span class="o">=</span><span class="s2">"Cell_ID"</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="mi">50000</span><span class="p">)</span>
-<span class="n">section</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">part</span><span class="p">[(</span><span class="n">part</span><span class="o">.</span><span class="n">Animal_ID</span> <span class="o">==</span> <span class="mi">12</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">Bregma</span> <span class="o">==</span> <span class="mf">0.26</span><span class="p">)]</span>
-                     <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">])</span>
-<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">section</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5787</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">Cell_class</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
-<span class="n">sample</span> <span class="o">=</span> <span class="n">section</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>The source annotations include 1,989 inhibitory neurons and 858 cells in the OD Mature 2 group. Reserve these annotations for evaluation. Exclude blank probes and preserve the authors’ expression units.</p>
+          <section id="cortical-layers-in-the-mouse-visual-cortex">
+<h1>Cortical layers in the mouse visual cortex<a class="headerlink" href="#cortical-layers-in-the-mouse-visual-cortex" title="Link to this heading">¶</a></h1>
+<p>Use the <a class="reference external" href="https://github.com/spacetx-spacejam/data">Allen VISp SpaceTx release</a> with the stitched DAPI maximum-intensity projection and the cell expression table from the same sample. The display transformation below is estimated from the DAPI signal and cell coordinates only.</p>
+<p><img alt="Visual cortex DAPI mosaic with measured and transferred Gad2 and Slc17a7" src="_images/merfish_real-0.png" /></p>
+<section id="register-the-overview">
+<h2>Register the overview<a class="headerlink" href="#register-the-overview" title="Link to this heading">¶</a></h2>
+<p>Estimate axis scales and translations on 1,500 cells, keeping the original orientation. Test the alignment on the remaining 899 cells with ±20 pixel horizontal offsets. This checks nuclear enrichment, not subcellular precision.</p>
+<p>Mean DAPI intensity at the validation centroids was 8,698, compared with 3,326 and 3,152 at the shifted locations. Registration is estimated. The projection alone cannot resolve individual cell boundaries.</p>
 </section>
-<section id="map-the-shared-panel">
-<h2>Map the shared panel<a class="headerlink" href="#map-the-shared-panel" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">mmread</span>
-<span class="n">files</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="s2">"real_visium/coronal@1"</span><span class="p">)</span>
-<span class="n">genes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">files</span><span class="p">[</span><span class="s2">"GSE113576_genes.tsv.gz"</span><span class="p">],</span> <span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">"</span><span class="se">\t</span><span class="s2">"</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">ids</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">files</span><span class="p">[</span><span class="s2">"GSE113576_barcodes.tsv.gz"</span><span class="p">],</span> <span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="mi">2400</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
-<span class="n">panel</span> <span class="o">=</span> <span class="n">genes</span><span class="p">[</span><span class="o">~</span><span class="n">genes</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="kc">False</span><span class="p">)]</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">sample</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">8</span><span class="p">:])</span>
-<span class="n">panel</span> <span class="o">=</span> <span class="n">panel</span><span class="p">[</span><span class="o">~</span><span class="n">panel</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Blank"</span><span class="p">)]</span>
-<span class="n">matrix</span> <span class="o">=</span> <span class="n">mmread</span><span class="p">(</span><span class="n">files</span><span class="p">[</span><span class="s2">"GSE113576_matrix.mtx.gz"</span><span class="p">])</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()</span>
-<span class="n">ref</span> <span class="o">=</span> <span class="n">AnnData</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">idx</span><span class="p">][:,</span> <span class="n">genes</span><span class="o">.</span><span class="n">get_indexer_for</span><span class="p">(</span><span class="n">panel</span><span class="p">)],</span>
-              <span class="n">obs</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">ids</span><span class="p">[</span><span class="n">idx</span><span class="p">]),</span> <span class="n">var</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">panel</span><span class="p">))</span>
-<span class="n">st</span> <span class="o">=</span> <span class="n">AnnData</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="n">panel</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
-<span class="n">st</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sample</span><span class="p">[[</span><span class="s2">"Centroid_X"</span><span class="p">,</span> <span class="s2">"Centroid_Y"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-<span class="n">keep</span> <span class="o">=</span> <span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">A1</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">[:,</span> <span class="n">keep</span><span class="p">],</span> <span class="n">st</span><span class="p">[:,</span> <span class="n">keep</span><span class="p">])</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">assignments</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<section id="map-with-two-rna-markers-withheld">
+<h2>Map with two RNA markers withheld<a class="headerlink" href="#map-with-two-rna-markers-withheld" title="Link to this heading">¶</a></h2>
+<p>The 799 queries and remaining eligible references are disjoint cells from the same image. Exclude Gad2 and Slc17a7 before assignment. The DAPI fit never enters the solver. Cells with zero training counts stay in the DAPI overview and are excluded from assignment.</p>
+<p>Exclude 23 cells with no remaining counts. Use 799 cells as queries and 1,577 as references.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">,</span><span class="n">ref</span> <span class="o">=</span> <span class="n">AnnData</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">q</span><span class="p">]),</span><span class="n">AnnData</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">r</span><span class="p">])</span>
+<span class="n">st</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">xy</span><span class="p">[</span><span class="n">q</span><span class="p">]</span>
+<span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span><span class="n">st</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
+<span class="n">assay</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="n">markers</span><span class="p">]</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+<span class="n">measured</span> <span class="o">=</span> <span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">obs_names</span><span class="p">]</span>
+<span class="n">predicted</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ref</span><span class="o">.</span><span class="n">obs_names</span><span class="p">])</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">predicted</span><span class="o">.</span><span class="n">corrwith</span><span class="p">(</span><span class="n">measured</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"spearman"</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>The loader supplies the same GEO reference used for the Visium example. Only the GEO files enter this analysis. The original cell table supplies centroids and annotations, without an aligned anatomical stain.</p>
+</section>
+<section id="compare-the-same-cells-in-the-original-field">
+<h2>Compare the same cells in the original field<a class="headerlink" href="#compare-the-same-cells-in-the-original-field" title="Link to this heading">¶</a></h2>
+<p>The first panel shows the full DAPI image. Colored rings mark cells with detected transcripts. A cell can carry both signals. Colors indicate presence only.</p>
 </section>
 </section>
 
@@ -327,7 +312,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">CosMx fields in lymphoma</div>
+                <div class="title">Register a CosMx lung cancer field</div>
                 
               </div>
             </a>
@@ -361,9 +346,10 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">MERFISH in the mouse preoptic region</a><ul>
-<li><a class="reference internal" href="#choose-the-section">Choose the section</a></li>
-<li><a class="reference internal" href="#map-the-shared-panel">Map the shared panel</a></li>
+<li><a class="reference internal" href="#">Cortical layers in the mouse visual cortex</a><ul>
+<li><a class="reference internal" href="#register-the-overview">Register the overview</a></li>
+<li><a class="reference internal" href="#map-with-two-rna-markers-withheld">Map with two RNA markers withheld</a></li>
+<li><a class="reference internal" href="#compare-the-same-cells-in-the-original-field">Compare the same cells in the original field</a></li>
 </ul>
 </li>
 </ul>

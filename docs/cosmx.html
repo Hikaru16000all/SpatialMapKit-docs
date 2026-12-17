@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="MERFISH in the mouse preoptic region" href="merfish.html"><link rel="prev" title="A local Stereo-seq thymus region" href="stereo.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Cortical layers in the mouse visual cortex" href="merfish.html"><link rel="prev" title="A local Stereo-seq thymus region" href="stereo.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>CosMx fields in lymphoma - SpatialMapKit</title>
+        <title>Register a CosMx lung cancer field - SpatialMapKit</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -208,7 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
 <li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in melanoma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
@@ -262,51 +262,32 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="cosmx-fields-in-lymphoma">
-<h1>CosMx fields in lymphoma<a class="headerlink" href="#cosmx-fields-in-lymphoma" title="Link to this heading">¶</a></h1>
-<p>Use the F1_6 metadata and expression files from <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE289194">GSE289194</a>. The table spans 58 fields. Cell IDs repeat across fields, so pair each identifier with its field number before selecting cells.</p>
-<section id="separate-the-query-field">
-<h2>Separate the query field<a class="headerlink" href="#separate-the-query-field" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">spatialmapkit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smk</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">anndata</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnnData</span>
-
-<span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"fov"</span><span class="p">,</span> <span class="s2">"cell_ID"</span><span class="p">]</span>
-<span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"GSE289194_F1_6_metadata_file.csv.gz"</span><span class="p">)</span>
-<span class="n">meta</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="n">meta</span><span class="o">.</span><span class="n">cell_ID</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">verify_integrity</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">fields</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">query</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="n">fields</span> <span class="o">==</span> <span class="n">fields</span><span class="o">.</span><span class="n">min</span><span class="p">()]</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">450</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-<span class="n">ref</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="n">fields</span> <span class="o">!=</span> <span class="n">fields</span><span class="o">.</span><span class="n">min</span><span class="p">()]</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">1500</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-<span class="n">selected</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-<span class="n">chunks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"GSE289194_F1_6_exprMat_file.csv.gz"</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
-<span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>
-    <span class="n">chunk</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span>
-    <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chunk</span><span class="p">[</span><span class="n">chunk</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">selected</span><span class="p">)])</span>
-<span class="n">x</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">verify_integrity</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="o">~</span><span class="n">x</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s2">"^(NegPrb|Negative|SystemControl|FalseCode|Blank)"</span><span class="p">,</span> <span class="n">case</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
-<span class="n">panel</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ref</span><span class="o">.</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">700</span><span class="p">)</span><span class="o">.</span><span class="n">index</span>
-</pre></div>
-</div>
+          <section id="register-a-cosmx-lung-cancer-field">
+<h1>Register a CosMx lung cancer field<a class="headerlink" href="#register-a-cosmx-lung-cancer-field" title="Link to this heading">¶</a></h1>
+<p>Use the <a class="reference external" href="https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html">NanoString FFPE NSCLC collection</a>, Lung5 replicate 2. We need the complete first two fields of the count table. Only the leading 25 MB are requested. Verify their cell keys against the complete metadata before use.</p>
+<p><img alt="Lung5 field 1 fluorescence composite" src="_images/cosmx_real-0.png" /></p>
+<section id="check-label-registration">
+<h2>Check label registration<a class="headerlink" href="#check-label-registration" title="Link to this heading">¶</a></h2>
+<p>The original field coordinates have the opposite vertical direction from the raster. The image and mask must have identical shapes. Cell zero represents background.</p>
+<p>Flip the vertical coordinate with <code class="docutils literal notranslate"><span class="pre">height</span> <span class="pre">-</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">y</span></code>. Of 2,304 centroids, 2,302 fall inside the corresponding cell label. Match 2,302 query cells against 3,664 reference cells after RNA filtering.</p>
 </section>
-<section id="preserve-one-coordinate-system">
-<h2>Preserve one coordinate system<a class="headerlink" href="#preserve-one-coordinate-system" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">to_data</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">panel</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">values</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">cell</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">AnnData</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-
-<span class="n">st</span><span class="p">,</span> <span class="n">reference</span> <span class="o">=</span> <span class="n">to_data</span><span class="p">(</span><span class="n">query</span><span class="p">),</span> <span class="n">to_data</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
-<span class="n">st</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">query</span><span class="p">[[</span><span class="s2">"CenterX_local_px"</span><span class="p">,</span> <span class="s2">"CenterY_local_px"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-<span class="n">keep</span> <span class="o">=</span> <span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">st</span><span class="p">,</span> <span class="n">reference</span> <span class="o">=</span> <span class="n">st</span><span class="p">[:,</span> <span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">reference</span><span class="p">[:,</span> <span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">reference</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="n">reference</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">st</span> <span class="o">=</span> <span class="n">st</span><span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">assignments</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<section id="map-between-different-fields">
+<h2>Map between different fields<a class="headerlink" href="#map-between-different-fields" title="Link to this heading">¶</a></h2>
+<p>Reference cells come from FOV 2. The first field is evaluated using withheld EPCAM and CD74 RNA. Segmentation labels are used for drawing only.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">,</span><span class="n">ref</span> <span class="o">=</span> <span class="n">AnnData</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="n">used</span><span class="p">]),</span><span class="n">AnnData</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">used</span><span class="p">])</span>
+<span class="n">st</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"cell_ID"</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">qids</span><span class="p">,[</span><span class="s2">"CenterX_local_px"</span><span class="p">,</span><span class="s2">"CenterY_local_px"</span><span class="p">]]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span><span class="n">st</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">markers</span><span class="p">])</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">corrwith</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="n">markers</span><span class="p">],</span><span class="n">method</span><span class="o">=</span><span class="s2">"spearman"</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>The fields have separate local origins. For a tissue overview, request the matching morphology mosaic and register it with global coordinates. The local x and y columns alone cannot reconstruct that image.</p>
+<p><img alt="EPCAM and CD74 measured and transferred onto lung tumor morphology" src="_images/cosmx_real-1.png" /></p>
+</section>
+<section id="show-the-field-and-the-same-label-pixels-in-both-rows">
+<h2>Show the field and the same label pixels in both rows<a class="headerlink" href="#show-the-field-and-the-same-label-pixels-in-both-rows" title="Link to this heading">¶</a></h2>
+<p>The composite above preserves the source channels. Overlay colors encode log counts for the selected gene. Zero is transparent. Label masks are sampled without interpolation.</p>
+<p>CD74 appears more widespread after transfer. EPCAM preserves part of the cluster at the upper left. Neither overlay is smoothed.</p>
 </section>
 </section>
 
@@ -320,7 +301,7 @@
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">MERFISH in the mouse preoptic region</div>
+                <div class="title">Cortical layers in the mouse visual cortex</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -365,9 +346,10 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">CosMx fields in lymphoma</a><ul>
-<li><a class="reference internal" href="#separate-the-query-field">Separate the query field</a></li>
-<li><a class="reference internal" href="#preserve-one-coordinate-system">Preserve one coordinate system</a></li>
+<li><a class="reference internal" href="#">Register a CosMx lung cancer field</a><ul>
+<li><a class="reference internal" href="#check-label-registration">Check label registration</a></li>
+<li><a class="reference internal" href="#map-between-different-fields">Map between different fields</a></li>
+<li><a class="reference internal" href="#show-the-field-and-the-same-label-pixels-in-both-rows">Show the field and the same label pixels in both rows</a></li>
 </ul>
 </li>
 </ul>

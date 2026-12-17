@@ -1,47 +1,32 @@
-# CosMx fields in lymphoma
+# Register a CosMx lung cancer field
 
-Use the F1_6 metadata and expression files from [GSE289194](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE289194). The table spans 58 fields. Cell IDs repeat across fields, so pair each identifier with its field number before selecting cells.
+Use the [NanoString FFPE NSCLC collection](https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html), Lung5 replicate 2. We need the complete first two fields of the count table. Only the leading 25 MB are requested. Verify their cell keys against the complete metadata before use.
 
-## Separate the query field
+![Lung5 field 1 fluorescence composite](_static/cosmx_real-0.png)
 
-```python
-import pandas as pd
-import spatialmapkit as smk
-from anndata import AnnData
+## Check label registration
 
-keys = ["fov", "cell_ID"]
-meta = pd.read_csv("GSE289194_F1_6_metadata_file.csv.gz")
-meta = meta[meta.cell_ID > 0].set_index(keys, verify_integrity=True)
-fields = meta.index.get_level_values(0)
-query = meta[fields == fields.min()].sample(450, random_state=50)
-ref = meta[fields != fields.min()].sample(1500, random_state=50)
-selected = query.index.union(ref.index)
-chunks = pd.read_csv("GSE289194_F1_6_exprMat_file.csv.gz", chunksize=1000)
-parts = []
-for chunk in chunks:
-    chunk = chunk.set_index(keys)
-    parts.append(chunk[chunk.index.isin(selected)])
-x = pd.concat(parts, verify_integrity=True)
-x = x.loc[:, ~x.columns.str.match("^(NegPrb|Negative|SystemControl|FalseCode|Blank)", case=False)]
-panel = x.loc[ref.index].sum().nlargest(700).index
-```
+The original field coordinates have the opposite vertical direction from the raster. The image and mask must have identical shapes. Cell zero represents background.
 
-## Preserve one coordinate system
+Flip the vertical coordinate with `height - 1 - y`. Of 2,304 centroids, 2,302 fall inside the corresponding cell label. Match 2,302 query cells against 3,664 reference cells after RNA filtering.
+
+## Map between different fields
+
+Reference cells come from FOV 2. The first field is evaluated using withheld EPCAM and CD74 RNA. Segmentation labels are used for drawing only.
 
 ```python
-def to_data(frame):
-    values = x.loc[frame.index, panel].copy()
-    values.index = [f"{field}_{cell}" for field, cell in frame.index]
-    return AnnData(values)
-
-st, reference = to_data(query), to_data(ref)
-st.obsm["spatial"] = query[["CenterX_local_px", "CenterY_local_px"]].to_numpy()
-keep = (st.X.sum(0) > 0) & (reference.X.sum(0) > 0)
-st, reference = st[:, keep].copy(), reference[:, keep].copy()
-reference = reference[reference.X.sum(1) > 0].copy()
-st = st[st.X.sum(1) > 0].copy()
-run = smk.Mapping(reference, st).prepare().solve()
-print(run.assignments.head())
+st,ref = AnnData(q[used]),AnnData(r[used])
+st.obsm["spatial"] = a.set_index("cell_ID").loc[qids,["CenterX_local_px","CenterY_local_px"]].values
+run = smk.Mapping(ref,st).prepare().solve()
+pred = run.transfer(r[markers]).to_df()
+print(st.shape, ref.shape)
+print(pred.corrwith(q[markers],method="spearman"))
 ```
 
-The fields have separate local origins. For a tissue overview, request the matching morphology mosaic and register it with global coordinates. The local x and y columns alone cannot reconstruct that image.
+![EPCAM and CD74 measured and transferred onto lung tumor morphology](_static/cosmx_real-1.png)
+
+## Show the field and the same label pixels in both rows
+
+The composite above preserves the source channels. Overlay colors encode log counts for the selected gene. Zero is transparent. Label masks are sampled without interpolation.
+
+CD74 appears more widespread after transfer. EPCAM preserves part of the cluster at the upper left. Neither overlay is smoothed.

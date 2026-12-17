@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="A local Stereo-seq thymus region" href="stereo.html"><link rel="prev" title="Visium HD in colorectal tissue" href="hd.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Locate a neighborhood in renal carcinoma - SpatialMapKit</title>
+        <title>Xenium cell-level RNA mapping - SpatialMapKit</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -208,7 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
 <li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in melanoma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
@@ -262,41 +262,36 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="locate-a-neighborhood-in-renal-carcinoma">
-<h1>Locate a neighborhood in renal carcinoma<a class="headerlink" href="#locate-a-neighborhood-in-renal-carcinoma" title="Link to this heading">¶</a></h1>
-<p><img alt="Entire segmented tissue with a marked region and three region-level protein maps" src="_images/renal-section.png" /></p>
-<p>The gap running down the section helps locate the red box. The three lower panels show the same 600 cells in that box. Their shapes come directly from the segmentation polygons. White spaces outside the selected cells are unfilled.</p>
-<p><a class="reference external" href="https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma">Human kidney cancer, Xenium RNA and protein</a> · 10x Genomics, CC BY 4.0. The figures render vendor cell polygons and assay values.</p>
-<section id="select-the-field">
-<h2>Select the field<a class="headerlink" href="#select-the-field" title="Link to this heading">¶</a></h2>
-<p>Download the Xenium output archive and extract <code class="docutils literal notranslate"><span class="pre">cells.csv.gz</span></code>, <code class="docutils literal notranslate"><span class="pre">cell_feature_matrix.h5</span></code> and <code class="docutils literal notranslate"><span class="pre">cell_boundaries.parquet</span></code>. Use the cell centroids in micrometers. The reference is separated from the selected field by more than 100 µm.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">spatialmapkit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smk</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-<span class="n">rna</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_xenium</span><span class="p">(</span><span class="s2">"cell_feature_matrix.h5"</span><span class="p">,</span> <span class="s2">"cells.csv.gz"</span><span class="p">)</span>
-<span class="n">xy</span> <span class="o">=</span> <span class="n">rna</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span>
-<span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">xy</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">xy</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">ok</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rna</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span>
-<span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ok</span><span class="p">,</span> <span class="n">distance</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">))[:</span><span class="mi">600</span><span class="p">]</span>
-<span class="n">pool</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">ok</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="n">distance</span><span class="p">[</span><span class="n">q</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mi">100</span><span class="p">))</span>
-<span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">query</span><span class="p">,</span> <span class="n">reference</span> <span class="o">=</span> <span class="n">rna</span><span class="p">[</span><span class="n">q</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">rna</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">query</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">layer</span><span class="o">=</span><span class="s2">"counts"</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="s2">"cosine"</span><span class="p">)</span>
-</pre></div>
-</div>
+          <section id="xenium-cell-level-rna-mapping">
+<h1>Xenium cell-level RNA mapping<a class="headerlink" href="#xenium-cell-level-rna-mapping" title="Link to this heading">¶</a></h1>
+<p><a class="reference external" href="https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma">10x Xenium human kidney cancer</a>, CC BY 4.0. The notebook reads RNA, cell centroids, morphology and cell boundaries from the same export. Use SMK_RAW for the cache. Downloading the two image-related members requires about 740 MB. The DAPI channel is only used to display tissue.</p>
+<section id="locate-the-field-on-dapi">
+<h2>Locate the field on DAPI<a class="headerlink" href="#locate-the-field-on-dapi" title="Link to this heading">¶</a></h2>
+<p>Use the calibrated pixel size from the OME metadata. Read a downsampled overview and decode only the full-resolution tiles within the query rectangle. The original field is displayed with increasing y downward.</p>
+<p><img alt="Kidney tumor overview and full resolution region" src="_images/protein_real-0.png" /></p>
 </section>
-<section id="keep-the-cell-shapes">
-<h2>Keep the cell shapes<a class="headerlink" href="#keep-the-cell-shapes" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">boundary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="s2">"cell_boundaries.parquet"</span><span class="p">)</span>
-<span class="n">selected</span> <span class="o">=</span> <span class="n">boundary</span><span class="p">[</span><span class="n">boundary</span><span class="o">.</span><span class="n">cell_id</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">)]</span>
-<span class="n">vertices</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">g</span><span class="p">[[</span><span class="s2">"vertex_x"</span><span class="p">,</span> <span class="s2">"vertex_y"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">selected</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"cell_id"</span><span class="p">)}</span>
-<span class="n">polygons</span> <span class="o">=</span> <span class="p">[</span><span class="n">vertices</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">]</span>
-<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">polygons</span><span class="p">)</span> <span class="o">==</span> <span class="mi">600</span>
+<section id="map-rna-between-disjoint-cells">
+<h2>Map RNA between disjoint cells<a class="headerlink" href="#map-rna-between-disjoint-cells" title="Link to this heading">¶</a></h2>
+<p>Use the central query region and a separate reference pool. Withhold antibody measurements from the assignment solver.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">anndata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ad</span>
+
+<span class="n">ref</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">AnnData</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">AnnData</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
+<span class="n">st</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">xy</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">problem</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"cell_unique"</span><span class="p">)</span>
+<span class="n">prepared</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="s2">"shared"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">prepared</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">assignments</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"spatial_id"</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">m</span><span class="o">.</span><span class="n">reference_id</span><span class="o">.</span><span class="n">is_unique</span> <span class="ow">and</span> <span class="n">m</span><span class="o">.</span><span class="n">reference_id</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The overview uses segmented cells only. It is not a histology stain. <a class="reference internal" href="protein.html"><span class="std std-doc">Fill the polygons with antibody measurements</span></a>.</p>
+<p><img alt="Measured and mapped RNA within the original boundaries" src="_images/xenium_real-1.png" /></p>
+</section>
+<section id="rna-in-segmented-cells">
+<h2>RNA in segmented cells<a class="headerlink" href="#rna-in-segmented-cells" title="Link to this heading">¶</a></h2>
+<p>The displayed RNA features participate in mapping. These panels show fit to training features, not held-out accuracy.</p>
+<p>For an assay held out of matching, see <a class="reference internal" href="protein.html"><span class="std std-doc">protein transfer</span></a>.</p>
 </section>
 </section>
 
@@ -355,9 +350,10 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Locate a neighborhood in renal carcinoma</a><ul>
-<li><a class="reference internal" href="#select-the-field">Select the field</a></li>
-<li><a class="reference internal" href="#keep-the-cell-shapes">Keep the cell shapes</a></li>
+<li><a class="reference internal" href="#">Xenium cell-level RNA mapping</a><ul>
+<li><a class="reference internal" href="#locate-the-field-on-dapi">Locate the field on DAPI</a></li>
+<li><a class="reference internal" href="#map-rna-between-disjoint-cells">Map RNA between disjoint cells</a></li>
+<li><a class="reference internal" href="#rna-in-segmented-cells">RNA in segmented cells</a></li>
 </ul>
 </li>
 </ul>

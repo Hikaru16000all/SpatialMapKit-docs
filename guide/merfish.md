@@ -1,44 +1,31 @@
-# MERFISH in the mouse preoptic region
+# Cortical layers in the mouse visual cortex
 
-Obtain the [Moffitt and Bambah-Mukku MERFISH cell table](https://doi.org/10.5061/dryad.8t8s248) and the [GSE113576 RNA reference](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE113576). Restrict the analysis to animal 12 and the plane at bregma 0.26. This preserves the tissue plane rather than pooling partially overlapping coordinates across sections.
+Use the [Allen VISp SpaceTx release](https://github.com/spacetx-spacejam/data) with the stitched DAPI maximum-intensity projection and the cell expression table from the same sample. The display transformation below is estimated from the DAPI signal and cell coordinates only.
 
-## Choose the section
+![Visual cortex DAPI mosaic with measured and transferred Gad2 and Slc17a7](_static/merfish_real-0.png)
 
-```python
-import numpy as np
-import pandas as pd
-import spatialmapkit as smk
-from anndata import AnnData
+## Register the overview
 
-reader = pd.read_csv("Moffitt_and_Bambah-Mukku_et_al_merfish_all_cells.csv",
-                     index_col="Cell_ID", chunksize=50000)
-section = pd.concat([part[(part.Animal_ID == 12) & (part.Bregma == 0.26)]
-                     for part in reader])
-assert len(section) == 5787
-print(section.Cell_class.value_counts().head())
-sample = section.sample(600, random_state=50)
-```
+Estimate axis scales and translations on 1,500 cells, keeping the original orientation. Test the alignment on the remaining 899 cells with ±20 pixel horizontal offsets. This checks nuclear enrichment, not subcellular precision.
 
-The source annotations include 1,989 inhibitory neurons and 858 cells in the OD Mature 2 group. Reserve these annotations for evaluation. Exclude blank probes and preserve the authors' expression units.
+Mean DAPI intensity at the validation centroids was 8,698, compared with 3,326 and 3,152 at the shifted locations. Registration is estimated. The projection alone cannot resolve individual cell boundaries.
 
-## Map the shared panel
+## Map with two RNA markers withheld
+
+The 799 queries and remaining eligible references are disjoint cells from the same image. Exclude Gad2 and Slc17a7 before assignment. The DAPI fit never enters the solver. Cells with zero training counts stay in the DAPI overview and are excluded from assignment.
+
+Exclude 23 cells with no remaining counts. Use 799 cells as queries and 1,577 as references.
 
 ```python
-from scipy.io import mmread
-files = smk.datasets.fetch("real_visium/coronal@1")
-genes = pd.Index(pd.read_csv(files["GSE113576_genes.tsv.gz"], header=None, sep="\t")[1])
-ids = pd.Index(pd.read_csv(files["GSE113576_barcodes.tsv.gz"], header=None)[0])
-idx = np.sort(np.random.default_rng(50).choice(len(ids), 2400, replace=False))
-panel = genes[~genes.duplicated(False)].intersection(sample.columns[8:])
-panel = panel[~panel.str.startswith("Blank")]
-matrix = mmread(files["GSE113576_matrix.mtx.gz"]).T.tocsr()
-ref = AnnData(matrix[idx][:, genes.get_indexer_for(panel)],
-              obs=pd.DataFrame(index=ids[idx]), var=pd.DataFrame(index=panel))
-st = AnnData(sample[panel].copy())
-st.obsm["spatial"] = sample[["Centroid_X", "Centroid_Y"]].to_numpy()
-keep = (st.X.sum(0) > 0) & (ref.X.sum(0).A1 > 0)
-run = smk.Mapping(ref[:, keep], st[:, keep]).prepare().solve()
-print(run.assignments.head())
+st,ref = AnnData(counts.iloc[q]),AnnData(counts.iloc[r])
+st.obsm["spatial"] = xy[q]
+run = smk.Mapping(ref,st).prepare().solve()
+assay = table[markers].set_axis(counts.index)
+measured = assay.loc[st.obs_names]
+predicted = run.transfer(assay.loc[ref.obs_names]).to_df()
+print(predicted.corrwith(measured, method="spearman"))
 ```
 
-The loader supplies the same GEO reference used for the Visium example. Only the GEO files enter this analysis. The original cell table supplies centroids and annotations, without an aligned anatomical stain.
+## Compare the same cells in the original field
+
+The first panel shows the full DAPI image. Colored rings mark cells with detected transcripts. A cell can carry both signals. Colors indicate presence only.

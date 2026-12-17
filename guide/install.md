@@ -16,3 +16,7 @@ python -c "import spatialmapkit as smk; print(smk.datasets.list())"
 The Visium HD example also uses Scanpy. Install it with `python -m pip install scanpy` if needed.
 
 Try the [offline example](quick.md) first. For real examples, set `SPATIALMAPKIT_DATA` to a writable data directory. Each dataset page identifies the original provider. Follow its terms of use.
+
+## Image readers
+
+Install Pillow, tifffile and imagecodecs for microscopy images. The RNA projection uses scikit-learn and threadpoolctl. The notebooks extra includes these packages in the current source checkout. For archive range requests, install curl and ensure the server returns partial content.

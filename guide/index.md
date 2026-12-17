@@ -7,6 +7,30 @@ Map single-cell RNA profiles to tissue locations. Trace each assignment to its s
 **Mouse brain · Visium**
 The curved bands of *Hpca* signal follow the hippocampal formation. *Mbp* highlights a different arc above it. The same tissue image sits beneath both measurements. [Explore the section](slice.md).
 
+## Paired measurements in tissue
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item-card} Protein · Kidney tumor
+:link: protein
+:link-type: doc
+:img-top: _static/renal-dapi.png
+
+Trace CD45, CD68 and HLA-DR across the same DAPI field.
+:::
+
+:::{grid-item-card} ATAC · Embryonic mouse brain
+:link: atac
+:link-type: doc
+:img-top: _static/misar.png
+
+Compare three gene activity maps on the original H&E section.
+:::
+::::
+
+## Documentation
+
 ::::{grid} 1 1 2 2
 :gutter: 3
 

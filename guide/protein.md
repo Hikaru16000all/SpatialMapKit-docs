@@ -1,59 +1,44 @@
 # Protein transfer in renal carcinoma
 
-![Whole tissue and location of the selected cells](_static/renal-section.png)
+![Measured and transferred CD45, CD68 and HLA-DR over native DAPI](_static/renal-dapi.png)
 
-## Compare the same boundaries
+**Top row · measured antibodies. Bottom row · transferred antibodies.** Compare the curved CD45-rich rim with the central CD68-rich cluster. The three selected targets have within-field Spearman correlations of 0.73, 0.72 and 0.70, respectively. Individual cells differ even within the same cluster.
 
-![Measured and transferred CD45, CD68 and HLA-DR in vendor cell polygons](_static/kidney.png)
+[10x Xenium human kidney cancer](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma), CC BY 4.0. The notebook reads RNA, cell centroids, morphology and cell boundaries from the same export. Use SMK_RAW for the cache. Downloading the two image-related members requires about 740 MB. The DAPI channel is only used to display tissue.
 
-The cell outlines stay fixed across rows. In the upper part of the field, the high CD45 signal spans several neighboring cells. CD68 is more restricted. The maps preserve isolated cells and gaps. Each column shares one log-count scale across rows. The bars mark 50 µm.
+## Locate the field on DAPI
 
-[Human kidney cancer, Xenium RNA and protein](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma) · 10x Genomics, CC BY 4.0. The figures render vendor cell polygons and assay values.
+Use the calibrated pixel size from the OME metadata. Read a downsampled overview and decode only the full-resolution tiles within the query rectangle. The original field is displayed with increasing y downward.
 
-## Transfer reference measurements
+![Whole kidney tumor section and the original DAPI field](_static/protein_real-0.png)
 
-Continue from [the Xenium field](xenium.md). Read protein features separately. Only reference rows enter the transfer. Query measurements provide the independent comparison.
+## Map RNA between disjoint cells
 
-```python
-import h5py
-from scipy.sparse import csr_matrix
+Use the central query region and a separate reference pool. Withhold antibody measurements from the assignment solver.
 
-with h5py.File("cell_feature_matrix.h5") as handle:
-    g = handle["matrix"]
-    counts = csr_matrix((g["data"][:], g["indices"][:], g["indptr"][:]),
-                        shape=tuple(g["shape"][:][::-1]))
-    keep = g["features/feature_type"][:].astype(str) == "Protein Expression"
-    proteins = pd.DataFrame(counts[:, keep].toarray(),
-                            index=g["barcodes"][:].astype(str),
-                            columns=g["features/name"][:].astype(str)[keep])
-markers = ["CD45", "CD68", "HLA-DR"]
-pred = run.transfer(proteins.loc[reference.obs_names, markers]).to_df()
-meas = proteins.loc[query.obs_names, markers]
-print(pred.corrwith(meas, method="spearman"))
-```
-
-## Render the tissue
+Use 600 query cells and 2,000 reference cells from the same specimen. Match on 403 RNA features. Index the paired antibody table by the original reference IDs.
 
 ```python
-from matplotlib.collections import PolyCollection
-import matplotlib.pyplot as plt
+import anndata as ad
 
-fig, axes = plt.subplots(2, 3, figsize=(12, 8), layout="constrained")
-for j, gene in enumerate(markers):
-    limit = np.log1p(max(meas[gene].max(), pred[gene].max()))
-    for ax, frame in zip(axes[:, j], [meas, pred]):
-        values = np.log1p(frame.loc[query.obs_names, gene].to_numpy())
-        cells = PolyCollection(polygons, array=values, cmap="BuGn",
-                               edgecolors="grey", linewidths=0.15)
-        cells.set_clim(0, limit)
-        ax.add_collection(cells)
-        ax.autoscale_view()
-        ax.set_aspect("equal")
-        ax.invert_yaxis()
-        ax.set_axis_off()
-    axes[0, j].set_title(gene)
-    fig.colorbar(cells, ax=axes[:, j], orientation="horizontal")
-plt.show()
+ref = ad.AnnData(R)
+st = ad.AnnData(Q)
+st.obsm["spatial"] = xy.to_numpy()
+problem = smk.Mapping(ref, st, task="cell_unique")
+prepared = problem.prepare(features="shared")
+result = prepared.solve(method="cosine")
+m = result.assignments.set_index("spatial_id").loc[Q.index]
+assert m.reference_id.is_unique and m.reference_id.isin(R.index).all()
+assert len(m) == len(Q)
+
+pred = result.transfer(assay.loc[R.index, markers], reduce="mean").to_df().loc[Q.index, markers]
+np.testing.assert_allclose(pred, assay.loc[m.reference_id, markers], atol=1e-6)
+obs = truth.loc[Q.index, markers]
+print(pred.corrwith(obs, method="spearman"))
 ```
 
-These are selected markers from a within-section transfer. Their measured versus transferred Spearman correlations were 0.73 for CD45, 0.72 for CD68 and 0.70 for HLA-DR. No smoothing was applied.
+## Compare matched cell outlines
+
+Both rows use the identical DAPI field. Each column shares a log-count scale. Zeros leave the DAPI visible. The selected targets illustrate within-section transfer, not independent-patient validation.
+
+Cell polygons follow the original Xenium boundaries. Each column uses log(1 + antibody count) without spatial smoothing. [Compare RNA in the same field](xenium.md).

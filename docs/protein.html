@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Chromatin activity in melanoma" href="atac.html"><link rel="prev" title="Hold out a gene panel" href="heldout.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Chromatin activity in embryonic mouse brain" href="atac.html"><link rel="prev" title="Hold out a gene panel" href="heldout.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Protein transfer in renal carcinoma - SpatialMapKit</title>
@@ -208,7 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
 <li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in melanoma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
@@ -264,58 +264,41 @@
         <article role="main" id="furo-main-content">
           <section id="protein-transfer-in-renal-carcinoma">
 <h1>Protein transfer in renal carcinoma<a class="headerlink" href="#protein-transfer-in-renal-carcinoma" title="Link to this heading">¶</a></h1>
-<p><img alt="Whole tissue and location of the selected cells" src="_images/renal-section.png" /></p>
-<section id="compare-the-same-boundaries">
-<h2>Compare the same boundaries<a class="headerlink" href="#compare-the-same-boundaries" title="Link to this heading">¶</a></h2>
-<p><img alt="Measured and transferred CD45, CD68 and HLA-DR in vendor cell polygons" src="_images/kidney.png" /></p>
-<p>The cell outlines stay fixed across rows. In the upper part of the field, the high CD45 signal spans several neighboring cells. CD68 is more restricted. The maps preserve isolated cells and gaps. Each column shares one log-count scale across rows. The bars mark 50 µm.</p>
-<p><a class="reference external" href="https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma">Human kidney cancer, Xenium RNA and protein</a> · 10x Genomics, CC BY 4.0. The figures render vendor cell polygons and assay values.</p>
+<p><img alt="Measured and transferred CD45, CD68 and HLA-DR over native DAPI" src="_images/renal-dapi.png" /></p>
+<p><strong>Top row · measured antibodies. Bottom row · transferred antibodies.</strong> Compare the curved CD45-rich rim with the central CD68-rich cluster. The three selected targets have within-field Spearman correlations of 0.73, 0.72 and 0.70, respectively. Individual cells differ even within the same cluster.</p>
+<p><a class="reference external" href="https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma">10x Xenium human kidney cancer</a>, CC BY 4.0. The notebook reads RNA, cell centroids, morphology and cell boundaries from the same export. Use SMK_RAW for the cache. Downloading the two image-related members requires about 740 MB. The DAPI channel is only used to display tissue.</p>
+<section id="locate-the-field-on-dapi">
+<h2>Locate the field on DAPI<a class="headerlink" href="#locate-the-field-on-dapi" title="Link to this heading">¶</a></h2>
+<p>Use the calibrated pixel size from the OME metadata. Read a downsampled overview and decode only the full-resolution tiles within the query rectangle. The original field is displayed with increasing y downward.</p>
+<p><img alt="Whole kidney tumor section and the original DAPI field" src="_images/protein_real-0.png" /></p>
 </section>
-<section id="transfer-reference-measurements">
-<h2>Transfer reference measurements<a class="headerlink" href="#transfer-reference-measurements" title="Link to this heading">¶</a></h2>
-<p>Continue from <a class="reference internal" href="xenium.html"><span class="std std-doc">the Xenium field</span></a>. Read protein features separately. Only reference rows enter the transfer. Query measurements provide the independent comparison.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">csr_matrix</span>
+<section id="map-rna-between-disjoint-cells">
+<h2>Map RNA between disjoint cells<a class="headerlink" href="#map-rna-between-disjoint-cells" title="Link to this heading">¶</a></h2>
+<p>Use the central query region and a separate reference pool. Withhold antibody measurements from the assignment solver.</p>
+<p>Use 600 query cells and 2,000 reference cells from the same specimen. Match on 403 RNA features. Index the paired antibody table by the original reference IDs.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">anndata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ad</span>
 
-<span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"cell_feature_matrix.h5"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
-    <span class="n">g</span> <span class="o">=</span> <span class="n">handle</span><span class="p">[</span><span class="s2">"matrix"</span><span class="p">]</span>
-    <span class="n">counts</span> <span class="o">=</span> <span class="n">csr_matrix</span><span class="p">((</span><span class="n">g</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][:],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"indices"</span><span class="p">][:],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"indptr"</span><span class="p">][:]),</span>
-                        <span class="n">shape</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">][:][::</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
-    <span class="n">keep</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"features/feature_type"</span><span class="p">][:]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Protein Expression"</span>
-    <span class="n">proteins</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">counts</span><span class="p">[:,</span> <span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">toarray</span><span class="p">(),</span>
-                            <span class="n">index</span><span class="o">=</span><span class="n">g</span><span class="p">[</span><span class="s2">"barcodes"</span><span class="p">][:]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span>
-                            <span class="n">columns</span><span class="o">=</span><span class="n">g</span><span class="p">[</span><span class="s2">"features/name"</span><span class="p">][:]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)[</span><span class="n">keep</span><span class="p">])</span>
-<span class="n">markers</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CD45"</span><span class="p">,</span> <span class="s2">"CD68"</span><span class="p">,</span> <span class="s2">"HLA-DR"</span><span class="p">]</span>
-<span class="n">pred</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">proteins</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">reference</span><span class="o">.</span><span class="n">obs_names</span><span class="p">,</span> <span class="n">markers</span><span class="p">])</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
-<span class="n">meas</span> <span class="o">=</span> <span class="n">proteins</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">,</span> <span class="n">markers</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">corrwith</span><span class="p">(</span><span class="n">meas</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"spearman"</span><span class="p">))</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">AnnData</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">AnnData</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
+<span class="n">st</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">xy</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">problem</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"cell_unique"</span><span class="p">)</span>
+<span class="n">prepared</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="s2">"shared"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">prepared</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">assignments</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"spatial_id"</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">m</span><span class="o">.</span><span class="n">reference_id</span><span class="o">.</span><span class="n">is_unique</span> <span class="ow">and</span> <span class="n">m</span><span class="o">.</span><span class="n">reference_id</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
+
+<span class="n">pred</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">R</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">markers</span><span class="p">],</span> <span class="n">reduce</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">markers</span><span class="p">]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">reference_id</span><span class="p">,</span> <span class="n">markers</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="n">obs</span> <span class="o">=</span> <span class="n">truth</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">markers</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">corrwith</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"spearman"</span><span class="p">))</span>
 </pre></div>
 </div>
 </section>
-<section id="render-the-tissue">
-<h2>Render the tissue<a class="headerlink" href="#render-the-tissue" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyCollection</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">gene</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">markers</span><span class="p">):</span>
-    <span class="n">limit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">meas</span><span class="p">[</span><span class="n">gene</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">pred</span><span class="p">[</span><span class="n">gene</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
-    <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">[:,</span> <span class="n">j</span><span class="p">],</span> <span class="p">[</span><span class="n">meas</span><span class="p">,</span> <span class="n">pred</span><span class="p">]):</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">,</span> <span class="n">gene</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
-        <span class="n">cells</span> <span class="o">=</span> <span class="n">PolyCollection</span><span class="p">(</span><span class="n">polygons</span><span class="p">,</span> <span class="n">array</span><span class="o">=</span><span class="n">values</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"BuGn"</span><span class="p">,</span>
-                               <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
-        <span class="n">cells</span><span class="o">.</span><span class="n">set_clim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">add_collection</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">autoscale_view</span><span class="p">()</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">)</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
-    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">gene</span><span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[:,</span> <span class="n">j</span><span class="p">],</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"horizontal"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
-<p>These are selected markers from a within-section transfer. Their measured versus transferred Spearman correlations were 0.73 for CD45, 0.72 for CD68 and 0.70 for HLA-DR. No smoothing was applied.</p>
+<section id="compare-matched-cell-outlines">
+<h2>Compare matched cell outlines<a class="headerlink" href="#compare-matched-cell-outlines" title="Link to this heading">¶</a></h2>
+<p>Both rows use the identical DAPI field. Each column shares a log-count scale. Zeros leave the DAPI visible. The selected targets illustrate within-section transfer, not independent-patient validation.</p>
+<p>Cell polygons follow the original Xenium boundaries. Each column uses log(1 + antibody count) without spatial smoothing. <a class="reference internal" href="xenium.html"><span class="std std-doc">Compare RNA in the same field</span></a>.</p>
 </section>
 </section>
 
@@ -329,7 +312,7 @@
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Chromatin activity in melanoma</div>
+                <div class="title">Chromatin activity in embryonic mouse brain</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -375,9 +358,9 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Protein transfer in renal carcinoma</a><ul>
-<li><a class="reference internal" href="#compare-the-same-boundaries">Compare the same boundaries</a></li>
-<li><a class="reference internal" href="#transfer-reference-measurements">Transfer reference measurements</a></li>
-<li><a class="reference internal" href="#render-the-tissue">Render the tissue</a></li>
+<li><a class="reference internal" href="#locate-the-field-on-dapi">Locate the field on DAPI</a></li>
+<li><a class="reference internal" href="#map-rna-between-disjoint-cells">Map RNA between disjoint cells</a></li>
+<li><a class="reference internal" href="#compare-matched-cell-outlines">Compare matched cell outlines</a></li>
 </ul>
 </li>
 </ul>

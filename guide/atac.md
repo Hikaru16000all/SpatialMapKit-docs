@@ -1,82 +1,65 @@
-# Chromatin activity in melanoma
+# Chromatin activity in embryonic mouse brain
 
-## Start from matched nuclei
+Map MISAR-seq RNA from E18.5 section S1 to distinct grid units in S2. Then transfer only the ATAC signal paired with each reference unit. S1 peak counts are kept out of mapping. This is a cross-section demonstration, without an independent-animal claim.
 
-Obtain the RNA matrix, peak matrix and spatial embedding from [the eSpatial Slide-tags data](https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data/). The example uses the original nucleus IDs. The supplied embedding contains positions. A histology image registered to these coordinates was unavailable, so this page reports a biological contrast without drawing invented tissue boundaries.
+[Study](https://www.nature.com/articles/s41592-023-01884-1) · [Data](https://www.biosino.org/node/project/detail/OEP003285) · [Coordinate convention](https://github.com/gpenglab/MISAR-seq) · [UCSC mm10](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/)
 
-```r
-library(Matrix)
-library(SeuratObject)
-rna <- readRDS("exp.mat.rds")
-peaks <- readRDS("cre.mat.rds")
-xy <- Embeddings(readRDS("cells.coordinates.rds"))
-ids <- colnames(rna)
-stopifnot(!anyDuplicated(ids), setequal(ids, colnames(peaks)), setequal(ids, rownames(xy)))
-writeMM(rna, "rna.mtx")
-writeMM(peaks[, ids], "peaks.mtx")
-write.csv(xy[ids, ], "xy.csv")
-writeLines(rownames(rna), "genes.txt")
-writeLines(rownames(peaks), "peaks.txt")
-```
+![S1 measured and S2-transferred ATAC gene activity on the same S1 H&E](_static/misar.png)
 
-## Define gene activity
+**Top row · measured S1 activity. Bottom row · transferred activity.** Foxg1, Lhx2 and Emx1 share a broad regional signal. Agreement at individual sites is modest (Spearman 0.26, 0.22 and 0.16). The transferred maps miss many local peaks.
 
-For each gene, select the longest NM transcript from [hg38 refGene](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/refGene.txt.gz). Count peaks whose midpoint is inside the transcript span extended by 2 kb upstream on the correct strand. Divide counts by total peak depth and multiply by 10,000. Use the same rule for both sides. A gene activity score is a proxy derived from accessibility.
+## Locate the capture sites
+
+The two matrices reuse barcode strings. Prefix them by section before matching. Retain positions with at least 1,000 RNA counts and median green intensity below 185 inside the capture square. This teaching filter excludes pale background and differs from the published tissue mask. We use the native grid windows without interpolation.
+
+![Original MISAR-seq tissue sections with capture regions](_static/atac_real-0.png)
+
+## Fit on RNA alone
+
+Select 2,000 abundant reference genes. Standardize log-normalized counts within each section, project to a common RNA basis, then compare the first 20 components by cosine similarity. The decoder enforces one distinct S2 source per S1 grid unit. Here `cell_unique` expresses the assignment constraint. Each observation is a multicellular capture site.
 
 ```python
-import spatialmapkit as smk
-import numpy as np
-import pandas as pd
-from scipy.io import mmread
-from anndata import AnnData
-from scipy.sparse import csr_matrix
+from sklearn.preprocessing import normalize
+from sklearn.decomposition import PCA
+from threadpoolctl import threadpool_limits
 
-xy = pd.read_csv("xy.csv", index_col=0)
-X = mmread("rna.mtx").T.tocsr()
-A = mmread("peaks.mtx").T.tocsr()
-genes = pd.Index(open("genes.txt").read().splitlines())
-regions = pd.Series(open("peaks.txt").read().splitlines()).str.rsplit("-", n=2, expand=True)
-mid = (regions[1].astype(int) + regions[2].astype(int)) // 2
-anno = pd.read_csv("refGene.txt.gz", sep="\t", header=None, low_memory=False)
-depth = A.sum(1).A1
-scores = {}
-for gene in ["MITF", "SOX10"]:
-    rows = anno[(anno[12] == gene) & anno[1].str.startswith("NM_")]
-    tx = rows.loc[(rows[5] - rows[4]).idxmax()]
-    start = tx[4] - 2000 * (tx[3] == "+")
-    end = tx[5] + 2000 * (tx[3] == "-")
-    mask = regions[0].eq(tx[2]) & mid.ge(start) & mid.lt(end)
-    scores[gene] = A[:, mask.to_numpy()].sum(1).A1 * 1e4 / np.where(depth > 0, depth, np.nan)
-activity = pd.DataFrame(scores, index=xy.index)
+def joint_pca(problem):
+    def standardize(x):
+        z = np.log1p(1e4 * normalize(x.astype(float), norm="l1").toarray())
+        return np.clip((z - z.mean(0)) / np.maximum(z.std(0), .1), -5, 5)
+    x = standardize(problem.spatial.X)
+    y = standardize(problem.reference.X)
+    with threadpool_limits(limits=4):
+        scores = PCA(n_components=40, random_state=0).fit_transform(np.vstack([x, y]))
+        scores = normalize(scores[:, :20])
+        return scores[:len(x)] @ scores[len(x):].T
+
+smk.methods.register("misar_rna_pca20", adapter=joint_pca, version="1",
+                     tasks=["cell_unique"], output="score_graph")
+common = reference.var_names.intersection(query.var_names)
+counts = reference[:, common].X.sum(axis=0).A1
+genes = common[np.argsort(-counts.astype(float))[:2000]]
+problem = smk.Mapping(reference[:, genes].copy(), query[:, genes].copy(), task="cell_unique")
+prepared = problem.prepare(layer=None)
+run = prepared.solve(method="misar_rna_pca20")
+assert run.assignments.reference_id.is_unique and len(run.assignments) == query.n_obs
+print(prepared.summary())
 ```
 
-## Transfer through RNA
+## Transfer gene activity
+
+Use the longest RefSeq NM transcript per gene plus 2 kb upstream. Sum peaks whose midpoint is inside that window and normalize by total peak counts per site. Require two or more peaks per gene in each section. Peak sets were called separately. These accessibility-derived values are not direct RNA measurements.
 
 ```python
-rows = np.random.default_rng(50).permutation(np.flatnonzero((depth > 0) & (X.sum(1).A1 > 0)))
-q, r = rows[:len(rows)//3], rows[len(rows)//3:]
-panel = np.argsort(-X[r].sum(0).A1.astype(float))[:1200]
-data = AnnData(csr_matrix(X[:, panel]), obs=pd.DataFrame(index=xy.index),
-               var=pd.DataFrame(index=genes[panel]))
-data.obsm["spatial"] = xy.to_numpy()
-query = data[q].copy()
-ref = data[r].copy()
-panel = (query.X.sum(0).A1 > 0) & (ref.X.sum(0).A1 > 0)
-run = smk.Mapping(ref[:, panel], query[:, panel]).prepare().solve()
-pred = run.transfer(activity.iloc[r]).to_df()
-meas = activity.iloc[q]
-positive = query[:, ["MLANA", "PMEL"]].X.sum(1).A1 > 0
-print(meas.gt(0).groupby(positive).mean())
-print(pred.gt(0).groupby(positive).mean())
+reference_activity = activity(r_peaks, reference.obs_names, targets)
+pred = run.transfer(reference_activity).to_df()
+meas = activity(q_peaks, query.obs_names, targets)
+shared = meas.columns.intersection(pred.columns)
+meas, pred = meas[shared], pred.loc[meas.index, shared]
+rho = pred.corrwith(meas, method="spearman")
+print(rho.sort_values(ascending=False).head(12))
 ```
 
-## A marker-defined contrast
+## Compare in the same tissue frame
 
-Among 664 query nuclei, 456 had detectable PMEL or MLANA RNA. The table reports the percentage with nonzero ATAC-derived activity.
-
-| Gene | Measured, RNA positive | Transferred, RNA positive | Measured, RNA negative | Transferred, RNA negative |
-|---|---:|---:|---:|---:|
-| SOX10 | 24.1% | 32.0% | 0.5% | 2.4% |
-| MITF | 27.4% | 32.0% | 2.4% | 1.9% |
-
-These groups use RNA that also contributed to mapping. They describe the selected sample and do not independently validate cell identity or establish tissue anatomy.
+Both rows use the original S1 H&E. Colors share a pooled 99th percentile cap per gene. Zero activity is transparent. No smoothing or interpolation is used. Targets and the RNA comparator were selected after exploratory review. The correlations quantify agreement across the retained grid units, not recovery of individual cells.

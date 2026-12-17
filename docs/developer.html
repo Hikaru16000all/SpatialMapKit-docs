@@ -181,7 +181,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -208,7 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Mapping a section</a></li>
 <li class="toctree-l2"><a class="reference internal" href="heldout.html">Hold out a gene panel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="protein.html">Protein in renal carcinoma</a></li>
-<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in melanoma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="atac.html">Chromatin in embryonic brain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
@@ -257,7 +257,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -284,6 +284,42 @@
 </div>
 <p>Keep spatial units in rows and reference cells in columns. The dense adapter is for small examples. It has access only to mapping inputs in the experiment. Register each name once per session.</p>
 <p>For predictions computed elsewhere, use <code class="docutils literal notranslate"><span class="pre">smk.bench.evaluate</span></code> with an indexed table. A composition table supports composition scores but provides no individual source identities.</p>
+<section id="check-a-custom-adapter-in-tissue">
+<h2>Check a custom adapter in tissue<a class="headerlink" href="#check-a-custom-adapter-in-tissue" title="Link to this heading">¶</a></h2>
+<p>Use the <a class="reference internal" href="quick.html"><span class="std std-doc">small renal field</span></a>. Compare a raw cosine adapter with the default log-transformed cosine method. Keep antibodies out of both fits.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.distance</span><span class="w"> </span><span class="kn">import</span> <span class="n">cdist</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">raw_cosine</span><span class="p">(</span><span class="n">prepared</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">prepared</span><span class="o">.</span><span class="n">spatial</span><span class="p">[:,</span> <span class="n">prepared</span><span class="o">.</span><span class="n">features</span><span class="p">]</span><span class="o">.</span><span class="n">X</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">prepared</span><span class="o">.</span><span class="n">reference</span><span class="p">[:,</span> <span class="n">prepared</span><span class="o">.</span><span class="n">features</span><span class="p">]</span><span class="o">.</span><span class="n">X</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">cdist</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span>
+
+<span class="n">smk</span><span class="o">.</span><span class="n">methods</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">"tutorial_cosine"</span><span class="p">,</span> <span class="n">adapter</span><span class="o">=</span><span class="n">raw_cosine</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"1"</span><span class="p">,</span>
+                     <span class="n">tasks</span><span class="o">=</span><span class="p">[</span><span class="s2">"cell_unique"</span><span class="p">],</span> <span class="n">output</span><span class="o">=</span><span class="s2">"score_graph"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">anndata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ad</span>
+<span class="n">query</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">AnnData</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
+<span class="n">query</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">=</span> <span class="n">xy</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ad</span><span class="o">.</span><span class="n">AnnData</span><span class="p">(</span><span class="n">R</span><span class="p">),</span> <span class="n">query</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"cell_unique"</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">transform</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">native</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"tutorial_cosine"</span><span class="p">)</span><span class="o">.</span><span class="n">assignments</span>
+<span class="n">display</span><span class="p">(</span><span class="n">native</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">AnnData</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">query</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"cell_unique"</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="s2">"cosine"</span><span class="p">)</span><span class="o">.</span><span class="n">assignments</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"spatial_id"</span><span class="p">)</span>
+<span class="n">case</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">bench</span><span class="o">.</span><span class="n">case</span><span class="p">(</span><span class="n">reference</span><span class="o">=</span><span class="n">ref</span><span class="p">,</span> <span class="n">spatial</span><span class="o">=</span><span class="n">st</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"cell_unique"</span><span class="p">,</span>
+                      <span class="n">truth</span><span class="o">=</span><span class="p">{</span><span class="s2">"protein"</span><span class="p">:</span> <span class="n">truth</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">markers</span><span class="p">]},</span> <span class="n">name</span><span class="o">=</span><span class="s2">"kidney"</span><span class="p">)</span>
+<span class="n">predictions</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Raw cosine"</span><span class="p">,</span> <span class="n">native</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"spatial_id"</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"log1p cosine"</span><span class="p">,</span> <span class="n">m</span><span class="p">)]:</span>
+    <span class="n">prediction</span> <span class="o">=</span> <span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"reference_id"</span><span class="p">],</span> <span class="n">markers</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">prediction</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">Q</span><span class="o">.</span><span class="n">index</span>
+    <span class="n">predictions</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">prediction</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">bench</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">case</span><span class="o">=</span><span class="n">case</span><span class="p">,</span> <span class="n">predictions</span><span class="o">=</span><span class="n">predictions</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"protein"</span><span class="p">,</span>
+                            <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"protein.spearman"</span><span class="p">,</span> <span class="s2">"protein.pearson"</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">table</span><span class="p">())</span>
+</pre></div>
+</div>
+<p><img alt="Measured protein and built-in log cosine transfer on renal DAPI" src="_images/developer_real-1.png" /></p>
+<p>The lower row uses the built-in method. The comparison table evaluates both adapters on the same cell IDs.</p>
+</section>
 </section>
 
         </article>
@@ -329,8 +365,27 @@
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Add a method</a><ul>
+<li><a class="reference internal" href="#check-a-custom-adapter-in-tissue">Check a custom adapter in tissue</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

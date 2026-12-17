@@ -1,6 +1,8 @@
 # Mapping a mouse brain section
 
-![Anatomical reference for the mapping experiment](_static/brain.png)
+![The central 300 spots and measured Hpca and Mbp](_static/visium_real-0.png)
+
+The cyan box marks the 300-spot field in the platform notebook.
 
 The small tutorial case uses 160 central spots. The full-section example below keeps all 2,702 tissue spots and reserves 12 genes for independent evaluation.
 
