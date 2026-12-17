@@ -2,11 +2,6 @@
 
 SpatialMapKit is a Python library for **single-cell to spatial mapping** and **paired feature transfer**. It uses shared RNA measurements to match reference cells to tissue spots or segmented cells.
 
-<picture class="mapping-overview">
-  <source media="(max-width: 620px)" srcset="_static/workflow-small.svg">
-  <img src="_static/workflow.svg" alt="Single-cell and spatial RNA are matched using shared genes. Paired protein or ATAC measurements are linked by cell ID and transferred through the RNA map." />
-</picture>
-
 ## Key applications
 
 :::::{grid} 1 1 2 2
