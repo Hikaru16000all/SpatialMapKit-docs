@@ -12,7 +12,7 @@ Map single-cell RNA profiles to tissue locations using shared genes. Each assign
 :link-type: doc
 :img-top: _static/visium-figure-2.png
 
-Map a breast tumor field and reconstruct three withheld genes.
+Map P26 Xenium cells to Visium spots and reconstruct three withheld genes.
 :::
 
 :::{grid-item-card} Feature transfer

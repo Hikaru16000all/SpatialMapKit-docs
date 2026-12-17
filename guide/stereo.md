@@ -1,12 +1,12 @@
-# Stereo-seq in mouse thymus
+# Stereo-seq in the mouse olfactory bulb
 
 ## Introduction
 
-Recover specific RNA patterns in a local field from disjoint reference cells in the same thymus. Each shaded polygon represents one original CellBin segmentation.
+Map individual CellBin profiles from outside a local field to segmented cells inside it. Compare withheld RNA at cell and neighborhood scales within this section.
 
 ## Import packages
 
-Initialize the raw file cache and sampling seed.
+Use SpatialMapKit and the native GEF cell table.
 
 ```python
 from pathlib import Path
@@ -50,87 +50,50 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Download the STOmics A02677B5 thymus CellBin export.
+Download the STOmics olfactory bulb CellBin file.
 
 ```python
-gef=fetch("A02677B5.cellbin.gef","https://demo.stomicsdb.tech/A02677B5_Mouse_Thymus_Stereo-CITE_FF_V1.0_DAPI/outs/A02677B5.cellbin.gef",750779319)
+gef=fetch("FP200009107_E414.cellbin.gef","https://demo.stomicsdb.tech/FP200009107_E414_Mouse_Olfactory_Bulb_Stereo-seq_FF_V1.2_DAPI/outs/FP200009107_E414.cellbin.gef",105970092)
 ```
 
 ## Load and preprocess
 
-Select 2,400 central cells with at least 40 detected genes and a separate reference pool. Exclude the test panel before selecting 900 matching genes.
+Remove the test genes before selecting cells or training features. Choose a field near the lateral margin and define fixed squares before mapping.
 
 ```python
-with h5py.File(gef) as h:
-    g = h["cellBin"]
-    cells = g["cell"][:]
-    symbols = pd.Index(g["gene"][:]["geneName"].astype(str))
-    coords = np.column_stack((cells["x"],cells["y"])).astype(float)
-    d = np.linalg.norm(coords-np.median(coords,axis=0),axis=1)
-    ok = cells["geneCount"]>=40
-    q = np.argsort(np.where(ok,d,np.inf))[:2400]
-    r = rng.choice(np.flatnonzero(ok & (d>d[q].max()+100)),10000,replace=False)
-    rows = np.r_[q,r]
-    ptr = cells["offset"].astype("int64")
-    group = g["cellExp"]
-    parts = []
-    for start in range(0,len(cells),10000):
-        selected = np.flatnonzero((rows>=start)&(rows<start+10000))
-        if not selected.size: continue
-        block = group[ptr[start]:ptr[start+10000] if start+10000<len(cells) else len(group)]
-        for i in selected:
-            j=rows[i]
-            a=ptr[j]-ptr[start]
-            z=block[a:a+int(cells["geneCount"][j])]
-            parts.append((i,z["geneID"],z["count"]))
-X = sp.csr_matrix((np.concatenate([x[2] for x in parts]),
-                  (np.concatenate([np.full(len(x[1]),x[0]) for x in parts]),
-                   np.concatenate([x[1] for x in parts]))),shape=(len(rows),len(symbols)))
-np.testing.assert_array_equal(X.sum(1).A1,cells["expCount"][rows])
-cols = np.flatnonzero(~symbols.duplicated(False)&(symbols!=""))
-panel='Rag1 Rag2 Cd4 Cd8a Cd8b1 Tcf7 Ccr7 Satb1 Thy1 Cd3d Cd3e Trbc1 Trbc2 Lck Cd74 H2-Aa H2-Ab1 Cd24a Dntt Stmn1 Mki67 Top2a Pclaf Hmgb2 Tyms Tubb5 Ptma Krt5 Krt8 Ccl25 Ccl21a Cd44 Lyz2 Cd52 Il7r Lef1 Ccr9 Cd69 B2m H2-K1 H2-D1'.split()
-test=cols[symbols[cols].isin(panel)]
-cols=cols[~symbols[cols].isin(panel)]
-cols = cols[np.argsort(-X[len(q):,cols].sum(0).A1.astype(float))[:900]]
-df = pd.DataFrame(X[:,cols].toarray(),index=cells["id"][rows].astype(str),columns=symbols[cols])
-Q,R = df.iloc[:len(q)],df.iloc[len(q):]
-xy = pd.DataFrame(coords[q],index=Q.index)
-assert not set(panel).intersection(Q.columns)
-held=pd.DataFrame(X[:,test].toarray(),index=df.index,columns=symbols[test])
-```
+with h5py.File(gef) as f:
+ g=f['cellBin']
+ cells=g['cell'][:]
+ symbols=pd.Index(g['gene'][:]['geneName'].astype(str))
+ z=g['cellExp'][:]
+X=sp.csr_matrix((z['count'].astype('int32'),z['geneID'],np.r_[cells['offset'],len(z)]),shape=(len(cells),len(symbols)))
+coords=np.c_[cells['x'],cells['y']].astype(float)
 
-```python
-genes = Q.columns.intersection(R.columns, sort=False)
-genes = genes[(R[genes].sum() > 0) & (Q[genes].sum() > 0)]
-Q, R = Q[genes], R[genes]
-Q, R = Q.loc[Q.sum(axis=1)>0], R.loc[R.sum(axis=1)>0]
-xy = xy.loc[Q.index].copy()
-xy.columns = ["x", "y"]
-assert Q.index.is_unique and R.index.is_unique and Q.columns.is_unique
-assert Q.index.intersection(R.index).empty
-assert len(R) >= len(Q) > 0 and np.isfinite(xy.values).all()
-print("Query, reference, shared features", len(Q), len(R), len(genes))
-display(Q.iloc[:3,:5])
+held='Apoe Ptgds Apod Gad1 Pcp4 Plp1 Snap25 Mbp Cst3 Gfap Aqp4 Omp Slc17a7 Th Calb1 Calb2 Gng13 Pvalb Cck Reln Tbr1 Camk2a Dcx Sox11 Rbfox3 S100b Nrn1 Stmn2 Cplx1 Slc6a1 Cnp Mog Syt1 Tuba1a Ckb'.split()
+test=np.flatnonzero(symbols.isin(held))
+train=np.flatnonzero(~symbols.isin(held))
+assert symbols[test].is_unique
+depth=X[:,train].sum(1).A1
+d=np.linalg.norm(coords-[5100,7200],axis=1)
+q=np.sort(np.argsort(np.where(depth>=180,d,np.inf))[:2600])
+r=rng.choice(np.setdiff1d(np.flatnonzero(depth>=180),q),12000,replace=False)
+ids=pd.Index(cells['id'].astype(str))
+assert ids.is_unique and not np.intersect1d(q,r).size
+genes=train[np.argsort(-X[r][:,train].sum(0).A1)[:1200]]
+def frame(idx):
+    return pd.DataFrame(X[idx][:,genes].toarray(),index=ids[idx])
+Q,R=frame(q),frame(r)
+tiles=np.floor(coords[q]/240).astype(int)
+print(Q.shape,R.shape,len(test))
 ```
 
 ```text
-Query, reference, shared features 2400 10000 900
-```
-
-```text
-Gm42418  Cmss1  AY036118  Lars2  Cdk8
-103595      221     32        12     10    12
-103590       87     17         5      4     3
-103609       33      4         1      2     0
-```
-
-```python
-query_xy=xy.copy()
+(2600, 1200) (12000, 1200) 35
 ```
 
 ## Explore the tissue
 
-The overview locates the field. Total RNA counts show sampling depth only.
+The overview uses measured cell outlines. The inset shows total RNA per selected cell.
 
 ```python
 import pandas as pd, numpy as np, matplotlib.pyplot as plt, matplotlib as mpl
@@ -149,8 +112,6 @@ import h5py
 from PIL import ImageDraw
 
 xy=np.c_[cells["x"],cells["y"]].astype(float)
-d=np.linalg.norm(xy-np.median(xy,axis=0),axis=1)
-q=np.sort(np.argsort(np.where(cells["geneCount"]>=40,d,np.inf))[:2400])
 with h5py.File(gef) as h:
  bounds=h["cellBin/cellBorder"][:]
 start=xy.min(0)-40
@@ -164,7 +125,7 @@ for v,c in zip(bounds,xy):
 fig,axes=plt.subplots(1,2,figsize=(11,5.6),layout="constrained")
 ax=axes[0]
 ax.imshow(canvas,extent=(start[0],start[0]+extent[0],start[1]+extent[1],start[1]))
-ax.set_title("Mouse thymus   /   208,334 segmented cells")
+ax.set_title("Mouse olfactory bulb   /   38,585 segmented cells")
 lo,hi=xy[q].min(0)-20,xy[q].max(0)+20
 ax.add_patch(Rectangle(lo,*(hi-lo),fill=False,ec='#d65131',lw=2))
 ax.axis("off")
@@ -174,146 +135,89 @@ vals=cells['expCount'][q]
 norm=Normalize(0,vals.max())
 ax.add_collection(PolyCollection(ps,facecolors=ink(norm(vals)),edgecolors='#596672',linewidths=.2))
 ax.set(xlim=(lo[0],hi[0]),ylim=(hi[1],lo[1]))
-ax.set_aspect("equal");ax.axis("off");ax.set_title("Selected region   /   2,400 cells")
+ax.set_aspect("equal");ax.axis("off");ax.set_title("Selected region   /   2,600 cells")
 bar(fig,ax,norm,ink,"RNA counts per segmented cell")
 plt.show()
 ```
 
-![Stereo-seq in mouse thymus, figure 1](_static/stereo-figure-1.png)
+![Stereo-seq in the mouse olfactory bulb, figure 1](_static/stereo-figure-1.png)
 
 ## Run mapping
 
-Match each cell to a distinct reference using the remaining RNA.
+Project both groups into the same 16 RNA components and assign a distinct reference cell to each target by cosine similarity.
 
 ```python
-xy=query_xy
-```
+from sklearn.preprocessing import normalize
+from sklearn.decomposition import PCA
+from threadpoolctl import threadpool_limits
+def standardized(frame):
+    z=np.log1p(1e4*normalize(frame.to_numpy(dtype=float),norm='l1'))
+    return np.clip((z-z.mean(0))/np.maximum(z.std(0),.2),-4,4)
 
-```python
-import anndata as ad
+with threadpool_limits(limits=4):
+    model=PCA(n_components=16,random_state=50)
+    embedding=model.fit_transform(np.vstack([standardized(Q),standardized(R)]))
+    scores,support=smk.methods.correlation_scores(embedding[:len(Q)],embedding[len(Q):],metric='cosine')
 
-ref = ad.AnnData(R)
-st = ad.AnnData(Q)
-st.obsm["spatial"] = xy.to_numpy()
-problem = smk.Mapping(ref, st, task="cell_unique")
-prepared = problem.prepare(features="shared")
-result = prepared.solve(method="cosine")
-m = result.assignments.set_index("spatial_id").loc[Q.index]
-assert m.reference_id.is_unique and m.reference_id.isin(R.index).all()
-assert len(m) == len(Q)
-out = run / "result"
-out.mkdir()
-m.to_csv(out / "mapping.csv")
-display(m.head())
+solution=smk.assign_cells(scores,support,Q.index,R.index)
+links=pd.DataFrame(solution.as_dict()['assignments']).set_index('spatial_id').loc[Q.index]
+assert links.reference_id.is_unique
+print(links.shape)
 ```
 
 ```text
-reference_id     score
-103595       202453  0.651451
-103590       181380  0.673704
-103609       130941  0.615092
-103578         2114  0.664890
-103586        74932  0.644873
+(2600, 2)
 ```
 
 ## Transfer features
 
-Transfer the withheld transcripts. Rank by cell-level Spearman correlation and show three high-ranking genes detected in at least 5% of each group. These are exploratory examples.
+Transfer raw counts using only the assigned IDs. Screen genes detected in over 4% of each group by cell-level Spearman correlation. Select the two strongest cell-level genes and Cck for its contrasting regional pattern. Cck has weaker single-cell agreement.
 
 ```python
-obs=held.loc[Q.index]
-pred=result.transfer(held.loc[R.index]).to_df().loc[Q.index]
-np.testing.assert_allclose(pred,held.loc[m.reference_id])
-rho=pred.corrwith(obs,method='spearman').sort_values(ascending=False)
-detected=(obs.gt(0).mean()>=.05)&(pred.gt(0).mean()>=.05)
-markers=rho[detected].dropna().head(3).index.tolist()
-print(rho.to_string(),markers)
+assay=pd.DataFrame(X[:,test].toarray(),index=ids,columns=symbols[test])
+obs=assay.loc[Q.index]
+pred=assay.loc[links.reference_id].set_axis(Q.index)
+def local(t):
+    return t.groupby(list(tiles.T)).mean()
+a,b=local(obs),local(pred)
+eligible=(obs.gt(0).mean()>.04)&(pred.gt(0).mean()>.04)
+def rank(t,u):
+    return t.loc[:,eligible].corrwith(u.loc[:,eligible],method='spearman')
+scores=pd.DataFrame({'cell':rank(obs,pred),'tile':rank(a,b)}).sort_values('cell',ascending=False)
+markers=['Apod','Apoe','Cck']
+print(scores)
 ```
 
 ```text
-Cd44      0.300010
-Ptma      0.169470
-Rag1      0.132791
-Trbc2     0.118304
-Satb1     0.113416
-Trbc1     0.098250
-Hmgb2     0.075901
-Ccl25     0.063620
-Lef1      0.062577
-H2-K1     0.059575
-Cd8b1     0.055679
-Tcf7      0.053802
-H2-Ab1    0.052700
-Thy1      0.048379
-Ccr7      0.044472
-B2m       0.037355
-Stmn1     0.037018
-Lck       0.033877
-Cd8a      0.033475
-Pclaf     0.032952
-H2-Aa     0.031448
-Ccr9      0.031408
-Cd3e      0.031171
-Tubb5     0.029180
-Dntt      0.027967
-H2-D1     0.026551
-Top2a     0.019994
-Cd3d      0.019280
-Cd52      0.018750
-Rag2      0.015674
-Krt5      0.015499
-Cd4       0.014968
-Cd24a     0.009992
-Ccl21a   -0.005731
-Lyz2     -0.007887
-Mki67    -0.011026
-Il7r     -0.014078
-Tyms     -0.015860
-Cd69     -0.016721
-Krt8     -0.022129
-Cd74     -0.023301 ['Cd44', 'Ptma', 'Rag1']
+cell      tile
+Apod     0.494844  0.743781
+Apoe     0.402222  0.786814
+Ptgds    0.323812  0.657711
+Cck      0.243598  0.819105
+Pcp4     0.240943  0.710739
+Slc17a7  0.202687  0.617368
+Gad1     0.188866  0.771184
+Ckb      0.167217  0.728209
+Syt1     0.161165  0.735166
+Calb2    0.158646  0.711526
+Snap25   0.156263  0.751715
+Cst3     0.149503  0.164806
+Plp1     0.139506  0.304693
+Th       0.131849  0.637929
+Tuba1a   0.096081  0.578901
+Cplx1    0.071241  0.661670
+Stmn2    0.060952  0.460523
+Mbp      0.055765  0.609697
+Rbfox3   0.037360  0.593054
+Camk2a   0.035136  0.642743
+Dcx      0.029036  0.513338
+Slc6a1   0.025979  0.411431
+S100b    0.015003  0.268869
 ```
 
 ## Visualize the results
 
-First compare measured Rag1, Cd74 and Top2a across the entire thymus. They illustrate distinct expression patterns associated with receptor rearrangement, antigen presentation and cycling cells. Colors encode transcript counts in the original polygons. The box locates the smaller mapping experiment.
-
-The final figure compares three withheld genes in that field. Each gene shares a count scale across rows. Gray indicates zero transcripts. White gaps lie outside the selected polygons. Single-cell agreement is modest and no spatial smoothing is applied.
-
-```python
-atlas=['Rag1','Cd74','Top2a']
-indices=symbols.get_indexer_for(atlas)
-assert len(indices)==3 and min(indices)>=0
-counts=np.zeros((len(cells),3),dtype=np.int32)
-with h5py.File(gef) as h:
-    entries=h['cellBin/cellExp']
-    for first in range(0,len(cells),10000):
-        last=min(first+10000,len(cells))
-        block=entries[ptr[first]:ptr[last] if last<len(cells) else len(entries)]
-        owners=np.repeat(np.arange(first,last),cells['geneCount'][first:last].astype(int))
-        for j,gid in enumerate(indices):
-            hit=block['geneID']==gid
-            np.add.at(counts[:,j],owners[hit],block['count'][hit])
-fig,axes=plt.subplots(1,3,figsize=(15,5.5),layout='constrained')
-for j,(ax,gene) in enumerate(zip(axes,atlas)):
-    norm=Normalize(0,max(2,np.quantile(counts[:,j],.995)),clip=True)
-    palette=(amber(norm(counts[:,j]))[:,:3]*255).astype('uint8')
-    palette[counts[:,j]==0]=[225,231,234]
-    layer=Image.new('RGB',canvas.size,'white')
-    pen=ImageDraw.Draw(layer)
-    for v,c,color in zip(bounds,coords,palette):
-        poly=v[v[:,0]!=32767]
-        if len(poly)>=3:
-            pen.polygon(((poly+c-start)*sc).round().astype(int).ravel().tolist(),fill=tuple(map(int,color)))
-    ax.imshow(layer,extent=(start[0],start[0]+extent[0],start[1]+extent[1],start[1]))
-    ax.add_patch(Rectangle(lo,*(hi-lo),fill=False,ec='#003f57',lw=1.2))
-    ax.set_title(gene+' / measured')
-    ax.axis('off')
-    bar(fig,ax,norm,amber,'Transcripts per cell · P99.5 cap, minimum 2')
-plt.show()
-```
-
-![Stereo-seq in mouse thymus, figure 2](_static/stereo-figure-2.png)
+Gray cells mark zero counts. First compare individual cells on the same outlines. Then compare means in fixed non-overlapping squares. Each cell contributes once. Neither view uses smoothing.
 
 ```python
 polygons={str(cells['id'][i]):p for i,p in zip(q,ps)}
@@ -323,14 +227,33 @@ for j,g in enumerate(markers):
     norm=Normalize(0,max(1,pd.concat([obs[g],pred[g]]).quantile(.99)),clip=True)
     for i,t in enumerate([obs,pred]):
         ax=axes[i,j]
-        colors=ink(norm(t[g].values))
-        colors[t[g].values==0]=[.91,.92,.93,1]
-        ax.add_collection(PolyCollection(shapes,facecolors=colors,edgecolors='white',linewidths=.09))
+        colors=ink(.38+.62*norm(t[g].values))
+        colors[t[g].values==0]=[.76,.79,.80,1]
+        ax.add_collection(PolyCollection(shapes,facecolors=colors,edgecolors='none'))
         ax.set(xlim=(lo[0],hi[0]),ylim=(hi[1],lo[1]),title=g+[' / measured',' / predicted'][i])
         ax.set_aspect('equal')
         ax.axis('off')
-    bar(fig,axes[:,j],norm,ink,'Transcripts per cell · pooled P99 cap')
+    bar(fig,axes[:,j],norm,LinearSegmentedColormap.from_list('cell',ink(np.linspace(.38,1,256))),'Transcripts per cell · pooled P99 cap')
 plt.show()
 ```
 
-![Stereo-seq in mouse thymus, figure 3](_static/stereo-figure-3.png)
+![Stereo-seq in the mouse olfactory bulb, figure 2](_static/stereo-figure-2.png)
+
+```python
+fig,axes=plt.subplots(2,3,figsize=(13,8),layout='constrained')
+for j,g in enumerate(markers):
+    norm=Normalize(0,max(a[g].max(),b[g].max()))
+    for i,t in enumerate([a,b]):
+        ax=axes[i,j]
+        for (x,y),value in t[g].items():
+            ax.add_patch(Rectangle((x,y),1,1,fc=ink(norm(value))))
+        ax.autoscale_view()
+        ax.invert_yaxis()
+        ax.set_aspect('equal')
+        ax.axis('off')
+        ax.set_title(g+[' / measured',' / predicted'][i])
+    bar(fig,axes[:,j],norm,ink,'Mean transcripts per cell · 240 × 240 coordinate units')
+plt.show()
+```
+
+![Stereo-seq in the mouse olfactory bulb, figure 3](_static/stereo-figure-3.png)

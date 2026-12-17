@@ -6,11 +6,11 @@ Each tutorial starts with the original data and ends with a spatial result. See 
 
 **[Getting started](quick.md)** · Trace the source of one antibody estimate in a renal tumor.
 
-**[Visium](visium.md)** · Map human breast cancer tissue to an independent single-cell reference.
+**[Visium](visium.md)** · Map P26 Xenium cells to Visium spots and compare withheld VIM, EPCAM and KRT5.
 
 **[Visium HD](hd.md)** · Reconstruct kidney cells with Bin2cell, map across samples and predict withheld RNA.
 
-**[Stereo-seq](stereo.md)** · Locate Rag1, Cd74 and Top2a across the thymus and compare withheld RNA in a local field.
+**[Stereo-seq](stereo.md)** · Compare withheld Apod, Apoe and Cck in the mouse olfactory bulb at cell and neighborhood scales.
 
 **[Xenium](xenium.md)** · Reconstruct RNA inside native renal cell boundaries.
 
