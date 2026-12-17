@@ -1,0 +1,12 @@
+article {line-height:1.7}
+article h1 {font-weight:700;letter-spacing:-.04em;line-height:1.1}
+article h2 {font-size:1.48rem;margin-top:1.65em}
+article .sd-card {border-radius:10px;box-shadow:none!important;border:1px solid var(--color-background-border)}
+article .sd-card:hover {border-color:var(--color-brand-content)}
+article .sd-card-title {font-size:1.06rem;color:var(--color-brand-content)}
+article .sd-card-body {padding:1.1rem}
+article img {border-radius:8px;background:white}
+article .highlight {border-radius:8px}
+.sidebar-brand-text {font-weight:750; color:var(--color-brand-content)}
+article figcaption {font-size:.94em;text-align:left;line-height:1.55}
+article .sig {overflow-wrap:anywhere}

@@ -1,0 +1,144 @@
+# Tutorials
+
+Start with an offline example or select a tissue and platform. Each guide links to the original data where applicable.
+
+## Mapping and reconstruction
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item-card} A first map
+:link: quick
+:link-type: doc
+
+Assign known contributors to simulated spots.
+:::
+
+:::{grid-item-card} Anatomy of a Visium section
+:link: slice
+:link-type: doc
+
+Locate the hippocampal formation on a coronal section.
+:::
+
+:::{grid-item-card} Mapping a section
+:link: visium
+:link-type: doc
+
+Reconstruct tissue RNA with two source cells per spot.
+:::
+
+:::{grid-item-card} Hold out a gene panel
+:link: heldout
+:link-type: doc
+
+Compare predicted and measured patterns in the same tissue.
+:::
+::::
+
+## Paired measurements
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item-card} Protein in renal carcinoma
+:link: protein
+:link-type: doc
+
+Compare three antibodies inside measured cell boundaries.
+:::
+
+:::{grid-item-card} Chromatin in melanoma
+:link: atac
+:link-type: doc
+
+Test whether a melanocytic expression contrast appears in gene activity.
+:::
+::::
+
+## Platform workflows
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item-card} Visium HD
+:link: hd
+:link-type: doc
+
+Locate an 8 µm grid on a colorectal tissue image.
+:::
+
+:::{grid-item-card} Xenium
+:link: xenium
+:link-type: doc
+
+Place a cell neighborhood in the context of a kidney tumor section.
+:::
+
+:::{grid-item-card} Stereo-seq
+:link: stereo
+:link-type: doc
+
+Map a local CellBin region in mouse thymus.
+:::
+
+:::{grid-item-card} CosMx
+:link: cosmx
+:link-type: doc
+
+Separate fields of view in lymphoma tissue.
+:::
+
+:::{grid-item-card} MERFISH
+:link: merfish
+:link-type: doc
+
+Compare neural populations in a mouse preoptic section.
+:::
+::::
+
+## Method benchmarking
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item-card} Three data tracks
+:link: benchmark
+:link-type: doc
+
+Choose inputs and metrics for each experiment.
+:::
+
+:::{grid-item-card} Two methods on one split
+:link: comparison
+:link-type: doc
+
+Compare RNA recovery on an identical set of locations.
+:::
+
+:::{grid-item-card} Add a method
+:link: developer
+:link-type: doc
+
+Connect a score matrix to a common decoder.
+:::
+::::
+
+```{toctree}
+:hidden:
+
+A first map <quick>
+Anatomy of a Visium section <slice>
+Mapping a section <visium>
+Hold out a gene panel <heldout>
+Protein in renal carcinoma <protein>
+Chromatin in melanoma <atac>
+Visium HD <hd>
+Xenium <xenium>
+Stereo-seq <stereo>
+CosMx <cosmx>
+MERFISH <merfish>
+Three data tracks <benchmark>
+Two methods on one split <comparison>
+Add a method <developer>
+```
