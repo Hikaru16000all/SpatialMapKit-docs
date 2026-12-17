@@ -34,7 +34,7 @@ Explore protein transfer →
 
 ## Getting started
 
-[Install SpatialMapKit](install.md) from an authorized checkout. Then [run your first mapping](quick.md) and trace a predicted antibody count back to its source cell in a kidney tumor.
+[Install SpatialMapKit](install.md) from an authorized checkout. Then [start with Visium](visium.md) to map Xenium cells to breast tissue spots.
 
 :::::{grid} 1 1 3 3
 :gutter: 2
@@ -50,7 +50,7 @@ Choose the spatial unit and prepare your data.
 :link: tutorials
 :link-type: doc
 
-Follow nine examples with real tissue data.
+Follow eight examples with real tissue data.
 ::::
 
 ::::{grid-item-card} API reference

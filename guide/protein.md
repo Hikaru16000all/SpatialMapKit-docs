@@ -256,16 +256,16 @@ assert len(m) == len(Q)
 out = run / "result"
 out.mkdir()
 m.to_csv(out / "mapping.csv")
-display(m.head())
+display(m[["reference_id"]].head())
 ```
 
 ```text
-reference_id     score
-jffdliib-1   lppobgkl-1  0.735154
-jffdmgnc-1   jjdlnkfi-1  0.846622
-jffdfgfd-1   ihkglidh-1  0.821572
-dheiaeag-1   cooiciib-1  0.695564
-jffdnkck-1   mglolmni-1  0.696196
+reference_id
+jffdliib-1   lppobgkl-1
+jffdmgnc-1   jjdlnkfi-1
+jffdfgfd-1   ihkglidh-1
+dheiaeag-1   cooiciib-1
+jffdnkck-1   mglolmni-1
 ```
 
 ## Transfer features
@@ -276,14 +276,6 @@ Transfer antibodies by matched cell ID and check each value against the referenc
 pred = result.transfer(assay.loc[R.index, markers], reduce="mean").to_df().loc[Q.index, markers]
 np.testing.assert_allclose(pred, assay.loc[m.reference_id, markers], atol=1e-6)
 obs = truth.loc[Q.index, markers]
-print(pred.corrwith(obs, method="spearman"))
-```
-
-```text
-HLA-DR    0.699704
-CD45      0.734962
-CD68      0.715147
-dtype: float64
 ```
 
 ## Visualize the results

@@ -46,30 +46,6 @@ from PIL import Image
 from matplotlib.patches import Rectangle,Patch
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import Normalize
-import anndata as ad
-import bin2cell as b2c
-import pyarrow.parquet as pq
-from scipy.spatial import cKDTree
-from PIL import Image
-from matplotlib.patches import Rectangle,Patch
-from matplotlib.collections import PolyCollection
-from matplotlib.colors import Normalize
-import anndata as ad
-import bin2cell as b2c
-import pyarrow.parquet as pq
-from scipy.spatial import cKDTree
-from PIL import Image
-from matplotlib.patches import Rectangle,Patch
-from matplotlib.collections import PolyCollection
-from matplotlib.colors import Normalize
-import anndata as ad
-import bin2cell as b2c
-import pyarrow.parquet as pq
-from scipy.spatial import cKDTree
-from PIL import Image
-from matplotlib.patches import Rectangle,Patch
-from matplotlib.collections import PolyCollection
-from matplotlib.colors import Normalize
 ```
 
 ```text
@@ -110,7 +86,7 @@ reference_path=original(source,'cell_filtered_feature_cell_matrix.h5')
 
 ## Load and preprocess
 
-Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Slc34a1, Slc12a1 or Fxyd2. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 training counts in both samples. Bin2cell aggregates counts using the published masks without inferring new masks.
+Keep cells with 5–100 bins and use the 460 µm field at row 3, column 12, selected during exploration of Slc34a1, Slc12a1 and Fxyd2. Retain complete cells across field edges. Use Bin2cell with the published masks, verify counts against the published matrix and keep cells with 50–3,000 training counts.
 
 ```python
 def read_counts(path, selected=None):
@@ -150,9 +126,7 @@ tile=(summary[['row','col']]//230).astype(int)
 screen=read_counts(check_path)
 available=pd.Index(screen.obs_names.str.slice(7,16).astype(int))
 tile=tile.loc[tile.index.intersection(available)]
-detected=screen[:,['Slc34a1','Slc12a1','Fxyd2']].to_df().set_axis(available).loc[tile.index].gt(0)
-support=detected.groupby([tile.row,tile.col]).sum()
-best=support.min(axis=1).idxmax()
+best=(3,12)
 chosen=tile.index[(tile.to_numpy()==best).all(1)]
 local=grid[grid.id.isin(chosen)]
 barcodes=['s_002um_%05d_%05d-1'%(r,c) for r,c in zip(local.row,local.col)]
@@ -183,7 +157,7 @@ print(bins.shape,cells.shape)
 ```
 
 ```text
-1440 (np.int64(3), np.int64(12))
+1440 (3, 12)
 ```
 
 ```text
@@ -254,74 +228,33 @@ problem=smk.Mapping(reference[:,genes].copy(),query[:,genes].copy(),task='cell_u
 result=problem.prepare(features='shared').solve(method='cosine')
 links=result.assignments.set_index('spatial_id').loc[query.obs_names]
 assert links.reference_id.is_unique and len(links)==query.n_obs
-display(links.head())
+display(links[["reference_id"]].head())
 ```
 
 ```text
-reference_id  \
+reference_id
 GSM10122934_47822-7:cellid_000207833-1  GSM10122935_47822-8:cellid_000073027-1
 GSM10122934_47822-7:cellid_000206197-1  GSM10122935_47822-8:cellid_000115880-1
 GSM10122934_47822-7:cellid_000207685-1  GSM10122935_47822-8:cellid_000174227-1
 GSM10122934_47822-7:cellid_000206452-1  GSM10122935_47822-8:cellid_000052373-1
 GSM10122934_47822-7:cellid_000207243-1  GSM10122935_47822-8:cellid_000010266-1
-
-                                           score
-GSM10122934_47822-7:cellid_000207833-1  0.259699
-GSM10122934_47822-7:cellid_000206197-1  0.312159
-GSM10122934_47822-7:cellid_000207685-1  0.328684
-GSM10122934_47822-7:cellid_000206452-1  0.320207
-GSM10122934_47822-7:cellid_000207243-1  0.355857
 ```
 
 ## Transfer features
 
-Transfer only after matching. Rank withheld genes by cell-level Spearman correlation. Show the three strongest with detection in at least 8% of cells on both sides. This exploratory selection favors good examples.
+Transfer the withheld RNA counts using the assigned cell IDs. Use Kap, Gpx3 and Umod as examples selected during exploratory analysis.
 
 ```python
 obs=query[:,held].to_df()
 pred=result.transfer(reference[:,held].to_df()).to_df().loc[query.obs_names]
 np.testing.assert_allclose(pred,reference[links.reference_id,held].to_df())
-rho=pred.corrwith(obs,method='spearman').sort_values(ascending=False)
-eligible=(obs.gt(0).mean()>=.08)&(pred.gt(0).mean()>=.08)
-markers=rho[eligible].dropna().head(3).index.tolist()
-assert len(markers)==3
-print(rho,markers)
-```
-
-```text
-Kap         0.714665
-Gpx3        0.590686
-Umod        0.497196
-Slc27a2     0.488835
-Egf         0.418460
-Acy3        0.375373
-Acsm2       0.340360
-Ass1        0.305377
-Pck1        0.303282
-Aldob       0.299610
-Miox        0.296654
-Aqp2        0.278267
-Lrp2        0.272563
-Slc5a2      0.263950
-Slc22a6     0.182011
-Tcn2        0.152616
-Kcnj1       0.106197
-Aqp1        0.097633
-Igfbp7      0.093787
-Spp1        0.070919
-Atp6v1b1    0.055701
-Krt8        0.011102
-Krt18      -0.001652
-Slc26a4    -0.003701
-Calb1      -0.005506
-Clu        -0.007513
-Slc12a3    -0.018475
-dtype: float64 ['Kap', 'Gpx3', 'Umod']
+markers = ['Kap', 'Gpx3', 'Umod']
+assert set(markers).issubset(obs.columns) and obs.index.equals(pred.index)
 ```
 
 ## Visualize the results
 
-Each colored footprint uses the original member bins of one reconstructed cell. Adjacent cells may share a display color. The lower RNA row shows transferred counts. Zeros leave the tissue visible. No smoothing is applied.
+Draw measured and transferred RNA on the original bins of each reconstructed cell. Leave zero counts transparent.
 
 ```python
 ids=query.obs_names.str.split(':').str[-1]

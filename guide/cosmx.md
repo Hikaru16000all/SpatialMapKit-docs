@@ -115,22 +115,15 @@ Transfer the two withheld RNA features to the query cells.
 ```python
 pred = run.transfer(r[markers]).to_df()
 print(st.shape, ref.shape)
-print(pred.corrwith(q[markers],method="spearman"))
 ```
 
 ```text
 (2302, 958) (3664, 958)
 ```
 
-```text
-EPCAM    0.407599
-CD74     0.418674
-dtype: float64
-```
-
 ## Visualize the results
 
-Color the original segmentation pixels. CD74 spreads more widely after transfer.
+Plot measured and transferred EPCAM and CD74 counts on the original cell segmentation.
 
 ```python
 fig, axes = plt.subplots(2,2,figsize=(12,8.6), layout="constrained")

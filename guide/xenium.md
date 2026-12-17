@@ -254,16 +254,16 @@ assert len(m) == len(Q)
 out = run / "result"
 out.mkdir()
 m.to_csv(out / "mapping.csv")
-display(m.head())
+display(m[["reference_id"]].head())
 ```
 
 ```text
-reference_id     score
-jffdliib-1   lppobgkl-1  0.735154
-jffdmgnc-1   jjdlnkfi-1  0.846622
-jffdfgfd-1   ihkglidh-1  0.821572
-dheiaeag-1   cooiciib-1  0.695564
-jffdnkck-1   mglolmni-1  0.696196
+reference_id
+jffdliib-1   lppobgkl-1
+jffdmgnc-1   jjdlnkfi-1
+jffdfgfd-1   ihkglidh-1
+dheiaeag-1   cooiciib-1
+jffdnkck-1   mglolmni-1
 ```
 
 ## Transfer features

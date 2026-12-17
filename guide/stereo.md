@@ -167,42 +167,21 @@ print(weights.shape)
 
 ## Transfer features
 
-Predict one count per target cell and gene from the weighted reference profiles. Rank genes detected in over 4% of targets by single-cell Spearman correlation. The field, method and illustrative genes were selected after exploration. This is a within-section example.
+Apply the RNA weights to the withheld counts for each target cell. The field and example genes Apoe, Apod and Pcp4 were selected during exploratory analysis.
 
 ```python
 assay=pd.DataFrame(X[:,test].toarray(),index=ids,columns=symbols[test])
 obs=assay.loc[Q.index]
 values=assay.loc[R.index].to_numpy()[idx]
 pred=pd.DataFrame(np.einsum('ij,ijk->ik',weights,values),index=Q.index,columns=obs.columns)
-eligible=obs.gt(0).mean()>.04
-rho=obs.loc[:,eligible].corrwith(pred.loc[:,eligible],method='spearman').sort_values(ascending=False)
-print(rho.head(10))
-markers=['Apoe','Apod','Pcp4']
-assert set(markers).issubset(rho.index) and not set(markers).intersection(symbols[genes])
-print(rho.loc[markers])
-```
-
-```text
-Apoe       0.755640
-Apod       0.648641
-Gm42418    0.629605
-Pcp4       0.621280
-Ptn        0.612332
-Atp1b1     0.583435
-Snap25     0.548517
-Gad1       0.537337
-Cdk8       0.535999
-Ckb        0.494086
-dtype: float64
-Apoe    0.755640
-Apod    0.648641
-Pcp4    0.621280
-dtype: float64
+markers = ['Apoe', 'Apod', 'Pcp4']
+assert set(markers).issubset(obs.columns) and obs.index.equals(pred.index)
+assert set(markers).isdisjoint(symbols[genes])
 ```
 
 ## Visualize the results
 
-Compare measured counts and predicted expected counts on the same cell outlines. Each column shares a scale across both rows and both views. The second figure magnifies the same cells. No spatial pooling or smoothing is applied.
+Plot counts on the original cell outlines. Use one scale per gene across both rows and the enlarged view.
 
 ```python
 def compare(lower,upper):

@@ -123,13 +123,6 @@ Transfer the two withheld RNA features to the query cells.
 assay = table[markers].set_axis(counts.index)
 measured = assay.loc[st.obs_names]
 predicted = run.transfer(assay.loc[ref.obs_names]).to_df()
-print(predicted.corrwith(measured, method="spearman"))
-```
-
-```text
-Gad2       0.621817
-Slc17a7    0.700316
-dtype: float64
 ```
 
 ## Visualize the results

@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Visium HD from bins to cells" href="hd.html"><link rel="prev" title="Getting started" href="quick.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Visium HD from bins to cells" href="hd.html"><link rel="prev" title="Tutorials" href="tutorials.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Visium and Xenium in breast tissue - SpatialMapKit</title>
+        <title>Quick start with Visium - SpatialMapKit</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -203,8 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide.html">User guide</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="quick.html">Getting started</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Visium</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Quick start · Visium</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -256,8 +255,8 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="visium-and-xenium-in-breast-tissue">
-<h1>Visium and Xenium in breast tissue<a class="headerlink" href="#visium-and-xenium-in-breast-tissue" title="Link to this heading">¶</a></h1>
+          <section id="quick-start-with-visium">
+<h1>Quick start with Visium<a class="headerlink" href="#quick-start-with-visium" title="Link to this heading">¶</a></h1>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
 <p>Initialize readers and reproducible sampling.</p>
@@ -393,7 +392,7 @@
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
-<p><img alt="Visium and Xenium in breast tissue, figure 1" src="_images/visium-figure-1.png" /></p>
+<p><img alt="Quick start with Visium, figure 1" src="_images/visium-figure-1.png" /></p>
 </section>
 <section id="run-mapping">
 <h2>Run mapping<a class="headerlink" href="#run-mapping" title="Link to this heading">¶</a></h2>
@@ -422,55 +421,19 @@
 </section>
 <section id="transfer-features">
 <h2>Transfer features<a class="headerlink" href="#transfer-features" title="Link to this heading">¶</a></h2>
-<p>Sum the withheld source counts at each spot after assignment. Rank by Spearman correlation, requiring detection in at least 10% of both sets. Feature and method selection are exploratory.</p>
+<p>Sum the withheld RNA counts of the reference cells assigned to each spot. Use VIM, EPCAM and KRT5 as examples selected during exploratory analysis.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">assay</span><span class="o">=</span><span class="n">reference</span><span class="p">[:,</span><span class="n">test</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
 <span class="n">pred</span><span class="o">=</span><span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">links</span><span class="o">.</span><span class="n">reference_id</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">links</span><span class="o">.</span><span class="n">spatial_id</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
 <span class="n">obs</span><span class="o">=</span><span class="n">query</span><span class="p">[:,</span><span class="n">test</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
 <span class="n">obs</span><span class="o">.</span><span class="n">columns</span><span class="o">=</span><span class="n">pred</span><span class="o">.</span><span class="n">columns</span><span class="o">=</span><span class="n">symbols</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">test</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-<span class="n">rho</span><span class="o">=</span><span class="n">pred</span><span class="o">.</span><span class="n">corrwith</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span><span class="n">method</span><span class="o">=</span><span class="s1">'spearman'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">eligible</span><span class="o">=</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">&gt;=</span><span class="mf">.1</span><span class="p">)</span><span class="o">&amp;</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">&gt;=</span><span class="mf">.1</span><span class="p">)</span>
-<span class="n">markers</span><span class="o">=</span><span class="n">rho</span><span class="p">[</span><span class="n">eligible</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">markers</span><span class="p">)</span><span class="o">==</span><span class="mi">3</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">rho</span><span class="o">.</span><span class="n">to_string</span><span class="p">(),</span><span class="n">markers</span><span class="p">)</span>
-</pre></div>
-</div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>VIM        0.869705
-EPCAM      0.764820
-KRT5       0.701843
-S100A8     0.681155
-CDH1       0.672388
-KRT19      0.640921
-KRT8       0.632878
-GATA3      0.585238
-S100A9     0.444626
-CD74       0.381037
-ERBB2      0.356560
-FABP7      0.351396
-DCN        0.317143
-LUM        0.298099
-LYZ        0.277762
-SFRP2      0.271965
-MS4A1      0.225056
-PECAM1     0.197303
-CXCL12     0.195556
-CXCL14     0.190888
-TAGLN      0.187447
-CD3E       0.180256
-ACTA2      0.145662
-CD68       0.145149
-CD79A      0.105535
-FN1        0.104550
-FAP        0.092955
-POSTN      0.058648
-VWF        0.031620
-MUC1      -0.005138
-HLA-DRA         NaN ['VIM', 'EPCAM', 'KRT5']
+<span class="n">markers</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'VIM'</span><span class="p">,</span> <span class="s1">'EPCAM'</span><span class="p">,</span> <span class="s1">'KRT5'</span><span class="p">]</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">markers</span><span class="p">)</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="ow">and</span> <span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
 <section id="visualize-the-results">
 <h2>Visualize the results<a class="headerlink" href="#visualize-the-results" title="Link to this heading">¶</a></h2>
-<p>The rows show observed and predicted RNA. Each panel uses log counts scaled by its own 99th percentile, so compare spatial patterns rather than absolute depth. No smoothing is applied.</p>
+<p>Plot measured and predicted RNA on the tissue image. Scale each panel by its own 99th percentile after log transformation.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">overlay</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span><span class="n">frame</span><span class="p">,</span><span class="n">g</span><span class="p">,</span><span class="n">norm</span><span class="p">):</span>
  <span class="n">co</span><span class="o">=</span><span class="n">xy</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
  <span class="n">r</span><span class="o">=</span><span class="n">scale</span><span class="p">[</span><span class="s2">"spot_diameter_fullres"</span><span class="p">]</span><span class="o">*</span><span class="n">scale</span><span class="p">[</span><span class="s2">"regist_target_img_scalef"</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span>
@@ -492,7 +455,7 @@ HLA-DRA         NaN ['VIM', 'EPCAM', 'KRT5']
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
-<p><img alt="Visium and Xenium in breast tissue, figure 2" src="_images/visium-figure-2.png" /></p>
+<p><img alt="Quick start with Visium, figure 2" src="_images/visium-figure-2.png" /></p>
 </section>
 </section>
 
@@ -510,14 +473,14 @@ HLA-DRA         NaN ['VIM', 'EPCAM', 'KRT5']
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="quick.html">
+          <a class="prev-page" href="tutorials.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Getting started</div>
+                <div class="title">Tutorials</div>
                 
               </div>
             </a>
@@ -551,7 +514,7 @@ HLA-DRA         NaN ['VIM', 'EPCAM', 'KRT5']
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Visium and Xenium in breast tissue</a><ul>
+<li><a class="reference internal" href="#">Quick start with Visium</a><ul>
 <li><a class="reference internal" href="#import-packages">Import packages</a></li>
 <li><a class="reference internal" href="#download-the-data">Download the data</a></li>
 <li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>
