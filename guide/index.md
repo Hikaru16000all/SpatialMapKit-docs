@@ -9,7 +9,7 @@ SpatialMapKit is a Python library for **single-cell to spatial mapping** and **p
 
 ## Key applications
 
-Both diagrams use *x* and *y* for tissue position. Height shows the quantity of interest in each example.
+These schematic maps show the same tissue locations. Each column has its own color scale.
 
 :::::{grid} 1 1 2 2
 :gutter: 3
@@ -19,7 +19,7 @@ Both diagrams use *x* and *y* for tissue position. Height shows the quantity of 
 :link-type: doc
 :img-top: _static/map-axes.svg
 
-Assign reference cells to spots or segmented cells. Here, color identifies the most common cell type at each spot.
+Estimate the fraction of each cell type among the reference cells assigned to a spot.
 
 :::{card-footer}
 Explore Visium →
@@ -31,7 +31,7 @@ Explore Visium →
 :link-type: doc
 :img-top: _static/transfer-axes.svg
 
-Use the same map to transfer antibody counts or ATAC-derived gene activity. Here, color tracks predicted abundance.
+Use the RNA map to predict the relative abundance of each protein from paired antibody counts.
 
 :::{card-footer}
 Explore protein transfer →
