@@ -2,14 +2,7 @@
 
 SpatialMapKit is a Python library for **single-cell to spatial mapping** and **paired feature transfer**. It uses shared RNA measurements to match reference cells to tissue spots or segmented cells.
 
-<picture class="mapping-overview">
-  <source media="(max-width: 680px)" srcset="_static/workflow-small.svg">
-  <img src="_static/workflow.svg" alt="Reference cells and spatial locations share RNA genes. Matching these profiles places cells in tissue and transfers paired measurements." />
-</picture>
-
 ## Key applications
-
-Both diagrams use *x* and *y* for tissue position. Height shows the quantity of interest in each example.
 
 :::::{grid} 1 1 2 2
 :gutter: 3
@@ -17,9 +10,9 @@ Both diagrams use *x* and *y* for tissue position. Height shows the quantity of 
 ::::{grid-item-card} Map cells to tissue
 :link: visium
 :link-type: doc
-:img-top: _static/map-axes.svg
+:img-top: _static/home-visium.png
 
-Assign reference cells to spots or segmented cells. Here, color identifies the most common cell type at each spot.
+Assign multiple cells to each Visium spot or match individual segmented cells. Compare measured and reconstructed RNA for genes held out of mapping.
 
 :::{card-footer}
 Explore Visium →
@@ -29,9 +22,9 @@ Explore Visium →
 ::::{grid-item-card} Transfer paired features
 :link: protein
 :link-type: doc
-:img-top: _static/transfer-axes.svg
+:img-top: _static/home-protein.png
 
-Use the same map to transfer antibody counts or ATAC-derived gene activity. Here, color tracks predicted abundance.
+Use the RNA map to transfer measurements paired with reference cells, including antibody counts and ATAC-derived gene activity.
 
 :::{card-footer}
 Explore protein transfer →
