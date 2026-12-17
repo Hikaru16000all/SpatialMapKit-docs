@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=b8553e35" />
     
     
 
@@ -258,10 +258,6 @@
         <article role="main" id="furo-main-content">
           <section id="merfish-in-visual-cortex">
 <h1>MERFISH in visual cortex<a class="headerlink" href="#merfish-in-visual-cortex" title="Link to this heading">¶</a></h1>
-<section id="introduction">
-<h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>The <a class="reference external" href="https://github.com/spacetx-spacejam/data">Allen VISp SpaceTx release</a> provides MERFISH single-cell RNA counts, cell coordinates and a stitched DAPI projection of mouse visual cortex.</p>
-</section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
 <p>Load readers and configure the raw data cache.</p>
@@ -291,6 +287,7 @@
 </section>
 <section id="download-the-data">
 <h2>Download the data<a class="headerlink" href="#download-the-data" title="Link to this heading">¶</a></h2>
+<p>The <a class="reference external" href="https://github.com/spacetx-spacejam/data">Allen VISp SpaceTx release</a> provides MERFISH single-cell RNA counts, cell coordinates and a stitched DAPI projection of mouse visual cortex.</p>
 <p>Retrieve expression and imaging data from the same specimen.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">base</span> <span class="o">=</span> <span class="s2">"https://s3.amazonaws.com/starfish.data.spacetx/spacejam2/MERFISH_Allen_VISp/"</span>
 <span class="n">file</span> <span class="o">=</span> <span class="n">download</span><span class="p">(</span><span class="s2">"fixed_1001844875.csv"</span><span class="p">,</span> <span class="n">base</span><span class="o">+</span><span class="s2">"fixed_1001844875.csv"</span><span class="p">,</span> <span class="mi">1536640</span><span class="p">)</span>
@@ -456,7 +453,6 @@ dtype: float64
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">MERFISH in visual cortex</a><ul>
-<li><a class="reference internal" href="#introduction">Introduction</a></li>
 <li><a class="reference internal" href="#import-packages">Import packages</a></li>
 <li><a class="reference internal" href="#download-the-data">Download the data</a></li>
 <li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>

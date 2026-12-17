@@ -1,9 +1,5 @@
 # Visium and Xenium in breast tissue
 
-## Introduction
-
-Breast tumor sample P26 has [Visium spot RNA counts and tissue images](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10145012) and [Xenium single-cell RNA counts](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10116355) in NCBI GEO.
-
 ## Import packages
 
 Initialize readers and reproducible sampling.
@@ -63,7 +59,9 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Download the original [Visium](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10145012) and [Xenium](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10116355) exports.
+Breast tumor sample P26 has [Visium spot RNA counts and tissue images (GSM10145012)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10145012) and [Xenium single-cell RNA counts (GSM10116355)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10116355) in NCBI GEO.
+
+Download the count matrices, Visium coordinates, aligned tissue image and scale factors.
 
 ```python
 def geo(name, size):

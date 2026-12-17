@@ -1,9 +1,5 @@
 # Single-cell RNA transfer in the mouse olfactory bulb
 
-## Introduction
-
-The [STOmics mouse olfactory bulb dataset](https://en.stomics.tech/col1331/index.html) provides Stereo-seq RNA counts, cell coordinates and segmentation boundaries in an adjusted CellBin file.
-
 ## Import packages
 
 Use SpatialMapKit for RNA similarity and Matplotlib for the original cell polygons.
@@ -50,7 +46,9 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Download the vendor-adjusted [STOmics CellBin matrix](https://en.stomics.tech/col1331/index.html) with its cell boundaries.
+The [STOmics mouse olfactory bulb dataset](https://en.stomics.tech/col1331/index.html) provides Stereo-seq RNA counts, cell coordinates and segmentation boundaries in an adjusted CellBin file.
+
+Download the adjusted CellBin file for sample `FP200009107_E414`.
 
 ```python
 gef=fetch("FP200009107_E414.adjusted.cellbin.gef","https://demo.stomicsdb.tech/FP200009107_E414_Mouse_Olfactory_Bulb_Stereo-seq_FF_V1.2_DAPI/outs/FP200009107_E414.adjusted.cellbin.gef",252430645)

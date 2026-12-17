@@ -1,9 +1,5 @@
 # ATAC transfer in Slide-tags melanoma
 
-## Introduction
-
-The [eSpatial Slide-tags collection](https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data) provides paired nuclear RNA counts, ATAC peak counts and spatial coordinates from human melanoma. Gene annotations come from UCSC RefSeq (hg38).
-
 ## Import packages
 
 Prepare the Python environment. Install R with Matrix and SeuratObject and make Rscript available on PATH.
@@ -50,7 +46,9 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Fetch [eSpatial Slide-tags](https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data) and UCSC hg38 RefSeq.
+The [eSpatial Slide-tags collection](https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data) provides paired nuclear RNA counts, ATAC peak counts and spatial coordinates from human melanoma. For the Slide-tags method, see [Russell et al., Nature (2024)](https://doi.org/10.1038/s41586-023-06837-4).
+
+Download the paired data and the [UCSC hg38 RefSeq gene annotations](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/refGene.txt.gz).
 
 ```python
 base="https://raw.githubusercontent.com/xmuhuanglab/eSpatial/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data/"

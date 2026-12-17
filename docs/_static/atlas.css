@@ -10,7 +10,7 @@ article img {background:white;border-radius:6px}
 article figcaption {font-size:.94em;text-align:left}
 article .highlight {border-radius:7px}
 article .highlight pre {max-height:32rem;overflow:auto}
-article section:has(>section#introduction)>section h2 {border-top:1px solid var(--color-background-border);padding-top:1em}
+article section:has(>section#import-packages)>section h2 {border-top:1px solid var(--color-background-border);padding-top:1em}
 article section#visualize-the-results img {border:1px solid var(--color-background-border);box-sizing:border-box}
 
 /* Landing page and example gallery */

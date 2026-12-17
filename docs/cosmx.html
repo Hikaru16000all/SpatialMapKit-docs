@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=b8553e35" />
     
     
 
@@ -258,10 +258,6 @@
         <article role="main" id="furo-main-content">
           <section id="cosmx-in-lung-carcinoma">
 <h1>CosMx in lung carcinoma<a class="headerlink" href="#cosmx-in-lung-carcinoma" title="Link to this heading">¶</a></h1>
-<section id="introduction">
-<h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>The <a class="reference external" href="https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html">NanoString CosMx lung cancer dataset</a> provides single-cell RNA counts, fluorescence images and segmentation masks for FFPE non-small cell lung cancer tissue (Lung5, replicate 2).</p>
-</section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
 <p>Load readers and configure the raw data cache.</p>
@@ -277,7 +273,8 @@
 </section>
 <section id="download-the-data">
 <h2>Download the data<a class="headerlink" href="#download-the-data" title="Link to this heading">¶</a></h2>
-<p>Retrieve expression and imaging data from the same specimen. Download the first 25 MB of the count table for the first two fields and check cell IDs against the full metadata.</p>
+<p>The <a class="reference external" href="https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html">NanoString CosMx lung cancer dataset documented by Squidpy</a> provides single-cell RNA counts, fluorescence images and segmentation masks for FFPE non-small cell lung cancer tissue (Lung5, replicate 2). For the imaging method, see <a class="reference external" href="https://doi.org/10.1038/s41587-022-01483-z">He et al., Nature Biotechnology (2022)</a>.</p>
+<p>Download the first 25 MB of the count table for the first two fields and check cell IDs against the full metadata.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">base</span> <span class="o">=</span> <span class="s2">"https://nanostring-public-share.s3.us-west-2.amazonaws.com/SMI/Lung5_Rep2/"</span>
 <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CellComposite/CellComposite_F001.jpg"</span><span class="p">,</span> <span class="s2">"CellLabels/CellLabels_F001.tif"</span><span class="p">,</span>
          <span class="s2">"Lung5_Rep2_metadata_file.csv"</span><span class="p">,</span> <span class="s2">"Lung5_Rep2_exprMat_file.csv"</span><span class="p">]</span>
@@ -458,7 +455,6 @@ dtype: float64
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">CosMx in lung carcinoma</a><ul>
-<li><a class="reference internal" href="#introduction">Introduction</a></li>
 <li><a class="reference internal" href="#import-packages">Import packages</a></li>
 <li><a class="reference internal" href="#download-the-data">Download the data</a></li>
 <li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>

@@ -1,9 +1,5 @@
 # MERFISH in visual cortex
 
-## Introduction
-
-The [Allen VISp SpaceTx release](https://github.com/spacetx-spacejam/data) provides MERFISH single-cell RNA counts, cell coordinates and a stitched DAPI projection of mouse visual cortex.
-
 ## Import packages
 
 Load readers and configure the raw data cache.
@@ -33,6 +29,8 @@ import matplotlib.pyplot as plt
 ```
 
 ## Download the data
+
+The [Allen VISp SpaceTx release](https://github.com/spacetx-spacejam/data) provides MERFISH single-cell RNA counts, cell coordinates and a stitched DAPI projection of mouse visual cortex.
 
 Retrieve expression and imaging data from the same specimen.
 

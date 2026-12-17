@@ -1,9 +1,5 @@
 # Xenium cell mapping
 
-## Introduction
-
-Single-cell RNA and antibody counts, cell boundaries and DAPI images come from the [10x Genomics Xenium human renal carcinoma dataset](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma) (CC BY 4.0).
-
 ## Import packages
 
 Set up a writable cache and a separate output directory.
@@ -49,6 +45,8 @@ SpatialMapKit 0.2.2
 ```
 
 ## Download the data
+
+Single-cell RNA and antibody counts, cell boundaries and DAPI images come from the [10x Genomics Xenium human renal carcinoma dataset](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma) (CC BY 4.0).
 
 Read selected members of the original 10x archive using HTTP range requests. Set SMK_RAW to the cache directory. The two imaging files require about 740 MB in total.
 

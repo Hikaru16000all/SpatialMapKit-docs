@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=b8553e35" />
     
     
 
@@ -258,10 +258,6 @@
         <article role="main" id="furo-main-content">
           <section id="single-cell-rna-transfer-in-the-mouse-olfactory-bulb">
 <h1>Single-cell RNA transfer in the mouse olfactory bulb<a class="headerlink" href="#single-cell-rna-transfer-in-the-mouse-olfactory-bulb" title="Link to this heading">¶</a></h1>
-<section id="introduction">
-<h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>The <a class="reference external" href="https://en.stomics.tech/col1331/index.html">STOmics mouse olfactory bulb dataset</a> provides Stereo-seq RNA counts, cell coordinates and segmentation boundaries in an adjusted CellBin file.</p>
-</section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
 <p>Use SpatialMapKit for RNA similarity and Matplotlib for the original cell polygons.</p>
@@ -306,7 +302,8 @@
 </section>
 <section id="download-the-data">
 <h2>Download the data<a class="headerlink" href="#download-the-data" title="Link to this heading">¶</a></h2>
-<p>Download the vendor-adjusted <a class="reference external" href="https://en.stomics.tech/col1331/index.html">STOmics CellBin matrix</a> with its cell boundaries.</p>
+<p>The <a class="reference external" href="https://en.stomics.tech/col1331/index.html">STOmics mouse olfactory bulb dataset</a> provides Stereo-seq RNA counts, cell coordinates and segmentation boundaries in an adjusted CellBin file.</p>
+<p>Download the adjusted CellBin file for sample <code class="docutils literal notranslate"><span class="pre">FP200009107_E414</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gef</span><span class="o">=</span><span class="n">fetch</span><span class="p">(</span><span class="s2">"FP200009107_E414.adjusted.cellbin.gef"</span><span class="p">,</span><span class="s2">"https://demo.stomicsdb.tech/FP200009107_E414_Mouse_Olfactory_Bulb_Stereo-seq_FF_V1.2_DAPI/outs/FP200009107_E414.adjusted.cellbin.gef"</span><span class="p">,</span><span class="mi">252430645</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -532,7 +529,6 @@ dtype: float64
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Single-cell RNA transfer in the mouse olfactory bulb</a><ul>
-<li><a class="reference internal" href="#introduction">Introduction</a></li>
 <li><a class="reference internal" href="#import-packages">Import packages</a></li>
 <li><a class="reference internal" href="#download-the-data">Download the data</a></li>
 <li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>

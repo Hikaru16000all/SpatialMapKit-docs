@@ -1,9 +1,5 @@
 # Visium HD from bins to cells
 
-## Introduction
-
-NCBI GEO provides Visium HD RNA counts in 2 µm bins, tissue images and cell segmentation data for two mouse kidney samples, [47822-7](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934) and [47822-8](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935).
-
 ## Import packages
 
 Install bin2cell 0.3.5. Use a local cache with room for two uncompressed Parquet files.
@@ -82,7 +78,9 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Download [query 47822-7](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934) and [reference 47822-8](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935) from GEO.
+NCBI GEO provides Visium HD RNA counts in 2 µm bins, tissue images and cell segmentation data for two mouse kidney samples, [47822-7 (GSM10122934)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934) and [47822-8 (GSM10122935)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935).
+
+Use 47822-7 as the query and 47822-8 as the reference.
 
 ```python
 sizes={

@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=b8553e35" />
     
     
 
@@ -258,10 +258,6 @@
         <article role="main" id="furo-main-content">
           <section id="atac-transfer-in-slide-tags-melanoma">
 <h1>ATAC transfer in Slide-tags melanoma<a class="headerlink" href="#atac-transfer-in-slide-tags-melanoma" title="Link to this heading">¶</a></h1>
-<section id="introduction">
-<h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>The <a class="reference external" href="https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data">eSpatial Slide-tags collection</a> provides paired nuclear RNA counts, ATAC peak counts and spatial coordinates from human melanoma. Gene annotations come from UCSC RefSeq (hg38).</p>
-</section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
 <p>Prepare the Python environment. Install R with Matrix and SeuratObject and make Rscript available on PATH.</p>
@@ -306,7 +302,8 @@
 </section>
 <section id="download-the-data">
 <h2>Download the data<a class="headerlink" href="#download-the-data" title="Link to this heading">¶</a></h2>
-<p>Fetch <a class="reference external" href="https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data">eSpatial Slide-tags</a> and UCSC hg38 RefSeq.</p>
+<p>The <a class="reference external" href="https://github.com/xmuhuanglab/eSpatial/tree/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data">eSpatial Slide-tags collection</a> provides paired nuclear RNA counts, ATAC peak counts and spatial coordinates from human melanoma. For the Slide-tags method, see <a class="reference external" href="https://doi.org/10.1038/s41586-023-06837-4">Russell et al., Nature (2024)</a>.</p>
+<p>Download the paired data and the <a class="reference external" href="https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/refGene.txt.gz">UCSC hg38 RefSeq gene annotations</a>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">base</span><span class="o">=</span><span class="s2">"https://raw.githubusercontent.com/xmuhuanglab/eSpatial/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data/"</span>
 <span class="n">rna</span><span class="o">=</span><span class="n">fetch</span><span class="p">(</span><span class="s2">"slide.rds"</span><span class="p">,</span><span class="n">base</span><span class="o">+</span><span class="s2">"exp.mat.rds"</span><span class="p">,</span><span class="mi">16235642</span><span class="p">)</span>
 <span class="n">peaks</span><span class="o">=</span><span class="n">fetch</span><span class="p">(</span><span class="s2">"cre.mat.rds"</span><span class="p">,</span><span class="n">base</span><span class="o">+</span><span class="s2">"cre.mat.rds"</span><span class="p">,</span><span class="mi">6348649</span><span class="p">)</span>
@@ -538,7 +535,6 @@ dtype: float64
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">ATAC transfer in Slide-tags melanoma</a><ul>
-<li><a class="reference internal" href="#introduction">Introduction</a></li>
 <li><a class="reference internal" href="#import-packages">Import packages</a></li>
 <li><a class="reference internal" href="#download-the-data">Download the data</a></li>
 <li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>

@@ -1,9 +1,5 @@
 # CosMx in lung carcinoma
 
-## Introduction
-
-The [NanoString CosMx lung cancer dataset](https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html) provides single-cell RNA counts, fluorescence images and segmentation masks for FFPE non-small cell lung cancer tissue (Lung5, replicate 2).
-
 ## Import packages
 
 Load readers and configure the raw data cache.
@@ -20,7 +16,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 ## Download the data
 
-Retrieve expression and imaging data from the same specimen. Download the first 25 MB of the count table for the first two fields and check cell IDs against the full metadata.
+The [NanoString CosMx lung cancer dataset documented by Squidpy](https://squidpy.scverse.org/en/stable/notebooks/tutorials/tutorial_nanostring.html) provides single-cell RNA counts, fluorescence images and segmentation masks for FFPE non-small cell lung cancer tissue (Lung5, replicate 2). For the imaging method, see [He et al., Nature Biotechnology (2022)](https://doi.org/10.1038/s41587-022-01483-z).
+
+Download the first 25 MB of the count table for the first two fields and check cell IDs against the full metadata.
 
 ```python
 base = "https://nanostring-public-share.s3.us-west-2.amazonaws.com/SMI/Lung5_Rep2/"

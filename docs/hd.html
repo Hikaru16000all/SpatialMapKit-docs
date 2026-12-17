@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=0920bbcb" />
+    <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=b8553e35" />
     
     
 
@@ -258,10 +258,6 @@
         <article role="main" id="furo-main-content">
           <section id="visium-hd-from-bins-to-cells">
 <h1>Visium HD from bins to cells<a class="headerlink" href="#visium-hd-from-bins-to-cells" title="Link to this heading">¶</a></h1>
-<section id="introduction">
-<h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>NCBI GEO provides Visium HD RNA counts in 2 µm bins, tissue images and cell segmentation data for two mouse kidney samples, <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934">47822-7</a> and <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935">47822-8</a>.</p>
-</section>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
 <p>Install bin2cell 0.3.5. Use a local cache with room for two uncompressed Parquet files.</p>
@@ -338,7 +334,8 @@
 </section>
 <section id="download-the-data">
 <h2>Download the data<a class="headerlink" href="#download-the-data" title="Link to this heading">¶</a></h2>
-<p>Download <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934">query 47822-7</a> and <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935">reference 47822-8</a> from GEO.</p>
+<p>NCBI GEO provides Visium HD RNA counts in 2 µm bins, tissue images and cell segmentation data for two mouse kidney samples, <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122934">47822-7 (GSM10122934)</a> and <a class="reference external" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935">47822-8 (GSM10122935)</a>.</p>
+<p>Use 47822-7 as the query and 47822-8 as the reference.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sizes</span><span class="o">=</span><span class="p">{</span>
     <span class="s2">"GSM10122934_47822-7_barcode_mappings.parquet.gz"</span><span class="p">:</span> <span class="mi">59949761</span><span class="p">,</span>
     <span class="s2">"GSM10122934_47822-7_cell_filtered_feature_cell_matrix.h5"</span><span class="p">:</span> <span class="mi">33584007</span><span class="p">,</span>
@@ -659,7 +656,6 @@ dtype: float64 ['Kap', 'Gpx3', 'Umod']
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Visium HD from bins to cells</a><ul>
-<li><a class="reference internal" href="#introduction">Introduction</a></li>
 <li><a class="reference internal" href="#import-packages">Import packages</a></li>
 <li><a class="reference internal" href="#download-the-data">Download the data</a></li>
 <li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>
