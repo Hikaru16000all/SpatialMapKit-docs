@@ -1,3 +1,4 @@
 docs/.buildinfo
 build/
 __pycache__/
+docs/zh/.buildinfo
