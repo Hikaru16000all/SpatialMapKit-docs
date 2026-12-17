@@ -12,7 +12,7 @@ Map single-cell RNA profiles to tissue locations using shared genes. Each assign
 :link-type: doc
 :img-top: _static/visium-figure-2.png
 
-Map an entire mouse brain section and reconstruct three withheld genes.
+Map a mouse kidney section and reconstruct three withheld genes.
 :::
 
 :::{grid-item-card} Feature transfer

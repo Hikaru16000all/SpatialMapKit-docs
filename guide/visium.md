@@ -1,12 +1,12 @@
-# Visium in mouse brain
+# Visium in mouse kidney
 
 ## Introduction
 
-Trace hippocampal and white matter patterns across an entire mouse brain section. Assign two reference profiles per spot and reconstruct RNA excluded from fitting.
+Map a whole mouse kidney section to individual segmented cells from another specimen. Compare measured spot RNA with the sum of matched reference counts for genes excluded from mapping.
 
 ## Import packages
 
-Prepare a fresh output directory. The full score matrix has about 23 million entries.
+Prepare a local cache and a reproducible random seed.
 
 ```python
 from pathlib import Path
@@ -42,6 +42,7 @@ def fetch(name, url, size=None, interval=None):
     if size and path.stat().st_size != size:
         raise ValueError(f"Check {name} version")
     return path
+import anndata as ad
 ```
 
 ```text
@@ -50,100 +51,67 @@ SpatialMapKit 0.2.2
 
 ## Download the data
 
-Download the 10x adult mouse coronal section and the GSE113576 mouse preoptic reference.
+Download 10x Genomics V1 Mouse Kidney and the [GEO kidney reference](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM10122935).
 
 ```python
-import tarfile
-raw = fetch("coronal.h5","https://cf.10xgenomics.com/samples/spatial-exp/1.1.0/V1_Adult_Mouse_Brain/V1_Adult_Mouse_Brain_filtered_feature_bc_matrix.h5",21106953)
-archive = fetch("coronal.tar.gz","https://cf.10xgenomics.com/samples/spatial-exp/1.1.0/V1_Adult_Mouse_Brain/V1_Adult_Mouse_Brain_spatial.tar.gz",9039745)
-base="https://ftp.ncbi.nlm.nih.gov/geo/series/GSE113nnn/GSE113576/suppl/GSE113576_"
-mtx=fetch("GSE113576_matrix.mtx.gz",base+"matrix.mtx.gz",257106627)
-ann=fetch("GSE113576_genes.tsv.gz",base+"genes.tsv.gz",217836)
-bar=fetch("GSE113576_barcodes.tsv.gz",base+"barcodes.tsv.gz",126553)
+url='https://cf.10xgenomics.com/samples/spatial-exp/1.1.0/V1_Mouse_Kidney/V1_Mouse_Kidney_'
+raw=fetch('V1_Mouse_Kidney_filtered_feature_bc_matrix.h5',url+'filtered_feature_bc_matrix.h5',11944462)
+archive=fetch('V1_Mouse_Kidney_spatial.tar.gz',url+'spatial.tar.gz',7991948)
+source='GSM10122935_47822-8'
+name=source+'_cell_filtered_feature_cell_matrix.h5'
+reference_path=fetch(name,'https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM10122nnn/GSM10122935/suppl/'+name,59337925)
 ```
 
 ## Load and preprocess
 
-Sample 8,500 reference cells. Exclude twelve genes before computing similarity on the remaining panel.
+Exclude the renal test panel before depth filtering and feature selection. Keep 1,000 abundant shared training genes.
 
 ```python
-refgenes = pd.Index(pd.read_csv(ann,sep="\t",header=None)[1])
-barcodes = pd.Index(pd.read_csv(bar,sep="\t",header=None)[0])
-idx=np.sort(rng.choice(len(barcodes),8500,replace=False))
-chunks=[]
-for chunk in pd.read_csv(mtx,sep=r"\s+",comment="%",header=None,chunksize=1000000,dtype="int32"):
-    chunks.append(chunk[chunk[1].isin(idx+1)])
-a=pd.concat(chunks).to_numpy()
-Y=sp.csr_matrix((a[:,2], (np.searchsorted(idx,a[:,1]-1),a[:,0]-1)),
-                shape=(len(idx),len(refgenes)))
-refids=barcodes[idx]
-print(Y.shape, Y.nnz)
-```
-
-```text
-(8500, 27998) 22907055
-```
-
-```python
-def tenx(path):
+def read_counts(path, selected=None):
     with h5py.File(path) as h:
-        g = h["matrix"]
-        X = sp.csr_matrix((g["data"][:].astype("int32"), g["indices"][:],
-                           g["indptr"][:]), shape=tuple(g["shape"][:][::-1]))
-        return (X, pd.Index(g["barcodes"][:].astype(str)),
-                pd.Index(g["features/name"][:].astype(str)),
-                g["features/feature_type"][:].astype(str))
+        g=h['matrix']
+        names=pd.Index(g['features/name'][:].astype(str))
+        ids=g['barcodes'][:]
+        X=sp.csr_matrix((g['data'][:].astype(np.int32),g['indices'][:],g['indptr'][:]),
+                        shape=tuple(g['shape'][:][::-1]))
+        if selected is not None:
+            ix=np.flatnonzero(pd.Index(ids).isin(selected.to_numpy(dtype=ids.dtype)))
+            X,ids=X[ix],ids[ix]
+    obj=ad.AnnData(X,obs=pd.DataFrame(index=ids.astype(str)),var=pd.DataFrame(index=names))
+    obj.var_names_make_unique()
+    return obj
 
-def panel(X, ids, features, rows, cols):
-    return pd.DataFrame(X[rows][:, cols].toarray(), index=ids[rows], columns=features[cols])
-with tarfile.open(archive) as archive_file:
-    with archive_file.extractfile("spatial/tissue_positions_list.csv") as f:
-        pos = pd.read_csv(f,header=None,index_col=0)
-X,ids,genes,_=tenx(raw)
-coords=pos.loc[ids,[5,4]]
-q=np.argsort(np.linalg.norm(coords-coords.median(),axis=1))[:]
-xy=coords.iloc[q]
-shared=refgenes[~refgenes.duplicated(False)].intersection(genes[~genes.duplicated(False)])
-rcols=refgenes.get_indexer_for(shared)
-chosen=np.argsort(-Y[:,rcols].sum(0).A1.astype(float))[:750]
-markers=[g for g in 'Mbp Gad1 Slc17a7 Hpca Prox1 Ttr Pcp4 Cux2 Plp1 Snap25 Rbfox3 Camk2a'.split() if g in shared]
-keep=shared[chosen].difference(markers,sort=False)
-Q=panel(X,ids,genes,q,genes.get_indexer_for(keep))
-R=panel(Y,refids,refgenes,np.arange(len(idx)),refgenes.get_indexer_for(keep))
-title="Visium coronal"
-assay=panel(Y,refids,refgenes,np.arange(len(idx)),refgenes.get_indexer_for(markers))
-truth=panel(X,ids,genes,q,genes.get_indexer_for(markers))
-assert not set(markers).intersection(Q.columns)
-```
+held='Kap Umod Gpx3 Aqp2 Aqp1 Egf Slc27a2 Pck1 Aldob Acsm2 Acy3 Tcn2 Lrp2 Miox Slc5a2 Calb1 Kcnj1 Slc12a3 Slc22a6 Clu Spp1 Atp6v1b1 Slc26a4 Krt8 Krt18 Igfbp7 Ass1'.split()
+def training_depth(data):
+    train=data.var_names.difference(held,sort=False)
+    return data[:,train].X.sum(1).A1
 
-```python
-genes = Q.columns.intersection(R.columns, sort=False)
-genes = genes[(R[genes].sum() > 0) & (Q[genes].sum() > 0)]
-Q, R = Q[genes], R[genes]
-Q, R = Q.loc[Q.sum(axis=1)>0], R.loc[R.sum(axis=1)>0]
-xy = xy.loc[Q.index].copy()
-xy.columns = ["x", "y"]
-assert Q.index.is_unique and R.index.is_unique and Q.columns.is_unique
-assert Q.index.intersection(R.index).empty
-assert len(R) >= len(Q) > 0 and np.isfinite(xy.values).all()
-print("Query, reference, shared features", len(Q), len(R), len(genes))
-display(Q.iloc[:3,:5])
+reference=read_counts(reference_path)
+depth=training_depth(reference)
+pool=np.flatnonzero((depth>=50)&(depth<=3000))
+reference=reference[rng.choice(pool,12000,replace=False)].copy()
+reference.obs_names=source+':'+reference.obs_names
+query=read_counts(raw)
+shared=reference.var_names.intersection(query.var_names)
+held=[g for g in held if g in shared]
+training=shared.difference(held,sort=False)
+total=reference[:,training].X.sum(0).A1
+genes=training[np.argsort(-total)[:1000]]
+assert not genes.intersection(held).size
+Q=query[:,genes].to_df()
+R=reference[:,genes].to_df()
+R=R.loc[R.sum(1)>0]
+assert Q.sum(1).gt(0).all()
+print(Q.shape,R.shape)
 ```
 
 ```text
-Query, reference, shared features 2702 8500 745
-```
-
-```text
-Malat1  mt-Co3  mt-Atp6  Meg3  Ubb
-GATGCGTCCTGCATTC-1       9     612      517    10   42
-TCGAGACCAACACCGT-1      30     723      811     2   40
-ACCATATCCGCAATAA-1      13     543      589     4   32
+(1438, 1000) (12000, 1000)
 ```
 
 ## Explore the tissue
 
-Register all tissue spots using the original Space Ranger pixel scale.
+Use the Space Ranger scale and barcode positions for all 1,438 tissue spots.
 
 ```python
 import pandas as pd, numpy as np, matplotlib.pyplot as plt, matplotlib as mpl
@@ -166,7 +134,7 @@ xy=pos.loc[pos[1]==1,[5,4]]*scale["tissue_hires_scalef"]
 print(xy.shape,scale)
 def tissue(ax):
  ax.imshow(a)
- ax.set(xlim=(265,1540),ylim=(1740,213))
+ ax.set(xlim=(xy[5].min()-80,xy[5].max()+80),ylim=(xy[4].max()+80,xy[4].min()-80))
  ax.axis("off")
 def overlay(ax,frame,g,norm):
  co=xy.loc[frame.index].values
@@ -175,81 +143,97 @@ def overlay(ax,frame,g,norm):
  v=frame[g].values
  colors=amber(norm(v));colors[:,3]=np.clip(norm(v)*1.7,0,.95)
  ax.add_collection(EllipseCollection(2*r,2*r,0,units='xy',offsets=co,transOffset=ax.transData,facecolors=colors,linewidths=0))
-```
-
-```text
-(2702, 2) {'spot_diameter_fullres': 89.44395653112628, 'tissue_hires_scalef': 0.17011142, 'fiducial_diameter_fullres': 144.48639131951168, 'tissue_lowres_scalef': 0.051033426}
-```
-
-```python
-fig,ax=plt.subplots(figsize=(5,6))
+assert Q.index.isin(xy.index).all()
+fig,ax=plt.subplots(figsize=(6,6))
 tissue(ax)
-ax.set_title('Mouse brain · coronal section')
+ax.set_title('Mouse kidney · Visium')
 plt.show()
 ```
 
-![Visium in mouse brain, figure 1](_static/visium-figure-1.png)
+```text
+(1438, 2) {'spot_diameter_fullres': 89.45675017406688, 'tissue_hires_scalef': 0.17699115, 'fiducial_diameter_fullres': 144.50705797349266, 'tissue_lowres_scalef': 0.053097345}
+```
+
+![Visium in mouse kidney, figure 1](_static/visium-figure-1.png)
 
 ## Run mapping
 
-Use exact cosine scores on log counts. Fill both slots per spot without reusing any reference cell.
+Compute cosine similarity from log counts. Use four distinct contributors per spot as a modeling assumption.
 
 ```python
-scores,support=smk.methods.correlation_scores(np.log1p(Q.to_numpy()),np.log1p(R.to_numpy()),metric="cosine")
-solution=smk.assign_spots(scores,support,Q.index,R.index,np.full(len(Q),2),capacity_source="user")
-links=pd.DataFrame(solution.as_dict()["assignments"])
-assert links.reference_id.is_unique
-assert links.groupby("spatial_id").size().eq(2).all()
+scores,support=smk.methods.correlation_scores(np.log1p(Q.to_numpy()),np.log1p(R.to_numpy()),metric='cosine')
+solution=smk.assign_spots(scores,support,Q.index,R.index,np.full(len(Q),4),capacity_source='user')
+links=pd.DataFrame(solution.as_dict()['assignments'])
+assert links.reference_id.is_unique and links.groupby('spatial_id').size().eq(4).all()
 print(len(links))
 ```
 
 ```text
-5404
+5752
 ```
 
 ## Transfer features
 
-Sum the two matched source counts by barcode. The displayed genes were selected after inspecting recovery across the panel.
+After solving, sum the four matched profiles. Rank withheld genes by spot-level Spearman correlation. Select three with detection in at least 8% of both panels. These are exploratory examples.
 
 ```python
+assay=reference[:,held].to_df()
 pred=assay.loc[links.reference_id].groupby(links.spatial_id.to_numpy()).sum().loc[Q.index]
-obs=truth.loc[Q.index]
-display(pred.corrwith(obs, method='spearman'))
+obs=query[:,held].to_df().loc[Q.index]
+rho=pred.corrwith(obs,method='spearman').sort_values(ascending=False)
+eligible=(obs.gt(0).mean()>=.08)&(pred.gt(0).mean()>=.08)
+markers=rho[eligible].dropna().head(3).index.tolist()
+assert len(markers)==3
+print(rho,markers)
 ```
 
 ```text
-1
-Mbp        0.539714
-Gad1       0.369162
-Slc17a7   -0.003212
-Hpca       0.489816
-Prox1      0.138486
-Ttr       -0.004126
-Pcp4       0.290853
-Cux2       0.045008
-Plp1       0.588215
-Snap25     0.752674
-Rbfox3     0.500069
-Camk2a     0.329169
-dtype: float64
+Acsm2       0.797183
+Slc27a2     0.783448
+Gpx3        0.782296
+Kap         0.755744
+Miox        0.741641
+Pck1        0.732229
+Ass1        0.667347
+Aldob       0.665083
+Acy3        0.634301
+Lrp2        0.622569
+Slc22a6     0.590331
+Umod        0.501815
+Tcn2        0.495508
+Calb1       0.446223
+Aqp1        0.439888
+Kcnj1       0.411052
+Slc5a2      0.377017
+Clu         0.369071
+Egf         0.342924
+Slc12a3     0.322483
+Spp1        0.278699
+Slc26a4     0.266174
+Aqp2        0.228799
+Igfbp7      0.182180
+Atp6v1b1    0.168451
+Krt18       0.105022
+Krt8        0.067364
+dtype: float64 ['Acsm2', 'Slc27a2', 'Gpx3']
 ```
 
 ## Visualize the results
 
-Compare the hippocampal Hpca arc, Mbp tracts and broader Snap25 signal. Each panel is scaled by its own 99th percentile to show relative patterns across different sequencing depths. No spatial smoothing is applied.
+The two assays differ in depth. Each map uses its own 99th percentile to show relative spatial patterns without smoothing.
 
 ```python
 fig,axes=plt.subplots(2,3,figsize=(11,9.5),layout='constrained')
-for j,g in enumerate(['Hpca','Mbp','Snap25']):
+for j,g in enumerate(markers):
  norm=Normalize(0,1)
  for i,t in enumerate([obs,pred]):
   ax=axes[i,j]
   tissue(ax)
   overlay(ax,t[[g]]/t[g].quantile(.99),g,norm)
   if i==0:ax.set_title(g,style='italic',fontsize=15)
-  if not j:ax.text(-.05,.5,['Measured RNA','Mapped RNA'][i],rotation=90,weight='bold',fontsize=13,transform=ax.transAxes,va="center")
+  if not j:ax.text(-.05,.5,['Measured RNA','Predicted RNA'][i],rotation=90,weight='bold',fontsize=13,transform=ax.transAxes,va="center")
 bar(fig,axes.ravel(),norm,amber,'Relative RNA counts   /   fraction of panel P99')
 plt.show()
 ```
 
-![Visium in mouse brain, figure 2](_static/visium-figure-2.png)
+![Visium in mouse kidney, figure 2](_static/visium-figure-2.png)

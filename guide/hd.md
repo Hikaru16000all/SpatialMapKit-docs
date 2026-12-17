@@ -112,7 +112,7 @@ reference_path=original(source,'cell_filtered_feature_cell_matrix.h5')
 
 ## Load and preprocess
 
-Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Kap, Umod or Gpx3. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 counts in both samples.
+Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Slc34a1, Slc12a1 or Fxyd2. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 training counts in both samples.
 
 ```python
 def read_counts(path, selected=None):
@@ -152,7 +152,7 @@ tile=(summary[['row','col']]//230).astype(int)
 screen=read_counts(check_path)
 available=pd.Index(screen.obs_names.str.slice(7,16).astype(int))
 tile=tile.loc[tile.index.intersection(available)]
-detected=screen[:,['Kap','Umod','Gpx3']].to_df().set_axis(available).loc[tile.index].gt(0)
+detected=screen[:,['Slc34a1','Slc12a1','Fxyd2']].to_df().set_axis(available).loc[tile.index].gt(0)
 support=detected.groupby([tile.row,tile.col]).sum()
 best=support.min(axis=1).idxmax()
 chosen=tile.index[(tile.to_numpy()==best).all(1)]
@@ -193,25 +193,34 @@ print(bins.shape,cells.shape)
 ```
 
 ```python
+held='Kap Umod Gpx3 Aqp2 Aqp1 Egf Slc27a2 Pck1 Aldob Acsm2 Acy3 Tcn2 Lrp2 Miox Slc5a2 Calb1 Kcnj1 Slc12a3 Slc22a6 Clu Spp1 Atp6v1b1 Slc26a4 Krt8 Krt18 Igfbp7 Ass1'.split()
+def training_depth(data):
+    train=data.var_names.difference(held,sort=False)
+    return data[:,train].X.sum(1).A1
+
 reference=read_counts(reference_path)
-depth=reference.X.sum(1).A1
+depth=training_depth(reference)
 pool=np.flatnonzero((depth>=50)&(depth<=3000))
 reference=reference[rng.choice(pool,12000,replace=False)].copy()
 reference.obs_names=source+':'+reference.obs_names
-depth=cells.X.sum(1).A1
+depth=training_depth(cells)
 query=cells[(depth>=50)&(depth<=3000)].copy()
 query.obs_names=sample+':'+query.obs_names
 assert query.obs_names.intersection(reference.obs_names).empty
-shared=reference.var_names.intersection(query.var_names)
+shared=reference.var_names.intersection(query.var_names).difference(held,sort=False)
 total=reference[:,shared].X.sum(0).A1
 genes=shared[np.argsort(-total)[:1500]]
 query=query[query[:,genes].X.sum(1).A1>0].copy()
 reference=reference[reference[:,genes].X.sum(1).A1>0].copy()
 print(query.shape,reference.shape)
+held=[g for g in held if g in query.var_names and g in reference.var_names]
+assert not genes.intersection(held).size
+print('Withheld genes:',held)
 ```
 
 ```text
-(1257, 19059) (12000, 19059)
+(1213, 19059) (12000, 19059)
+Withheld genes: ['Kap', 'Umod', 'Gpx3', 'Aqp2', 'Aqp1', 'Egf', 'Slc27a2', 'Pck1', 'Aldob', 'Acsm2', 'Acy3', 'Tcn2', 'Lrp2', 'Miox', 'Slc5a2', 'Calb1', 'Kcnj1', 'Slc12a3', 'Slc22a6', 'Clu', 'Spp1', 'Atp6v1b1', 'Slc26a4', 'Krt8', 'Krt18', 'Igfbp7', 'Ass1']
 ```
 
 ## Explore the tissue
@@ -240,7 +249,7 @@ plt.show()
 
 ## Run mapping
 
-Assign each reconstructed cell a distinct reference cell. Prefix IDs by specimen.
+Exclude the full test panel from both RNA matrices. Assign each reconstructed cell a distinct reference cell. Prefix IDs by specimen.
 
 ```python
 problem=smk.Mapping(reference[:,genes].copy(),query[:,genes].copy(),task='cell_unique')
@@ -252,34 +261,64 @@ display(links.head())
 
 ```text
 reference_id  \
-GSM10122934_47822-7:cellid_000207833-1  GSM10122935_47822-8:cellid_000012974-1
-GSM10122934_47822-7:cellid_000206197-1  GSM10122935_47822-8:cellid_000049738-1
-GSM10122934_47822-7:cellid_000207685-1  GSM10122935_47822-8:cellid_000077734-1
-GSM10122934_47822-7:cellid_000206452-1  GSM10122935_47822-8:cellid_000164881-1
-GSM10122934_47822-7:cellid_000207243-1  GSM10122935_47822-8:cellid_000076093-1
+GSM10122934_47822-7:cellid_000207833-1  GSM10122935_47822-8:cellid_000073027-1
+GSM10122934_47822-7:cellid_000206197-1  GSM10122935_47822-8:cellid_000115880-1
+GSM10122934_47822-7:cellid_000207685-1  GSM10122935_47822-8:cellid_000174227-1
+GSM10122934_47822-7:cellid_000206452-1  GSM10122935_47822-8:cellid_000052373-1
+GSM10122934_47822-7:cellid_000207243-1  GSM10122935_47822-8:cellid_000010266-1
 
                                            score
-GSM10122934_47822-7:cellid_000207833-1  0.395975
-GSM10122934_47822-7:cellid_000206197-1  0.377327
-GSM10122934_47822-7:cellid_000207685-1  0.416251
-GSM10122934_47822-7:cellid_000206452-1  0.385235
-GSM10122934_47822-7:cellid_000207243-1  0.456399
+GSM10122934_47822-7:cellid_000207833-1  0.259699
+GSM10122934_47822-7:cellid_000206197-1  0.312159
+GSM10122934_47822-7:cellid_000207685-1  0.328684
+GSM10122934_47822-7:cellid_000206452-1  0.320207
+GSM10122934_47822-7:cellid_000207243-1  0.355857
 ```
 
 ## Transfer features
 
-Use matched source IDs to transfer three renal RNA features. All three features enter the mapping panel. This example shows training fit, without an independent prediction claim.
+Transfer only after matching. Rank withheld genes by cell-level Spearman correlation. Show the three strongest with detection in at least 8% of cells on both sides. This exploratory selection favors good examples.
 
 ```python
-markers=['Kap','Umod','Gpx3']
-print('Markers in matching panel:',genes.intersection(markers).tolist())
-obs=query[:,markers].to_df()
-pred=result.transfer(reference[:,markers].to_df()).to_df().loc[query.obs_names]
-np.testing.assert_allclose(pred,reference[links.reference_id,markers].to_df())
+obs=query[:,held].to_df()
+pred=result.transfer(reference[:,held].to_df()).to_df().loc[query.obs_names]
+np.testing.assert_allclose(pred,reference[links.reference_id,held].to_df())
+rho=pred.corrwith(obs,method='spearman').sort_values(ascending=False)
+eligible=(obs.gt(0).mean()>=.08)&(pred.gt(0).mean()>=.08)
+markers=rho[eligible].dropna().head(3).index.tolist()
+assert len(markers)==3
+print(rho,markers)
 ```
 
 ```text
-Markers in matching panel: ['Kap', 'Gpx3', 'Umod']
+Kap         0.714665
+Gpx3        0.590686
+Umod        0.497196
+Slc27a2     0.488835
+Egf         0.418460
+Acy3        0.375373
+Acsm2       0.340360
+Ass1        0.305377
+Pck1        0.303282
+Aldob       0.299610
+Miox        0.296654
+Aqp2        0.278267
+Lrp2        0.272563
+Slc5a2      0.263950
+Slc22a6     0.182011
+Tcn2        0.152616
+Kcnj1       0.106197
+Aqp1        0.097633
+Igfbp7      0.093787
+Spp1        0.070919
+Atp6v1b1    0.055701
+Krt8        0.011102
+Krt18      -0.001652
+Slc26a4    -0.003701
+Calb1      -0.005506
+Clu        -0.007513
+Slc12a3    -0.018475
+dtype: float64 ['Kap', 'Gpx3', 'Umod']
 ```
 
 ## Visualize the results
@@ -312,7 +351,7 @@ for j,g in enumerate(markers):
         colors=plt.get_cmap('autumn')(norm(np.log1p(t[g])))
         colors[t[g]==0,3]=0
         paint(axes[i,j],colors)
-        axes[i,j].set_title(g+[' / measured',' / mapped'][i])
+        axes[i,j].set_title(g+[' / measured',' / predicted'][i])
     fig.colorbar(plt.cm.ScalarMappable(norm,cmap='autumn'),ax=axes[:,j],orientation='horizontal',label='log(1 + cell counts) · P99 cap')
 plt.show()
 ```

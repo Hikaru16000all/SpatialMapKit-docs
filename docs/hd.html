@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Stereo-seq in mouse thymus" href="stereo.html"><link rel="prev" title="Visium in mouse brain" href="visium.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Stereo-seq in mouse thymus" href="stereo.html"><link rel="prev" title="Visium in mouse kidney" href="visium.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Visium HD from bins to cells - SpatialMapKit</title>
@@ -367,7 +367,7 @@
 </section>
 <section id="load-and-preprocess">
 <h2>Load and preprocess<a class="headerlink" href="#load-and-preprocess" title="Link to this heading">¶</a></h2>
-<p>Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Kap, Umod or Gpx3. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 counts in both samples.</p>
+<p>Group cells with 5–100 bins into 460 µm fields by centroid. Use the published query matrix to select the field with the highest minimum number of cells detecting Slc34a1, Slc12a1 or Fxyd2. Selection precedes matching and favors fields showing all three genes. Keep complete memberships across field edges. Verify every gene count against the published cell matrix, then keep cells with 50–3,000 training counts in both samples.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">read_counts</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">selected</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">h</span><span class="p">:</span>
         <span class="n">g</span><span class="o">=</span><span class="n">h</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span>
@@ -405,7 +405,7 @@
 <span class="n">screen</span><span class="o">=</span><span class="n">read_counts</span><span class="p">(</span><span class="n">check_path</span><span class="p">)</span>
 <span class="n">available</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">screen</span><span class="o">.</span><span class="n">obs_names</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="mi">16</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
 <span class="n">tile</span><span class="o">=</span><span class="n">tile</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">tile</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">available</span><span class="p">)]</span>
-<span class="n">detected</span><span class="o">=</span><span class="n">screen</span><span class="p">[:,[</span><span class="s1">'Kap'</span><span class="p">,</span><span class="s1">'Umod'</span><span class="p">,</span><span class="s1">'Gpx3'</span><span class="p">]]</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">available</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">tile</span><span class="o">.</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">detected</span><span class="o">=</span><span class="n">screen</span><span class="p">[:,[</span><span class="s1">'Slc34a1'</span><span class="p">,</span><span class="s1">'Slc12a1'</span><span class="p">,</span><span class="s1">'Fxyd2'</span><span class="p">]]</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">available</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">tile</span><span class="o">.</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">support</span><span class="o">=</span><span class="n">detected</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="n">tile</span><span class="o">.</span><span class="n">row</span><span class="p">,</span><span class="n">tile</span><span class="o">.</span><span class="n">col</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="n">best</span><span class="o">=</span><span class="n">support</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span>
 <span class="n">chosen</span><span class="o">=</span><span class="n">tile</span><span class="o">.</span><span class="n">index</span><span class="p">[(</span><span class="n">tile</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">==</span><span class="n">best</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="mi">1</span><span class="p">)]</span>
@@ -443,24 +443,33 @@
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(32086, 19059) (1440, 19059)
 </pre></div>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">reference</span><span class="o">=</span><span class="n">read_counts</span><span class="p">(</span><span class="n">reference_path</span><span class="p">)</span>
-<span class="n">depth</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">A1</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">held</span><span class="o">=</span><span class="s1">'Kap Umod Gpx3 Aqp2 Aqp1 Egf Slc27a2 Pck1 Aldob Acsm2 Acy3 Tcn2 Lrp2 Miox Slc5a2 Calb1 Kcnj1 Slc12a3 Slc22a6 Clu Spp1 Atp6v1b1 Slc26a4 Krt8 Krt18 Igfbp7 Ass1'</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">training_depth</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="n">train</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">var_names</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">held</span><span class="p">,</span><span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span><span class="p">[:,</span><span class="n">train</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">A1</span>
+
+<span class="n">reference</span><span class="o">=</span><span class="n">read_counts</span><span class="p">(</span><span class="n">reference_path</span><span class="p">)</span>
+<span class="n">depth</span><span class="o">=</span><span class="n">training_depth</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
 <span class="n">pool</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">((</span><span class="n">depth</span><span class="o">&gt;=</span><span class="mi">50</span><span class="p">)</span><span class="o">&amp;</span><span class="p">(</span><span class="n">depth</span><span class="o">&lt;=</span><span class="mi">3000</span><span class="p">))</span>
 <span class="n">reference</span><span class="o">=</span><span class="n">reference</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span><span class="mi">12000</span><span class="p">,</span><span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">reference</span><span class="o">.</span><span class="n">obs_names</span><span class="o">=</span><span class="n">source</span><span class="o">+</span><span class="s1">':'</span><span class="o">+</span><span class="n">reference</span><span class="o">.</span><span class="n">obs_names</span>
-<span class="n">depth</span><span class="o">=</span><span class="n">cells</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">A1</span>
+<span class="n">depth</span><span class="o">=</span><span class="n">training_depth</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span>
 <span class="n">query</span><span class="o">=</span><span class="n">cells</span><span class="p">[(</span><span class="n">depth</span><span class="o">&gt;=</span><span class="mi">50</span><span class="p">)</span><span class="o">&amp;</span><span class="p">(</span><span class="n">depth</span><span class="o">&lt;=</span><span class="mi">3000</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="o">=</span><span class="n">sample</span><span class="o">+</span><span class="s1">':'</span><span class="o">+</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span>
 <span class="k">assert</span> <span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">obs_names</span><span class="p">)</span><span class="o">.</span><span class="n">empty</span>
-<span class="n">shared</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">var_names</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">var_names</span><span class="p">)</span>
+<span class="n">shared</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">var_names</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">var_names</span><span class="p">)</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">held</span><span class="p">,</span><span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">total</span><span class="o">=</span><span class="n">reference</span><span class="p">[:,</span><span class="n">shared</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">A1</span>
 <span class="n">genes</span><span class="o">=</span><span class="n">shared</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">total</span><span class="p">)[:</span><span class="mi">1500</span><span class="p">]]</span>
 <span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">[</span><span class="n">query</span><span class="p">[:,</span><span class="n">genes</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">A1</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">reference</span><span class="o">=</span><span class="n">reference</span><span class="p">[</span><span class="n">reference</span><span class="p">[:,</span><span class="n">genes</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">A1</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">reference</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">held</span><span class="o">=</span><span class="p">[</span><span class="n">g</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">held</span> <span class="k">if</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">query</span><span class="o">.</span><span class="n">var_names</span> <span class="ow">and</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">reference</span><span class="o">.</span><span class="n">var_names</span><span class="p">]</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">genes</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">held</span><span class="p">)</span><span class="o">.</span><span class="n">size</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Withheld genes:'</span><span class="p">,</span><span class="n">held</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(1257, 19059) (12000, 19059)
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(1213, 19059) (12000, 19059)
+Withheld genes: ['Kap', 'Umod', 'Gpx3', 'Aqp2', 'Aqp1', 'Egf', 'Slc27a2', 'Pck1', 'Aldob', 'Acsm2', 'Acy3', 'Tcn2', 'Lrp2', 'Miox', 'Slc5a2', 'Calb1', 'Kcnj1', 'Slc12a3', 'Slc22a6', 'Clu', 'Spp1', 'Atp6v1b1', 'Slc26a4', 'Krt8', 'Krt18', 'Igfbp7', 'Ass1']
 </pre></div>
 </div>
 </section>
@@ -488,7 +497,7 @@
 </section>
 <section id="run-mapping">
 <h2>Run mapping<a class="headerlink" href="#run-mapping" title="Link to this heading">¶</a></h2>
-<p>Assign each reconstructed cell a distinct reference cell. Prefix IDs by specimen.</p>
+<p>Exclude the full test panel from both RNA matrices. Assign each reconstructed cell a distinct reference cell. Prefix IDs by specimen.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">problem</span><span class="o">=</span><span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">reference</span><span class="p">[:,</span><span class="n">genes</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span><span class="n">query</span><span class="p">[:,</span><span class="n">genes</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span><span class="n">task</span><span class="o">=</span><span class="s1">'cell_unique'</span><span class="p">)</span>
 <span class="n">result</span><span class="o">=</span><span class="n">problem</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="s1">'shared'</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'cosine'</span><span class="p">)</span>
 <span class="n">links</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">assignments</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'spatial_id'</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">]</span>
@@ -497,32 +506,62 @@
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>reference_id  \
-GSM10122934_47822-7:cellid_000207833-1  GSM10122935_47822-8:cellid_000012974-1
-GSM10122934_47822-7:cellid_000206197-1  GSM10122935_47822-8:cellid_000049738-1
-GSM10122934_47822-7:cellid_000207685-1  GSM10122935_47822-8:cellid_000077734-1
-GSM10122934_47822-7:cellid_000206452-1  GSM10122935_47822-8:cellid_000164881-1
-GSM10122934_47822-7:cellid_000207243-1  GSM10122935_47822-8:cellid_000076093-1
+GSM10122934_47822-7:cellid_000207833-1  GSM10122935_47822-8:cellid_000073027-1
+GSM10122934_47822-7:cellid_000206197-1  GSM10122935_47822-8:cellid_000115880-1
+GSM10122934_47822-7:cellid_000207685-1  GSM10122935_47822-8:cellid_000174227-1
+GSM10122934_47822-7:cellid_000206452-1  GSM10122935_47822-8:cellid_000052373-1
+GSM10122934_47822-7:cellid_000207243-1  GSM10122935_47822-8:cellid_000010266-1
 
                                            score
-GSM10122934_47822-7:cellid_000207833-1  0.395975
-GSM10122934_47822-7:cellid_000206197-1  0.377327
-GSM10122934_47822-7:cellid_000207685-1  0.416251
-GSM10122934_47822-7:cellid_000206452-1  0.385235
-GSM10122934_47822-7:cellid_000207243-1  0.456399
+GSM10122934_47822-7:cellid_000207833-1  0.259699
+GSM10122934_47822-7:cellid_000206197-1  0.312159
+GSM10122934_47822-7:cellid_000207685-1  0.328684
+GSM10122934_47822-7:cellid_000206452-1  0.320207
+GSM10122934_47822-7:cellid_000207243-1  0.355857
 </pre></div>
 </div>
 </section>
 <section id="transfer-features">
 <h2>Transfer features<a class="headerlink" href="#transfer-features" title="Link to this heading">¶</a></h2>
-<p>Use matched source IDs to transfer three renal RNA features. All three features enter the mapping panel. This example shows training fit, without an independent prediction claim.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">markers</span><span class="o">=</span><span class="p">[</span><span class="s1">'Kap'</span><span class="p">,</span><span class="s1">'Umod'</span><span class="p">,</span><span class="s1">'Gpx3'</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'Markers in matching panel:'</span><span class="p">,</span><span class="n">genes</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">markers</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
-<span class="n">obs</span><span class="o">=</span><span class="n">query</span><span class="p">[:,</span><span class="n">markers</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
-<span class="n">pred</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">reference</span><span class="p">[:,</span><span class="n">markers</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">())</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">]</span>
-<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span><span class="n">reference</span><span class="p">[</span><span class="n">links</span><span class="o">.</span><span class="n">reference_id</span><span class="p">,</span><span class="n">markers</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">())</span>
+<p>Transfer only after matching. Rank withheld genes by cell-level Spearman correlation. Show the three strongest with detection in at least 8% of cells on both sides. This exploratory selection favors good examples.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">obs</span><span class="o">=</span><span class="n">query</span><span class="p">[:,</span><span class="n">held</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
+<span class="n">pred</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">reference</span><span class="p">[:,</span><span class="n">held</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">())</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span><span class="n">reference</span><span class="p">[</span><span class="n">links</span><span class="o">.</span><span class="n">reference_id</span><span class="p">,</span><span class="n">held</span><span class="p">]</span><span class="o">.</span><span class="n">to_df</span><span class="p">())</span>
+<span class="n">rho</span><span class="o">=</span><span class="n">pred</span><span class="o">.</span><span class="n">corrwith</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span><span class="n">method</span><span class="o">=</span><span class="s1">'spearman'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">eligible</span><span class="o">=</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">&gt;=</span><span class="mf">.08</span><span class="p">)</span><span class="o">&amp;</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">&gt;=</span><span class="mf">.08</span><span class="p">)</span>
+<span class="n">markers</span><span class="o">=</span><span class="n">rho</span><span class="p">[</span><span class="n">eligible</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">markers</span><span class="p">)</span><span class="o">==</span><span class="mi">3</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span><span class="n">markers</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Markers in matching panel: ['Kap', 'Gpx3', 'Umod']
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Kap         0.714665
+Gpx3        0.590686
+Umod        0.497196
+Slc27a2     0.488835
+Egf         0.418460
+Acy3        0.375373
+Acsm2       0.340360
+Ass1        0.305377
+Pck1        0.303282
+Aldob       0.299610
+Miox        0.296654
+Aqp2        0.278267
+Lrp2        0.272563
+Slc5a2      0.263950
+Slc22a6     0.182011
+Tcn2        0.152616
+Kcnj1       0.106197
+Aqp1        0.097633
+Igfbp7      0.093787
+Spp1        0.070919
+Atp6v1b1    0.055701
+Krt8        0.011102
+Krt18      -0.001652
+Slc26a4    -0.003701
+Calb1      -0.005506
+Clu        -0.007513
+Slc12a3    -0.018475
+dtype: float64 ['Kap', 'Gpx3', 'Umod']
 </pre></div>
 </div>
 </section>
@@ -554,7 +593,7 @@ GSM10122934_47822-7:cellid_000207243-1  0.456399
         <span class="n">colors</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">get_cmap</span><span class="p">(</span><span class="s1">'autumn'</span><span class="p">)(</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="n">g</span><span class="p">])))</span>
         <span class="n">colors</span><span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="n">g</span><span class="p">]</span><span class="o">==</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span><span class="o">=</span><span class="mi">0</span>
         <span class="n">paint</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">],</span><span class="n">colors</span><span class="p">)</span>
-        <span class="n">axes</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">g</span><span class="o">+</span><span class="p">[</span><span class="s1">' / measured'</span><span class="p">,</span><span class="s1">' / mapped'</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">axes</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">g</span><span class="o">+</span><span class="p">[</span><span class="s1">' / measured'</span><span class="p">,</span><span class="s1">' / predicted'</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
     <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">ScalarMappable</span><span class="p">(</span><span class="n">norm</span><span class="p">,</span><span class="n">cmap</span><span class="o">=</span><span class="s1">'autumn'</span><span class="p">),</span><span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[:,</span><span class="n">j</span><span class="p">],</span><span class="n">orientation</span><span class="o">=</span><span class="s1">'horizontal'</span><span class="p">,</span><span class="n">label</span><span class="o">=</span><span class="s1">'log(1 + cell counts) · P99 cap'</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
@@ -585,7 +624,7 @@ GSM10122934_47822-7:cellid_000207243-1  0.456399
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Visium in mouse brain</div>
+                <div class="title">Visium in mouse kidney</div>
                 
               </div>
             </a>

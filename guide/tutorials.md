@@ -6,9 +6,9 @@ Each tutorial starts with the original data and ends with a spatial result. See 
 
 **[Getting started](quick.md)** · Trace the source of one antibody estimate in a renal tumor.
 
-**[Visium](visium.md)** · Recover hippocampal and white matter patterns across 2,702 spots.
+**[Visium](visium.md)** · Reconstruct withheld RNA across 1,438 mouse kidney spots.
 
-**[Visium HD](hd.md)** · Reconstruct kidney cells from 2 µm bins with Bin2cell, then map single cells across samples.
+**[Visium HD](hd.md)** · Reconstruct kidney cells with Bin2cell, map across samples and predict withheld RNA.
 
 **[Stereo-seq](stereo.md)** · Map a local field in the mouse thymus.
 
