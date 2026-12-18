@@ -319,6 +319,176 @@
 <dd><p>Use globally unique cell IDs across fields of view. Supply the matching coordinate columns.</p>
 </dd></dl>
 
+<section id="original-example-files">
+<h2>Original example files<a class="headerlink" href="#original-example-files" title="Link to this heading">¶</a></h2>
+<p>The functions below return named paths. The default download directory is <code class="docutils literal notranslate"><span class="pre">SMK_RAW</span></code> or <code class="docutils literal notranslate"><span class="pre">./raw</span></code>. A cache hit reuses the file. For assets with a declared size, a size mismatch stops the request. See each tutorial for provider citations and terms.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Example</p></th>
+<th class="head"><p>Data returned</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="quick.html"><span class="std std-doc">P26</span></a></p></td>
+<td><p>Visium counts, positions, image, scale, Xenium reference and held-out symbols</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="visium.html"><span class="std std-doc">Mouse brain</span></a></p></td>
+<td><p>Section counts, spatial archive, TIFF, Allen reference and annotation paths</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="hd.html"><span class="std std-doc">Visium HD</span></a></p></td>
+<td><p>Bin counts, mapping, positions, scale, image, published cell counts and reference</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="stereo.html"><span class="std std-doc">Stereo-seq</span></a></p></td>
+<td><p>CellBin GEF and held-out symbols</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="xenium.html"><span class="std std-doc">Xenium</span></a> and <a class="reference internal" href="protein.html"><span class="std std-doc">protein</span></a></p></td>
+<td><p>Counts, cells, DAPI and boundary parquet</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="cosmx.html"><span class="std std-doc">CosMx</span></a></p></td>
+<td><p>Two-field expression prefix, metadata, image and mask</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="merfish.html"><span class="std std-doc">MERFISH</span></a></p></td>
+<td><p>Expression and DAPI overview</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="atac.html"><span class="std std-doc">Slide-tags</span></a></p></td>
+<td><p>RNA, peaks, coordinates and hg38 gene annotation</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For the default Allen sample, <code class="docutils literal notranslate"><span class="pre">files.reference</span></code> and <code class="docutils literal notranslate"><span class="pre">files.annotations</span></code> may be empty when <code class="docutils literal notranslate"><span class="pre">files.subset</span></code> and <code class="docutils literal notranslate"><span class="pre">files.atlas</span></code> are already cached. For a different panel or sample, request <code class="docutils literal notranslate"><span class="pre">full_reference=True</span></code> and pass <code class="docutils literal notranslate"><span class="pre">cache=None</span></code> to the Allen readers.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.visium_brain">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">visium_brain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">annotations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">full_reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.visium_brain" title="Link to this definition">¶</a></dt>
+<dd><p>Fetch the 10x brain section and Allen HPF RNA, reusing the fixed 30,000-cell subset when present.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.visium_p26">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">visium_p26</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.visium_p26" title="Link to this definition">¶</a></dt>
+<dd><p>Download paired P26 breast Visium and Xenium assets from GEO.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.visium_hd_kidney">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">visium_hd_kidney</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.visium_hd_kidney" title="Link to this definition">¶</a></dt>
+<dd><p>Download kidney HD 2 µm bins, published segmentation and reference counts.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.stereo_bulb">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">stereo_bulb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.stereo_bulb" title="Link to this definition">¶</a></dt>
+<dd><p>Download the mouse olfactory bulb CellBin GEF.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.slide_tags">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">slide_tags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.slide_tags" title="Link to this definition">¶</a></dt>
+<dd><p>Download Slide-tags melanoma RNA, ATAC, nuclear coordinates and hg38 refGene.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.merfish_visp">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">merfish_visp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.merfish_visp" title="Link to this definition">¶</a></dt>
+<dd><p>Download the Allen VISp expression table and DAPI overview.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.cosmx_lung">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">cosmx_lung</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.cosmx_lung" title="Link to this definition">¶</a></dt>
+<dd><p>Fetch Lung5 FOV 1 morphology and the expression prefix covering FOVs 1 and 2.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.datasets.xenium_kidney">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.datasets.</span></span><span class="sig-name descname"><span class="pre">xenium_kidney</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.datasets.xenium_kidney" title="Link to this definition">¶</a></dt>
+<dd><p>Fetch selected members of the Xenium kidney RNA and protein archive.</p>
+</dd></dl>
+
+</section>
+<section id="reading-original-files">
+<h2>Reading original files<a class="headerlink" href="#reading-original-files" title="Link to this heading">¶</a></h2>
+<p>Use local paths independently of the named examples. Counts are observations by features. Coordinates in <code class="docutils literal notranslate"><span class="pre">obsm[&quot;spatial&quot;]</span></code> follow x, y order.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_visium_section">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_visium_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">counts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">archive</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'visium'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_visium_section" title="Link to this definition">¶</a></dt>
+<dd><p>Read 10x counts and legacy Space Ranger spatial.tar.gz using stable gene IDs.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_hpf">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_hpf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cells</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_hpf" title="Link to this definition">¶</a></dt>
+<dd><p>Read an ID-ordered Allen CSR subset with bounded source chunks.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_allen_annotations">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_allen_annotations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_ids</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_allen_annotations" title="Link to this definition">¶</a></dt>
+<dd><p>Align Allen labels to cell IDs, leaving missing labels unassigned.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_10x_rna">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_10x_rna</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_10x_rna" title="Link to this definition">¶</a></dt>
+<dd><p>Read 10x RNA by stable ID and omit ambiguous gene symbols.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_spot_positions">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_spot_positions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">positions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">factors</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'regist_target_img_scalef'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_spot_positions" title="Link to this definition">¶</a></dt>
+<dd><p>Read in-tissue positions in registered image units.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_10x_counts">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_10x_counts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">selected</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_10x_counts" title="Link to this definition">¶</a></dt>
+<dd><p>Read a 10x matrix with unique symbols and optional barcode selection.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_hd_bins">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_hd_bins</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">counts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mapping_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">published</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tile_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tile_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">230</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bin_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(5,</span> <span class="pre">100)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'visium_hd'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_hd_bins" title="Link to this definition">¶</a></dt>
+<dd><p>Read Space Ranger 2 µm bins with vendor membership and full-resolution coordinates.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_ome_overview">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_ome_overview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dapi</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_ome_overview" title="Link to this definition">¶</a></dt>
+<dd><p>Read a pyramid level and the physical dimensions of square OME pixels.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_xenium_assays">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_xenium_assays</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">counts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cells</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_xenium_assays" title="Link to this definition">¶</a></dt>
+<dd><p>Read Xenium cell RNA and align optional antibody measurements by barcode.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_slide_tags">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_slide_tags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rna</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">peaks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coords</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_slide_tags" title="Link to this definition">¶</a></dt>
+<dd><p>Read matched RNA and ATAC RDS files using Rscript, Matrix and SeuratObject.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_cellbin">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_cellbin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gef</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_cellbin" title="Link to this definition">¶</a></dt>
+<dd><p>Read a CellBin GEF, preserving relative polygons and cell identifiers.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_cosmx_fields">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_cosmx_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">counts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fovs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(1,</span> <span class="pre">2)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partial</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_cosmx_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Check coverage for requested fields and registration for the first field.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spatialmapkit.io.read_merfish_image">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.io.</span></span><span class="sig-name descname"><span class="pre">read_merfish_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">photo</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.io.read_merfish_image" title="Link to this definition">¶</a></dt>
+<dd><p>Read the count table and DAPI overview at the specified display size.</p>
+</dd></dl>
+
+</section>
 </section>
 
         </article>
@@ -387,6 +557,33 @@
 <li><a class="reference internal" href="#spatialmapkit.io.read_stereoseq"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_stereoseq()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.io.read_merfish"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_merfish()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.io.read_cosmx"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_cosmx()</span></code></a></li>
+<li><a class="reference internal" href="#original-example-files">Original example files</a><ul>
+<li><a class="reference internal" href="#spatialmapkit.datasets.visium_brain"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.visium_brain()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.datasets.visium_p26"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.visium_p26()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.datasets.visium_hd_kidney"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.visium_hd_kidney()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.datasets.stereo_bulb"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.stereo_bulb()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.datasets.slide_tags"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.slide_tags()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.datasets.merfish_visp"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.merfish_visp()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.datasets.cosmx_lung"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.cosmx_lung()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.datasets.xenium_kidney"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.datasets.xenium_kidney()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#reading-original-files">Reading original files</a><ul>
+<li><a class="reference internal" href="#spatialmapkit.io.read_visium_section"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_visium_section()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_hpf"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_hpf()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_allen_annotations"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_allen_annotations()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_10x_rna"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_10x_rna()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_spot_positions"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_spot_positions()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_10x_counts"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_10x_counts()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_hd_bins"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_hd_bins()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_ome_overview"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_ome_overview()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_xenium_assays"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_xenium_assays()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_slide_tags"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_slide_tags()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_cellbin"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_cellbin()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_cosmx_fields"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_cosmx_fields()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.io.read_merfish_image"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_merfish_image()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

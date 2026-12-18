@@ -304,6 +304,22 @@
 </div>
 <p>Each column uses one scale for the measured and predicted panels by default. Use <code class="docutils literal notranslate"><span class="pre">scale=&quot;panel&quot;</span></code> for relative patterns with independently scaled intensities. Both modes plot the original observations without smoothing.</p>
 </section>
+<section id="use-raw-files">
+<h2>Use raw files<a class="headerlink" href="#use-raw-files" title="Link to this heading">¶</a></h2>
+<p>Call a named dataset function once to download its files. Set <code class="docutils literal notranslate"><span class="pre">cache_dir</span></code> or the <code class="docutils literal notranslate"><span class="pre">SMK_RAW</span></code> environment variable to reuse downloads. With local files, pass paths directly to the readers.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">spatialmapkit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smk</span>
+
+<span class="n">files</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">visium_p26</span><span class="p">()</span>
+<span class="n">spots</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_10x_rna</span><span class="p">(</span><span class="n">files</span><span class="o">.</span><span class="n">counts</span><span class="p">)</span>
+<span class="n">cells</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_10x_rna</span><span class="p">(</span><span class="n">files</span><span class="o">.</span><span class="n">reference</span><span class="p">)</span>
+<span class="n">xy</span><span class="p">,</span> <span class="n">scale</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_spot_positions</span><span class="p">(</span><span class="n">files</span><span class="o">.</span><span class="n">positions</span><span class="p">,</span> <span class="n">files</span><span class="o">.</span><span class="n">scale</span><span class="p">)</span>
+<span class="n">reference</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">pp</span><span class="o">.</span><span class="n">prepare_spots</span><span class="p">(</span>
+    <span class="n">spots</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mi">1840</span><span class="p">,</span> <span class="mi">1490</span><span class="p">,</span> <span class="mi">2560</span><span class="p">,</span> <span class="mi">2190</span><span class="p">),</span> <span class="n">heldout</span><span class="o">=</span><span class="n">files</span><span class="o">.</span><span class="n">heldout</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The P26 bounds use registered image pixels. Replace them when switching slides. The two matrices are aligned by stable gene ID and matching symbol. Set <code class="docutils literal notranslate"><span class="pre">heldout</span></code> to your own list of symbols to change the validation panel. The returned <code class="docutils literal notranslate"><span class="pre">genes</span></code> and <code class="docutils literal notranslate"><span class="pre">test</span></code> contain stable IDs.</p>
+</section>
 </section>
 
         </article>
@@ -367,6 +383,7 @@
 <li><a class="reference internal" href="#reuse-the-assignment">Reuse the assignment</a></li>
 <li><a class="reference internal" href="#from-tissue-to-nuclei">From tissue to nuclei</a></li>
 <li><a class="reference internal" href="#compare-measured-and-transferred-features">Compare measured and transferred features</a></li>
+<li><a class="reference internal" href="#use-raw-files">Use raw files</a></li>
 </ul>
 </li>
 </ul>

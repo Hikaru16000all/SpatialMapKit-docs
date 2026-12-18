@@ -3,45 +3,10 @@
 ## Import packages
 
 ```python
-from pathlib import Path
-import os, sys, tempfile, json, subprocess, shutil, gzip
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import scipy.sparse as sp
-import h5py
-import matplotlib.pyplot as plt
 import spatialmapkit as smk
-
-print("SpatialMapKit", smk.__version__)
-rng = np.random.default_rng(50)
-cache = Path(os.getenv("SMK_RAW", "raw")).resolve()
-cache.mkdir(exist_ok=True, parents=True)
-run = Path(tempfile.mkdtemp(prefix="smk_", dir=".")).resolve()
-print("Run folder", run.name)
-%matplotlib inline
-
-
-def fetch(name, url, size=None, interval=None):
-    path = cache / name
-    if not path.exists():
-        part = run / (name + ".part")
-        cmd = ["curl", "-fsSL", "--retry", "2", "--connect-timeout", "25"]
-        if interval:
-            cmd += ["--range", interval, "--max-filesize", str(size)]
-        subprocess.run(cmd + [url, "-o", str(part)], check=True)
-        if size and part.stat().st_size != size:
-            raise ValueError(f"Size mismatch: {name}")
-        shutil.move(part, path)
-        print("Download", name)
-    else:
-        print("Cached file", name)
-    if size and path.stat().st_size != size:
-        raise ValueError(f"Check {name} version")
-    return path
-```
-
-```text
-SpatialMapKit 0.3.1.dev0
 ```
 
 ## Download the data
@@ -51,45 +16,18 @@ The [STOmics mouse olfactory bulb dataset](https://en.stomics.tech/col1331/index
 Download the adjusted CellBin file for sample `FP200009107_E414`.
 
 ```python
-gef = fetch(
-    "FP200009107_E414.adjusted.cellbin.gef",
-    "https://demo.stomicsdb.tech/FP200009107_E414_Mouse_Olfactory_Bulb_Stereo-seq_FF_V1.2_DAPI/outs/FP200009107_E414.adjusted.cellbin.gef",
-    252430645,
-)
+files = smk.datasets.stereo_bulb()
 ```
 
 ## Load and preprocess
 
 ```python
-with h5py.File(gef) as f:
-    g = f["cellBin"]
-    cells = g["cell"][:]
-    symbols = pd.Index(g["gene"][:]["geneName"].astype(str))
-    z = g["cellExp"][:]
-X = sp.csr_matrix(
-    (z["count"].astype("int32"), z["geneID"], np.r_[cells["offset"], len(z)]),
-    shape=(len(cells), len(symbols)),
+cells = smk.io.read_cellbin(files.gef)
+q, r, genes, test = smk.pp.select_cellbin(
+    cells, heldout=files.heldout, center=(5100, 7200), min_counts=420,
+    n_query=2600, n_reference=12000, n_genes=1200, seed=50,
 )
-coords = np.c_[cells["x"], cells["y"]].astype(float)
-
-held = "Gphn Nrxn3 Ptn Mt3 Sparcl1 Gm42418 Itm2b Fth1 Tmsb4x Atp1b1 Cdk8 Malat1 Filip1l Apoe Ptgds Apod Gad1 Pcp4 Plp1 Snap25 Mbp Cst3 Gfap Aqp4 Omp Slc17a7 Th Calb1 Calb2 Gng13 Pvalb Cck Reln Tbr1 Camk2a Dcx Sox11 Rbfox3 S100b Nrn1 Stmn2 Cplx1 Slc6a1 Cnp Mog Syt1 Tuba1a Ckb".split()
-test = np.flatnonzero(symbols.isin(held))
-train = np.flatnonzero(~symbols.isin(held))
-assert symbols[test].is_unique
-depth = X[:, train].sum(1).A1
-d = np.linalg.norm(coords - [5100, 7200], axis=1)
-q = np.sort(np.argsort(np.where(depth >= 420, d, np.inf))[:2600])
-r = rng.choice(np.setdiff1d(np.flatnonzero(depth >= 420), q), 12000, replace=False)
-ids = pd.Index(cells["id"].astype(str))
-assert ids.is_unique and not np.intersect1d(q, r).size
-genes = train[np.argsort(-X[r][:, train].sum(0).A1)[:1200]]
-
-
-def frame(idx):
-    return pd.DataFrame(X[idx][:, genes].toarray(), index=ids[idx])
-
-
-Q, R = frame(q), frame(r)
+Q, R = cells[q, genes].to_df(), cells[r, genes].to_df()
 print(Q.shape, R.shape, len(test))
 ```
 
@@ -100,11 +38,12 @@ print(Q.shape, R.shape, len(test))
 ## Explore the tissue
 
 ```python
-# GEF stores each CellBin border relative to its cell center.
-xy = np.c_[cells["x"], cells["y"]].astype(float)
-with h5py.File(gef) as h:
-    borders = h["cellBin/cellBorder"][:]
-footprints = smk.pl.cellbin_field(xy, borders, q, cells["expCount"], ids=ids, title="Mouse olfactory bulb")
+# GEF borders are relative to the center of each CellBin.
+xy = cells.obsm["spatial"]
+footprints = smk.pl.cellbin_field(
+    xy, cells.obsm["borders"], q, cells.obs["expCount"],
+    ids=cells.obs_names, title="Mouse olfactory bulb",
+)
 plt.show()
 ```
 
@@ -151,7 +90,7 @@ print(weights.shape)
 ## Transfer features
 
 ```python
-assay = pd.DataFrame(X[:, test].toarray(), index=ids, columns=symbols[test])
+assay = cells[:, test].to_df()
 obs = assay.loc[Q.index]
 values = assay.loc[R.index].to_numpy()[idx]
 ```
@@ -167,7 +106,7 @@ pred = pd.DataFrame(
 ```python
 markers = ["Apoe", "Apod", "Pcp4"]
 assert set(markers).issubset(obs.columns) and obs.index.equals(pred.index)
-assert set(markers).isdisjoint(symbols[genes])
+assert set(markers).isdisjoint(genes)
 ```
 
 ## Visualize the results

@@ -49,3 +49,21 @@ smk.pl.spatial_compare(
 ```
 
 Each column uses one scale for the measured and predicted panels by default. Use `scale="panel"` for relative patterns with independently scaled intensities. Both modes plot the original observations without smoothing.
+
+## Use raw files
+
+Call a named dataset function once to download its files. Set `cache_dir` or the `SMK_RAW` environment variable to reuse downloads. With local files, pass paths directly to the readers.
+
+```python
+import spatialmapkit as smk
+
+files = smk.datasets.visium_p26()
+spots = smk.io.read_10x_rna(files.counts)
+cells = smk.io.read_10x_rna(files.reference)
+xy, scale = smk.io.read_spot_positions(files.positions, files.scale)
+reference, query, genes, test = smk.pp.prepare_spots(
+    spots, cells, xy, bounds=(1840, 1490, 2560, 2190), heldout=files.heldout
+)
+```
+
+The P26 bounds use registered image pixels. Replace them when switching slides. The two matrices are aligned by stable gene ID and matching symbol. Set `heldout` to your own list of symbols to change the validation panel. The returned `genes` and `test` contain stable IDs.
