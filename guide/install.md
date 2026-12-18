@@ -1,15 +1,15 @@
 # Installation
 
-Authorized users can install the private 0.3.0 wheel with `python -m pip install spatialmapkit-0.3.0-py3-none-any.whl`. To run the tutorials, extract the 0.3.0 source distribution and follow the steps below.
+Use the current private source tree (0.3.1.dev0) for CellViT-256 and HoVer-Net. The 0.3.0 wheel predates these adapters.
 
-From the extracted source directory, create a Python 3.13 environment and activate it before installing the package.
+From the project root, create a Python 3.13 environment and activate it before installing the package.
 
 ```bash
 python -m venv .venv
 # Linux or macOS
 source .venv/bin/activate
 # Windows PowerShell users can instead run .venv\Scripts\Activate.ps1
-python -m pip install -e ".[notebooks]"
+python -m pip install -e ".[notebooks,pathology]"
 python -c "import spatialmapkit as smk; print(smk.datasets.list())"
 ```
 
@@ -24,3 +24,5 @@ Use the same environment for your Jupyter kernel. Set SMK_RAW and SPATIALMAPKIT_
 Use Python 3.11 for isolated model environments. Set `SMK_CYTOSPACE_PYTHON` to the interpreter with [CytoSPACE 1.1.0](https://github.com/digitalcytometry/CytoSPACE/tree/6dfc9bd37d8c52697d86d4affd144a427619c81a), NumPy below 2, pandas 2.1–2.2, datatable, Scanpy and OR-Tools 9.10.4067. Put Rscript with Seurat and dplyr on PATH for fraction estimation.
 
 Set `SMK_TANGRAM_REFINEMENT_PYTHON` to a refined-tangram 0.1.0 interpreter. For segmentation, install the stardist or cellpose extra, or set `SMK_SEGMENTATION_PYTHON` to an environment with the selected model. First use may download weights. The Visium notebook also uses tifffile, scikit-image and scikit-learn.
+
+The `pathology` extra installs PyTorch, OpenCV and scikit-image. For a separate inference environment, install this extra there and set `SMK_SEGMENTATION_PYTHON` to its Python executable. The Visium tutorial accepts a local CellViT-256 checkpoint via `SMK_CELLVIT_WEIGHTS`. See [preprocessing](api_pp.md) for model sources.
