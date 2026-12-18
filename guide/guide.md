@@ -34,4 +34,4 @@ Use `run.transfer(assay)` for a measurement table indexed by reference cell ID. 
 
 ## From tissue to nuclei
 
-Use the [Quick start](quick.md) for RNA-derived spot counts and [Visium](visium.md) for segmentation and inferred nuclear positions. In the latter workflow, select the image scale, estimate counts from nuclei, solve the spot assignment and call `result.refine_coordinates(segmentation)`. Retain spot resolution for comparison with measured RNA. After Bin2cell reconstruction each position represents one cell.
+Use the [Quick start](quick.md) for RNA-derived spot counts and [Cells per spot and within-spot localization](localization.md) for nuclear segmentation and inferred cell positions. In the latter workflow, select the image scale, estimate counts from nuclei, solve the spot assignment and call `result.refine_coordinates(segmentation)`. Retain spot resolution for comparison with measured RNA. After Bin2cell reconstruction each position represents one cell.

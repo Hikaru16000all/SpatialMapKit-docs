@@ -50,7 +50,7 @@ Choose the spatial unit and prepare your data.
 :link: tutorials
 :link-type: doc
 
-Follow nine examples with real tissue data.
+Follow ten examples with real tissue data.
 ::::
 
 ::::{grid-item-card} API reference
