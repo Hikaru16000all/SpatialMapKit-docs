@@ -11,6 +11,7 @@ import scipy.sparse as sp
 import h5py
 import matplotlib.pyplot as plt
 import spatialmapkit as smk
+
 print("SpatialMapKit", smk.__version__)
 rng = np.random.default_rng(50)
 cache = Path(os.getenv("SMK_RAW", "raw")).resolve()
@@ -18,6 +19,7 @@ cache.mkdir(exist_ok=True, parents=True)
 run = Path(tempfile.mkdtemp(prefix="smk_", dir=".")).resolve()
 print("Run folder", run.name)
 %matplotlib inline
+
 
 def fetch(name, url, size=None, interval=None):
     path = cache / name
@@ -49,11 +51,14 @@ The [eSpatial Slide-tags collection](https://github.com/xmuhuanglab/eSpatial/tre
 Download the paired data and the [UCSC hg38 RefSeq gene annotations](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/refGene.txt.gz).
 
 ```python
-base="https://raw.githubusercontent.com/xmuhuanglab/eSpatial/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data/"
-rna=fetch("slide.rds",base+"exp.mat.rds",16235642)
-peaks=fetch("cre.mat.rds",base+"cre.mat.rds",6348649)
-coords=fetch("cells.coordinates.rds",base+"cells.coordinates.rds",40609)
-annotation=fetch("refGene.txt.gz","https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/refGene.txt.gz")
+base = "https://raw.githubusercontent.com/xmuhuanglab/eSpatial/2b481448c5ad733387baa36d0fbc5ebc3fb24a91/Data/"
+rna = fetch("slide.rds", base + "exp.mat.rds", 16235642)
+peaks = fetch("cre.mat.rds", base + "cre.mat.rds", 6348649)
+coords = fetch("cells.coordinates.rds", base + "cells.coordinates.rds", 40609)
+annotation = fetch(
+    "refGene.txt.gz",
+    "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/refGene.txt.gz",
+)
 ```
 
 ## Load and preprocess
@@ -76,17 +81,21 @@ writeLines(rownames(rna),"genes.txt")
 writeLines(rownames(peaks),"peaks.txt")
 write.csv(coord[ids,],"xy.csv")
 """
-script = run/"extract.R"
-script.write_text(rcode,encoding="utf8")
-subprocess.run(["Rscript",str(script),str(rna),str(peaks),str(coords)],cwd=run,check=True)
-xy = pd.read_csv(run/"xy.csv",index_col=0)
-X = io.mmread(run/"rna.mtx", spmatrix=True).T.tocsr()
-A = io.mmread(run/"peaks.mtx", spmatrix=True).T.tocsr()
-genes = pd.Index((run/"genes.txt").read_text().splitlines())
-regions = pd.Series((run/"peaks.txt").read_text().splitlines()).str.rsplit("-",n=2,expand=True)
-midpoint = (regions[1].astype(int)+regions[2].astype(int))//2
-assert X.shape[0]==A.shape[0]==len(xy)
-print(X.shape,A.shape)
+script = run / "extract.R"
+script.write_text(rcode, encoding="utf8")
+subprocess.run(
+    ["Rscript", str(script), str(rna), str(peaks), str(coords)], cwd=run, check=True
+)
+xy = pd.read_csv(run / "xy.csv", index_col=0)
+X = io.mmread(run / "rna.mtx", spmatrix=True).T.tocsr()
+A = io.mmread(run / "peaks.mtx", spmatrix=True).T.tocsr()
+genes = pd.Index((run / "genes.txt").read_text().splitlines())
+regions = pd.Series((run / "peaks.txt").read_text().splitlines()).str.rsplit(
+    "-", n=2, expand=True
+)
+midpoint = (regions[1].astype(int) + regions[2].astype(int)) // 2
+assert X.shape[0] == A.shape[0] == len(xy)
+print(X.shape, A.shape)
 ```
 
 ```text
@@ -94,41 +103,43 @@ print(X.shape,A.shape)
 ```
 
 ```python
-markers=["AHCYL2","POLR2F","MAML3"]
-ref = pd.read_csv(annotation,sep="\t",header=None,low_memory=False)
-scores={}
+markers = ["AHCYL2", "POLR2F", "MAML3"]
+ref = pd.read_csv(annotation, sep="\t", header=None, low_memory=False)
+scores = {}
 depth = A.sum(axis=1).A1
 for gene in markers:
-    rows = ref[(ref[12]==gene)&ref[1].str.startswith("NM_")]
-    feat = rows.loc[(rows[5]-rows[4]).idxmax()]
-    left = feat[4] - (2000 if feat[3]=="+" else 0)
-    right = feat[5] + (2000 if feat[3]=="-" else 0)
+    rows = ref[(ref[12] == gene) & ref[1].str.startswith("NM_")]
+    feat = rows.loc[(rows[5] - rows[4]).idxmax()]
+    left = feat[4] - (2000 if feat[3] == "+" else 0)
+    right = feat[5] + (2000 if feat[3] == "-" else 0)
     mask = regions[0].eq(feat[2]) & midpoint.ge(left) & midpoint.lt(right)
-    assert mask.sum()>=2
-    scores[gene]=A[:,mask.to_numpy()].sum(1).A1*1e4/np.where(depth>0,depth,np.nan)
-activity=pd.DataFrame(scores,index=xy.index)
-rows = rng.permutation(np.flatnonzero((depth>0)&(X.sum(1).A1>0)))
-q,r = rows[:len(rows)//3],rows[len(rows)//3:]
+    assert mask.sum() >= 2
+    scores[gene] = (
+        A[:, mask.to_numpy()].sum(1).A1 * 1e4 / np.where(depth > 0, depth, np.nan)
+    )
+activity = pd.DataFrame(scores, index=xy.index)
+rows = rng.permutation(np.flatnonzero((depth > 0) & (X.sum(1).A1 > 0)))
+q, r = rows[: len(rows) // 3], rows[len(rows) // 3 :]
 cols = np.argsort(-X[r].sum(0).A1.astype(float))[:1200]
-df = pd.DataFrame(X[:,cols].toarray().astype(int),index=xy.index,columns=genes[cols])
-Q,R = df.iloc[q],df.iloc[r]
-assay,truth=activity.iloc[r],activity.iloc[q]
-title="Slide-tags melanoma"
-all_xy=xy.copy()
+df = pd.DataFrame(X[:, cols].toarray().astype(int), index=xy.index, columns=genes[cols])
+Q, R = df.iloc[q], df.iloc[r]
+assay, truth = activity.iloc[r], activity.iloc[q]
+title = "Slide-tags melanoma"
+all_xy = xy.copy()
 ```
 
 ```python
 genes = Q.columns.intersection(R.columns, sort=False)
 genes = genes[(R[genes].sum() > 0) & (Q[genes].sum() > 0)]
 Q, R = Q[genes], R[genes]
-Q, R = Q.loc[Q.sum(axis=1)>0], R.loc[R.sum(axis=1)>0]
+Q, R = Q.loc[Q.sum(axis=1) > 0], R.loc[R.sum(axis=1) > 0]
 xy = xy.loc[Q.index].copy()
 xy.columns = ["x", "y"]
 assert Q.index.is_unique and R.index.is_unique and Q.columns.is_unique
 assert Q.index.intersection(R.index).empty
 assert len(R) >= len(Q) > 0 and np.isfinite(xy.values).all()
 print("Query, reference, shared features", len(Q), len(R), len(genes))
-display(Q.iloc[:3,:5])
+display(Q.iloc[:3, :5])
 ```
 
 ```text
@@ -145,10 +156,11 @@ GGGCATGAGTGAACCT-1      49   14      4     2      2
 ## Explore the tissue
 
 ```python
-fig,ax=plt.subplots(figsize=(6,5))
-ax.scatter(*all_xy.values.T,s=5,color='#b4bcc8',label='All nuclei')
-ax.scatter(*xy.values.T,s=6,color='#007778',label='Query')
-ax.set_aspect('equal')
+# Slide-tags provides nuclear coordinates. Use all nuclei to outline the sampled area.
+fig, ax = plt.subplots(figsize=(6, 5))
+ax.scatter(*all_xy.values.T, s=5, color="#b4bcc8", label="All nuclei")
+ax.scatter(*xy.values.T, s=6, color="#007778", label="Query")
+ax.set_aspect("equal")
 ax.legend()
 plt.show()
 ```
@@ -163,9 +175,17 @@ import anndata as ad
 ref = ad.AnnData(R)
 st = ad.AnnData(Q)
 st.obsm["spatial"] = xy.to_numpy()
+```
+
+**Map reference cells to spatial locations**
+
+```python
 problem = smk.Mapping(ref, st, task="cell_unique")
 prepared = problem.prepare(features="shared")
 result = prepared.solve(method="cosine")
+```
+
+```python
 m = result.assignments.set_index("spatial_id").loc[Q.index]
 assert m.reference_id.is_unique and m.reference_id.isin(R.index).all()
 assert len(m) == len(Q)
@@ -186,8 +206,13 @@ TGCGGTTCAGAAATGC-1  TTGTTGTTCCGCACAA-1
 
 ## Transfer features
 
+**Transfer features by reference cell ID**
+
 ```python
 pred = result.transfer(assay.loc[R.index], reduce="mean").to_df().loc[Q.index, markers]
+```
+
+```python
 np.testing.assert_allclose(pred, assay.loc[m.reference_id, markers], atol=1e-6)
 obs = truth.loc[Q.index, markers]
 ```
@@ -195,22 +220,34 @@ obs = truth.loc[Q.index, markers]
 ## Visualize the results
 
 ```python
+# Keep the same field and coordinate limits for observed and predicted values.
 from matplotlib.colors import Normalize
-fig,axes=plt.subplots(2,3,figsize=(13,8),sharex=True,sharey=True,layout='constrained')
-for j,g in enumerate(markers):
-    norm=Normalize(0,np.log1p(pd.concat([obs[g],pred[g]]).quantile(.99)),clip=True)
-    for i,frame in enumerate([obs,pred]):
-        ax=axes[i,j]
-        values=frame[g].to_numpy()
-        palette=plt.get_cmap('inferno')
-        colors=palette(norm(np.log1p(values)))
-        colors[values==0]=[.77,.81,.85,1]
-        ax.scatter(*xy.values.T,color=colors,s=18,linewidths=0)
-        im=plt.cm.ScalarMappable(norm=norm,cmap=palette)
-        ax.set_aspect('equal')
-        ax.axis('off')
-        ax.set_title(g+['  /  measured','  /  transferred'][i])
-    fig.colorbar(im,ax=axes[:,j],orientation='horizontal',shrink=.78,label='log(1 + gene activity) · P99 cap')
+
+fig, axes = plt.subplots(
+    2, 3, figsize=(13, 8), sharex=True, sharey=True, layout="constrained"
+)
+for j, g in enumerate(markers):
+    norm = Normalize(
+        0, np.log1p(pd.concat([obs[g], pred[g]]).quantile(0.99)), clip=True
+    )
+    for i, frame in enumerate([obs, pred]):
+        ax = axes[i, j]
+        values = frame[g].to_numpy()
+        palette = plt.get_cmap("inferno")
+        colors = palette(norm(np.log1p(values)))
+        colors[values == 0] = [0.77, 0.81, 0.85, 1]
+        ax.scatter(*xy.values.T, color=colors, s=18, linewidths=0)
+        im = plt.cm.ScalarMappable(norm=norm, cmap=palette)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(g + ["  /  measured", "  /  transferred"][i])
+    fig.colorbar(
+        im,
+        ax=axes[:, j],
+        orientation="horizontal",
+        shrink=0.78,
+        label="log(1 + gene activity) · P99 cap",
+    )
 plt.show()
 ```
 
