@@ -70,20 +70,17 @@ plt.show()
 **Map reference cells to spatial locations**
 
 ```python
-problem = smk.Mapping(
-    reference[:, genes].copy(), query[:, genes].copy(), task="cell_unique"
-)
-result = problem.prepare(features="shared").solve(method="cosine")
+result = smk.Mapping(reference, query).prepare(features=genes).solve(method="cosine")
 ```
 
 ```python
-links = result.assignments.set_index("spatial_id").loc[query.obs_names]
-assert links.reference_id.is_unique and len(links) == query.n_obs
+links = result.assignments.set_index("spatial_id")
 display(links[["reference_id"]].head())
 ```
 
 ```text
 reference_id
+spatial_id
 GSM10122934_47822-7:cellid_000207833-1  GSM10122935_47822-8:cellid_000073027-1
 GSM10122934_47822-7:cellid_000206197-1  GSM10122935_47822-8:cellid_000115880-1
 GSM10122934_47822-7:cellid_000207685-1  GSM10122935_47822-8:cellid_000174227-1
@@ -93,20 +90,14 @@ GSM10122934_47822-7:cellid_000207243-1  GSM10122935_47822-8:cellid_000010266-1
 
 ## Transfer features
 
-```python
-obs = query[:, held].to_df()
-```
-
-**Transfer features by reference cell ID**
+**Reconstruct held-out RNA in single cells**
 
 ```python
-pred = result.transfer(reference[:, held].to_df()).to_df().loc[query.obs_names]
+obs, pred = result.expression_frames(held)
 ```
 
 ```python
-np.testing.assert_allclose(pred, reference[links.reference_id, held].to_df())
 markers = ["Kap", "Gpx3", "Umod"]
-assert set(markers).issubset(obs.columns) and obs.index.equals(pred.index)
 ```
 
 ## Visualize the results

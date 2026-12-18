@@ -60,7 +60,7 @@ plt.show()
 **Map reference cells to spatial locations**
 
 ```python
-run = smk.Mapping(ref, st).prepare().solve()
+result = smk.Mapping(ref, st).prepare().solve(method="cosine")
 ```
 
 ## Transfer features
@@ -72,7 +72,7 @@ measured = assay.loc[st.obs_names]
 **Transfer features by reference cell ID**
 
 ```python
-predicted = run.transfer(assay.loc[ref.obs_names]).to_df()
+predicted = result.transfer_frame(assay)
 ```
 
 ## Visualize the results

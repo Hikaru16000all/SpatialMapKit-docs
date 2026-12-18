@@ -33,7 +33,6 @@ allen = smk.io.read_hpf(files.reference, train.append(test), cache=files.subset)
 symbols = section.var["symbol"]
 reference, query = smk.pp.training_pair(allen, region, train, test, symbols=symbols)
 genes, held = symbols.loc[train].to_numpy(), symbols.loc[test].to_numpy()
-Q, R = query[:, genes].to_df(), reference[:, genes].to_df()
 panel = region[:, ~region.var.symbol.isin(files.heldout)].copy()
 print(query.shape, reference.shape, len(held))
 ```
@@ -68,26 +67,11 @@ plt.show()
 
 ```python
 # This mask cache, pixel diameter and crop belong to the HPF field.
-mask = files.cache / "HPF_cpsam_v2_d25_min65.npz"
-if not mask.exists():
-    segmentation = smk.pp.segment_cells(
-        query,
-        method="cellpose_sam",
-        image=dapi.copy(),
-        scale=1,
-        origin=(left, top),
-        model="cpsam_v2",
-        diameter=25,
-        min_size=65,
-        batch_size=8,
-    )
-    np.savez_compressed(mask, labels=segmentation.labels)
-else:
-    with np.load(mask) as data:
-        assert data["labels"].shape == dapi.shape
-        segmentation = smk.pp.segment_cells(
-            query, method="mask", labels=data["labels"], scale=1, origin=(left, top)
-        )
+segmentation = smk.pp.segment_cells(
+    query, method="cellpose_sam", model="cpsam_v2", image=dapi,
+    origin=(left, top), scale=1, diameter=25, min_size=65, batch_size=8,
+    cache=files.cache / "HPF_cpsam_v2_d25_min65.npz",
+)
 smk.pl.nuclear_outlines(dapi, segmentation.labels, bounds=(800, 1260, 1480, 1920),
                          um_per_unit=um_per_px, scale_bar=25, title="Cellpose-SAM nuclei")
 plt.show()
@@ -266,41 +250,12 @@ custom                         2                  20                   7        
 
 ## Run mapping
 
-```python
-assert R.index.equals(reference.obs_names) and not set(held).intersection(R.columns)
-rna = smk.pp.center_rna(R)
-st = query[:, genes].copy()
-ref = reference[:, genes].copy()
-st.X, ref.X = smk.pp.center_rna(Q), rna
-```
-
-**Register a centered cosine score**
-
-```python
-def centered_cosine(problem):
-    return smk.methods.correlation_scores(
-        problem.spatial.X, problem.reference.X, metric="cosine"
-    )
-```
-
-```python
-if "centered_cosine" not in {m["id"] for m in smk.methods.list()}:
-    smk.methods.register(
-        "centered_cosine", adapter=centered_cosine, version="1", tasks=["spot_capacity"]
-    )
-```
-
 **Map reference cells to spatial locations**
 
 ```python
 result = (
-    smk.Mapping(ref, st, task="spot_capacity")
-    .prepare(
-        features=genes,
-        capacity=capacity,
-        capacity_source="image_estimate",
-        transform=None,
-    )
+    smk.Mapping(reference, query, task="spot_capacity")
+    .prepare(features=genes, capacity=capacity)
     .solve(method="centered_cosine", seed=50)
 )
 ```
@@ -322,9 +277,7 @@ Keep each cell in its assigned spot and match it to one detected nucleus. The th
 If a cell also matches spots to the east, favor nuclei on the eastern side. This requires retained candidate scores and their meaning. Here higher scores mean greater similarity.
 
 ```python
-direction = result.refine_coordinates(
-    segmentation=segmentation, method="neighborhood", semantics="similarity"
-)
+direction = result.refine_coordinates(segmentation, method="neighborhood")
 ```
 
 ```python
@@ -342,19 +295,7 @@ ambiguous       1
 Pair cells with higher RNA counts with larger nuclei by rank within the spot. This assumes RNA abundance tracks nuclear area and needs no neighboring scores.
 
 ```python
-labels, sizes = np.unique(segmentation.labels, return_counts=True)
-positive = labels > 0
-area = pd.Series(sizes[positive], index=labels[positive].astype(str))
-depth = reference[:, genes].to_df().sum(axis=1)
-```
-
-```python
-by_area = result.refine_coordinates(
-    segmentation=segmentation,
-    method="area_rank",
-    object_area=area,
-    reference_depth=depth,
-)
+by_area = result.refine_coordinates(segmentation, method="area_rank")
 ```
 
 ```python
@@ -373,53 +314,33 @@ low_information      43
 Combine distance from the inferred target with the mismatch in RNA and nuclear area ranks. The map below uses this joint assignment.
 
 ```python
-refined = result.refine_coordinates(
-    segmentation=segmentation,
-    method="neighborhood_area",
-    semantics="similarity",
-    object_area=area,
-    reference_depth=depth,
-)
+refined = result.refine_coordinates(segmentation, method="neighborhood_area")
 ```
 
 ```python
-assert refined.spatial_id.equals(result.assignments.spatial_id)
-assert len(refined) == capacity.sum() and refined.nucleus_id.notna().all()
-assert refined.nucleus_id.is_unique
-assert (
-    refined.spatial_id.value_counts()
-    .reindex(query.obs_names, fill_value=0)
-    .eq(capacity)
-    .all()
-)
-print(refined.location_status.value_counts().to_string())
-for positions in (direction, by_area, refined):
-    assert positions.spatial_id.equals(result.assignments.spatial_id)
-    assert positions.nucleus_id.notna().all() and positions.nucleus_id.is_unique
-print(
-    pd.DataFrame(
-        {
-            "direction": direction.nucleus_id,
-            "area": by_area.nucleus_id,
-            "joint": refined.nucleus_id,
-        }
-    )
-    .loc[refined.spatial_id == sid]
-    .to_string()
-)
+print(refined.location_status.value_counts())
+display(pd.DataFrame({
+    "Neighborhood": direction.nucleus_id,
+    "Area rank": by_area.nucleus_id,
+    "Joint": refined.nucleus_id,
+}).loc[refined.spatial_id == sid])
 ```
 
 ```text
 location_status
 inferred    4303
-     direction  area joint
-1629      2864  2864  2864
-1630      3007  3134  3134
-1631      2940  2814  2814
-1632      3162  3045  3045
-1633      2814  2940  2940
-1634      3045  3162  3162
-1635      3134  3007  3007
+Name: count, dtype: int64
+```
+
+```text
+Neighborhood Area rank Joint
+1629         2864      2864  2864
+1630         3007      3134  3134
+1631         2940      2814  2814
+1632         3162      3045  3045
+1633         2814      2940  2940
+1634         3045      3162  3162
+1635         3134      3007  3007
 ```
 
 ```python

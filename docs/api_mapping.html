@@ -262,7 +262,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="spatialmapkit.Mapping">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">spatialmapkit.</span></span><span class="sig-name descname"><span class="pre">Mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spatial</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'cell_unique'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.Mapping" title="Link to this definition">¶</a></dt>
-<dd><p>Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one reference per spatial unit or spot_capacity for multiple sources.</p>
+<dd><p>Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one distinct reference per spatial unit, spot_capacity for multiple cells at a spot, or cell_weighted for weighted reference neighbors.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -285,13 +285,13 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="spatialmapkit.PreparedMapping.solve">
-<span class="sig-prename descclassname"><span class="pre">spatialmapkit.PreparedMapping.</span></span><span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cosine'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.PreparedMapping.solve" title="Link to this definition">¶</a></dt>
-<dd><p>Return decoded assignments, native scores when available and provenance. Built-in interactive comparators accept cosine or pearson.</p>
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.PreparedMapping.</span></span><span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cosine'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.PreparedMapping.solve" title="Link to this definition">¶</a></dt>
+<dd><p>Return a mapping result. Pass method parameters directly or bind them with <code class="docutils literal notranslate"><span class="pre">smk.methods.spec</span></code>. A weighted run retains sparse weights instead of discrete assignments.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="spatialmapkit.PreparedMapping.submit">
-<span class="sig-prename descclassname"><span class="pre">spatialmapkit.PreparedMapping.</span></span><span class="sig-name descname"><span class="pre">submit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cosine'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.PreparedMapping.submit" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.PreparedMapping.</span></span><span class="sig-name descname"><span class="pre">submit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cosine'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.PreparedMapping.submit" title="Link to this definition">¶</a></dt>
 <dd><p>Start an in-process job. Use status(), result() or cancel() on the handle.</p>
 </dd></dl>
 
@@ -325,11 +325,94 @@
 <dd><p>Read a saved run from its directory for further analysis.</p>
 </dd></dl>
 
+<section id="built-in-rna-mapping">
+<h2>Built-in RNA mapping<a class="headerlink" href="#built-in-rna-mapping" title="Link to this heading">¶</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="spatialmapkit.Mapping.from_frames">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.Mapping.</span></span><span class="sig-name descname"><span class="pre">from_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spatial</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">xy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cell_unique'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.Mapping.from_frames" title="Link to this definition">¶</a></dt>
+<dd><p>Create a mapping from RNA DataFrames indexed by cell ID. The optional coordinate table is reindexed to spatial IDs.</p>
+</dd></dl>
+
+<section id="centered-cosine">
+<h3>Centered cosine<a class="headerlink" href="#centered-cosine" title="Link to this heading">¶</a></h3>
+<p><a class="reference internal" href="visium.html"><span class="std std-doc">Visium</span></a> uses the selected genes to normalize each cell and spot to 10,000 counts, apply log1p and center each gene within its assay. Cosine similarities guide the capacity-constrained assignment. Candidate scores are retained for refinement. Use raw counts with the default preparation settings. With <code class="docutils literal notranslate"><span class="pre">transform=None</span></code>, provide already centered values.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"spot_capacity"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="n">capacity</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"centered_cosine"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">obs</span><span class="p">,</span> <span class="n">pred</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">expression_frames</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="n">reduce</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">,</span> <span class="n">drop_unassigned</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="weighted-rna-neighbors">
+<h3>Weighted RNA neighbors<a class="headerlink" href="#weighted-rna-neighbors" title="Link to this heading">¶</a></h3>
+<p><a class="reference internal" href="stereo.html"><span class="std std-doc">Stereo-seq</span></a> uses raw training counts. The method normalizes each row to 10,000 counts and applies log1p. It scales genes jointly with a standard deviation floor of 0.35, clips values at ±4 and fits PCA. A softmax over the top cosine similarities produces the weights. Lower temperatures emphasize closer matches.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"cell_weighted"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"pca_knn"</span><span class="p">,</span> <span class="n">n_components</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">n_neighbors</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">obs</span><span class="p">,</span> <span class="n">pred</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">expression_frames</span><span class="p">(</span><span class="n">held</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="spatialmapkit.WeightedMappingRun">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">spatialmapkit.</span></span><span class="sig-name descname"><span class="pre">WeightedMappingRun</span></span><a class="headerlink" href="#spatialmapkit.WeightedMappingRun" title="Link to this definition">¶</a></dt>
+<dd><p>The CSR matrix <code class="docutils literal notranslate"><span class="pre">weights</span></code> follows query rows and reference columns. Use <code class="docutils literal notranslate"><span class="pre">reconstruct</span></code>, <code class="docutils literal notranslate"><span class="pre">transfer</span></code>, <code class="docutils literal notranslate"><span class="pre">composition</span></code>, <code class="docutils literal notranslate"><span class="pre">expression_frames</span></code> or <code class="docutils literal notranslate"><span class="pre">transfer_frame</span></code> for weighted means. Discrete assignments, nuclear refinement and assignment serialization require an assignment-based mapping.</p>
+</dd></dl>
+
+</section>
+</section>
+<section id="feature-tables">
+<h2>Feature tables<a class="headerlink" href="#feature-tables" title="Link to this heading">¶</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="spatialmapkit.MappingRun.expression_frames">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.MappingRun.</span></span><span class="sig-name descname"><span class="pre">expression_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduce</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbols</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_unassigned</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.MappingRun.expression_frames" title="Link to this definition">¶</a></dt>
+<dd><p>Return measured and reconstructed RNA DataFrames in the same spatial order. Supply an optional Series of unique symbols indexed by gene ID. Empty spots retain NaN predictions unless dropped. For validation, pass only features excluded from mapping.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spatialmapkit.MappingRun.transfer_frame">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.MappingRun.</span></span><span class="sig-name descname"><span class="pre">transfer_frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">assay</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduce</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.MappingRun.transfer_frame" title="Link to this definition">¶</a></dt>
+<dd><p>Select paired assay columns and align rows to reference IDs before projection. Return a DataFrame indexed by spatial ID. Every reference must have a measured row.</p>
+</dd></dl>
+
+</section>
 <section id="spot-assignments">
 <h2>Spot assignments<a class="headerlink" href="#spot-assignments" title="Link to this heading">¶</a></h2>
-<p>For <code class="docutils literal notranslate"><span class="pre">task=&quot;spot_capacity&quot;</span></code>, supply an indexed capacity vector and reference labels in <code class="docutils literal notranslate"><span class="pre">obs[&quot;cell_type&quot;]</span></code>. CytoSPACE estimates fractions with Seurat by default and may sample the same reference more than once. Tangram Refinement preserves cell-to-spot probabilities before constrained assignment.</p>
-<p><code class="docutils literal notranslate"><span class="pre">result.refine_coordinates(segmentation)</span></code> returns experimental inferred coordinates. The default <code class="docutils literal notranslate"><span class="pre">neighborhood</span></code> method requires local candidate scores. Check <code class="docutils literal notranslate"><span class="pre">location_status</span></code> and <code class="docutils literal notranslate"><span class="pre">attrs[&quot;unmatched_nuclei&quot;]</span></code>. A matched nucleus does not establish cell identity.</p>
-<p>For <code class="docutils literal notranslate"><span class="pre">method=&quot;neighborhood_area&quot;</span></code>, also pass <code class="docutils literal notranslate"><span class="pre">object_area</span></code> indexed by segmentation ID and <code class="docutils literal notranslate"><span class="pre">reference_depth</span></code> indexed by reference ID. Use positive finite Series with raw training RNA totals and exclude validation genes. The cost combines distance divided by spot diameter with the absolute gap in within-spot percentile ranks. <code class="docutils literal notranslate"><span class="pre">method=&quot;area_rank&quot;</span></code> uses the rank gap alone and does not require candidate scores. Area and RNA depth may be weakly associated across specimens.</p>
+<p>CytoSPACE uses reference labels in <code class="docutils literal notranslate"><span class="pre">obs[&quot;cell_type&quot;]</span></code> and estimates fractions with Seurat by default. Repeated sampling is allowed. Tangram Refinement retains probabilities before capacity-constrained assignment.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="spatialmapkit.MappingRun.refine_coordinates">
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.MappingRun.</span></span><span class="sig-name descname"><span class="pre">refine_coordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">segmentation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'neighborhood'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.MappingRun.refine_coordinates" title="Link to this definition">¶</a></dt>
+<dd><p>Return experimental inferred nuclear positions without changing the original spot assignments. Inspect <code class="docutils literal notranslate"><span class="pre">location_status</span></code> and <code class="docutils literal notranslate"><span class="pre">attrs[&quot;unmatched_nuclei&quot;]</span></code>. A matched nucleus does not establish cell identity.</p>
+</dd></dl>
+
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Evidence</p></th>
+<th class="head"><p>Required input</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">neighborhood</span></code></p></td>
+<td><p>Direction inferred from nearby candidate scores</p></td>
+<td><p>Candidate scores with known semantics and nuclear centers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">area_rank</span></code></p></td>
+<td><p>Within-spot ranks of nuclear area and RNA depth</p></td>
+<td><p>Mask areas and training RNA depth</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">neighborhood_area</span></code></p></td>
+<td><p>Distance divided by spot diameter plus the rank gap</p></td>
+<td><p>Both kinds of evidence</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <a class="reference internal" href="localization.html"><span class="std std-doc">localization tutorial</span></a> runs all three on the same assignments. If only centroids are available, supply <code class="docutils literal notranslate"><span class="pre">object_area</span></code> indexed by nucleus ID for the rank methods. For transformed inputs, provide <code class="docutils literal notranslate"><span class="pre">reference_depth</span></code> indexed by reference ID using raw training counts. Both measurements must be finite and positive. Without overrides the rank methods count labeled pixels and sum reference counts over the mapping panel. Use <code class="docutils literal notranslate"><span class="pre">semantics</span></code> for candidate scores whose meaning is unknown.</p>
 <section id="external-candidates">
 <h3>External candidates<a class="headerlink" href="#external-candidates" title="Link to this heading">¶</a></h3>
 <p>Call <code class="docutils literal notranslate"><span class="pre">run.with_candidates(scores,</span> <span class="pre">semantics=&quot;similarity&quot;,</span> <span class="pre">axis=&quot;reference&quot;)</span></code> to create a separate run with labeled candidates. DataFrame rows must match reference IDs and columns must match spatial IDs. Use <code class="docutils literal notranslate"><span class="pre">axis=&quot;spatial&quot;</span></code> for the transpose. Declare similarity, distance, probability or mass. Mark absent candidates with NaN. For repeated draws, this interface assumes a shared score per reference and spot. Preserve any native coordinates separately.</p>
@@ -404,7 +487,22 @@
 <li><a class="reference internal" href="#spatialmapkit.MappingRun.composition"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.MappingRun.composition()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.MappingRun.write"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.MappingRun.write()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.io.read_result"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.io.read_result()</span></code></a></li>
+<li><a class="reference internal" href="#built-in-rna-mapping">Built-in RNA mapping</a><ul>
+<li><a class="reference internal" href="#spatialmapkit.Mapping.from_frames"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.Mapping.from_frames()</span></code></a></li>
+<li><a class="reference internal" href="#centered-cosine">Centered cosine</a></li>
+<li><a class="reference internal" href="#weighted-rna-neighbors">Weighted RNA neighbors</a><ul>
+<li><a class="reference internal" href="#spatialmapkit.WeightedMappingRun"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.WeightedMappingRun</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#feature-tables">Feature tables</a><ul>
+<li><a class="reference internal" href="#spatialmapkit.MappingRun.expression_frames"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.MappingRun.expression_frames()</span></code></a></li>
+<li><a class="reference internal" href="#spatialmapkit.MappingRun.transfer_frame"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.MappingRun.transfer_frame()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#spot-assignments">Spot assignments</a><ul>
+<li><a class="reference internal" href="#spatialmapkit.MappingRun.refine_coordinates"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.MappingRun.refine_coordinates()</span></code></a></li>
 <li><a class="reference internal" href="#external-candidates">External candidates</a></li>
 </ul>
 </li>

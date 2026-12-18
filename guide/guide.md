@@ -50,6 +50,18 @@ smk.pl.spatial_compare(
 
 Each column uses one scale for the measured and predicted panels by default. Use `scale="panel"` for relative patterns with independently scaled intensities. Both modes plot the original observations without smoothing.
 
+## Choose a mapping and transfer features
+
+Use `cell_unique` to assign distinct reference cells, `spot_capacity` to fill a known number of places per spot, or `cell_weighted` to combine several RNA neighbors for each query cell. Use `result.expression_frames(features)` for aligned measured and reconstructed RNA, and `result.transfer_frame(assay)` for a paired reference table.
+
+| Spatial unit | Mapping | Output |
+| --- | --- | --- |
+| One cell | `cell_unique` with `cosine` | One distinct reference per query |
+| Multiple cells per spot | `spot_capacity` with `centered_cosine` | Assignments and candidate similarities for within-spot refinement |
+| One cell with multiple plausible sources | `cell_weighted` with `pca_knn` | Sparse weights, with one row per query and one column per reference |
+
+In the weighted workflow, the same reference may contribute to several queries. Each row sums to one. Inspect `result.weights` alongside `result.spatial.obs_names` and `result.reference.obs_names`. Keep validation genes outside the training panel in all three workflows.
+
 ## Use raw files
 
 Call a named dataset function once to download its files. Set `cache_dir` or the `SMK_RAW` environment variable to reuse downloads. With local files, pass paths directly to the readers.

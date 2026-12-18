@@ -48,6 +48,8 @@ For HoVer-Net, set `method="hovernet"` and `model="hovernet_fast-pannuke.pth"`. 
 
 `smk.pp.estimate_cells_per_spot(spatial, method="cytospace")` returns indexed integer counts. CytoSPACE defaults to five cells per spot as a mean prior. Other choices include cell2spatial, cellmap, swot, tangram, spaotsc, segmentation, fixed and custom. Supply a total or a total estimator for relative distributions. Keep validation genes out of the input with `features`.
 
+For model-based segmentation, supply `cache=path` to reuse a trusted NPZ mask. Choose one path per image crop. Newly written masks record model settings, scale and origin. For legacy masks without metadata, only the image shape is checked.
+
 ## Prepare mapping inputs
 
 Choose training and held-out features before normalizing RNA. The [Visium](visium.md) workflow takes stable IDs from `select_rna_panel`. The [Quick start](quick.md) passes symbols to `prepare_spots`, which returns reference, query, training IDs and held-out IDs. For paired assays, keep protein or peak measurements outside the mapping matrix and join by cell ID after solving.

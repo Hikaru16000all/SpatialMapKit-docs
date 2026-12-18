@@ -34,7 +34,6 @@ allen = smk.io.read_hpf(files.reference, train.append(test), cache=files.subset)
 symbols = section.var["symbol"]
 reference, query = smk.pp.training_pair(allen, region, train, test, symbols=symbols)
 genes, held = symbols.loc[train].to_numpy(), symbols.loc[test].to_numpy()
-Q, R = query[:, genes].to_df(), reference[:, genes].to_df()
 print(query.shape, reference.shape, len(held))
 ```
 
@@ -80,7 +79,7 @@ allen_subclass
 ### Project training RNA into two dimensions
 
 ```python
-assert R.index.equals(reference.obs_names) and not set(held).intersection(R.columns)
+R = reference[:, genes].to_df()
 rna = smk.pp.center_rna(R)
 pca = PCA(n_components=40, svd_solver="randomized", random_state=50)
 pc = pca.fit_transform(rna)
@@ -152,26 +151,11 @@ plt.show()
 
 ```python
 # This mask cache, pixel diameter and crop belong to the HPF field.
-mask = files.cache / "HPF_cpsam_v2_d25_min65.npz"
-if not mask.exists():
-    segmentation = smk.pp.segment_cells(
-        query,
-        method="cellpose_sam",
-        image=dapi.copy(),
-        scale=1,
-        origin=(left, top),
-        model="cpsam_v2",
-        diameter=25,
-        min_size=65,
-        batch_size=8,
-    )
-    np.savez_compressed(mask, labels=segmentation.labels)
-else:
-    with np.load(mask) as data:
-        assert data["labels"].shape == dapi.shape
-        segmentation = smk.pp.segment_cells(
-            query, method="mask", labels=data["labels"], scale=1, origin=(left, top)
-        )
+segmentation = smk.pp.segment_cells(
+    query, method="cellpose_sam", model="cpsam_v2", image=dapi,
+    origin=(left, top), scale=1, diameter=25, min_size=65, batch_size=8,
+    cache=files.cache / "HPF_cpsam_v2_d25_min65.npz",
+)
 ```
 
 **Set the capacity of each spot**
@@ -185,11 +169,6 @@ capacity = smk.pp.estimate_cells_per_spot(
 ```python
 print("Nuclei inside spots:", capacity.sum())
 print("Spots without nuclei:", int((capacity == 0).sum()))
-
-
-st = query[:, genes].copy()
-ref = reference[:, genes].copy()
-st.X, ref.X = smk.pp.center_rna(Q), rna
 ```
 
 ```text
@@ -197,89 +176,39 @@ Nuclei inside spots: 4303
 Spots without nuclei: 18
 ```
 
-**Register a centered cosine score**
-
-```python
-def centered_cosine(problem):
-    return smk.methods.correlation_scores(
-        problem.spatial.X, problem.reference.X, metric="cosine"
-    )
-```
-
-```python
-if "centered_cosine" not in {m["id"] for m in smk.methods.list()}:
-    smk.methods.register(
-        "centered_cosine", adapter=centered_cosine, version="1", tasks=["spot_capacity"]
-    )
-```
-
 **Map reference cells to spatial locations**
 
 ```python
 result = (
-    smk.Mapping(ref, st, task="spot_capacity")
-    .prepare(
-        features=genes,
-        capacity=capacity,
-        capacity_source="image_estimate",
-        transform=None,
-    )
+    smk.Mapping(reference, query, task="spot_capacity")
+    .prepare(features=genes, capacity=capacity)
     .solve(method="centered_cosine", seed=50)
 )
-```
-
-```python
-labels, sizes = np.unique(segmentation.labels, return_counts=True)
-positive = labels > 0
-area = pd.Series(sizes[positive], index=labels[positive].astype(str))
-depth = reference[:, genes].to_df().sum(axis=1)
 ```
 
 **Match cells to nuclei within each spot**
 
 ```python
-refined = result.refine_coordinates(
-    segmentation=segmentation,
-    method="neighborhood_area",
-    semantics="similarity",
-    object_area=area,
-    reference_depth=depth,
-)
+refined = result.refine_coordinates(segmentation, method="neighborhood_area")
 ```
 
 ```python
-assert refined.spatial_id.equals(result.assignments.spatial_id)
-assert len(refined) == capacity.sum() and refined.nucleus_id.notna().all()
-assert refined.nucleus_id.is_unique
-assert (
-    refined.spatial_id.value_counts()
-    .reindex(query.obs_names, fill_value=0)
-    .eq(capacity)
-    .all()
-)
-print(refined.location_status.value_counts().to_string())
+print(refined.location_status.value_counts())
 ```
 
 ```text
 location_status
 inferred    4303
+Name: count, dtype: int64
 ```
 
 ## Transfer features
 
-**Transfer features by reference cell ID**
+**Compare held-out RNA at occupied spots**
 
 ```python
-prediction = result.transfer(reference[:, held].to_df(), reduce="sum")
-```
-
-```python
-valid = prediction.obs.prediction_valid
-obs = query[valid, held].to_df()
-pred = prediction[valid].to_df()
-assert obs.index.equals(pred.index) and valid.eq(capacity > 0).all()
-
-print(f"{valid.sum()} / {len(valid)} spots with predictions")
+obs, pred = result.expression_frames(held, reduce="sum", drop_unassigned=True)
+print(f"{len(pred)} / {query.n_obs} spots with predictions")
 ```
 
 ```text
@@ -291,7 +220,6 @@ print(f"{valid.sum()} / {len(valid)} spots with predictions")
 ```python
 # Compare the same occupied spots using full-resolution image coordinates.
 examples = ["Snap25", "Nrgn", "Slc17a7"]
-assert set(examples) <= set(held) and not set(examples).intersection(genes)
 smk.pl.spatial_compare(obs, pred, examples, xy=pd.DataFrame(query.obsm["spatial"], index=query.obs_names), image=background,
                        extent=extent, diameter=scale["spot_diameter_fullres"],
                        transform="sqrt", scale="panel", cmap="viridis",

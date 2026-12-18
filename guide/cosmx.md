@@ -53,7 +53,7 @@ plt.show()
 **Map reference cells to spatial locations**
 
 ```python
-run = smk.Mapping(ref, st).prepare().solve()
+result = smk.Mapping(ref, st).prepare().solve(method="cosine")
 ```
 
 ## Transfer features
@@ -61,7 +61,7 @@ run = smk.Mapping(ref, st).prepare().solve()
 **Transfer features by reference cell ID**
 
 ```python
-pred = run.transfer(r[markers]).to_df()
+pred = result.transfer_frame(r, features=markers)
 ```
 
 ```python

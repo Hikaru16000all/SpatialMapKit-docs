@@ -311,7 +311,7 @@
 <section id="run-mapping">
 <h2>Run mapping<a class="headerlink" href="#run-mapping" title="Link to this heading">¶</a></h2>
 <p><strong>Map reference cells to spatial locations</strong></p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">run</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -321,7 +321,7 @@
 </pre></div>
 </div>
 <p><strong>Transfer features by reference cell ID</strong></p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">predicted</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ref</span><span class="o">.</span><span class="n">obs_names</span><span class="p">])</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">predicted</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">transfer_frame</span><span class="p">(</span><span class="n">assay</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

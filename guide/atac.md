@@ -71,36 +71,23 @@ plt.show()
 
 ## Run mapping
 
-```python
-import anndata as ad
-
-ref = ad.AnnData(R)
-st = ad.AnnData(Q)
-st.obsm["spatial"] = xy.to_numpy()
-```
-
 **Map reference cells to spatial locations**
 
 ```python
-problem = smk.Mapping(ref, st, task="cell_unique")
-prepared = problem.prepare(features="shared")
-result = prepared.solve(method="cosine")
+result = smk.Mapping.from_frames(R, Q, xy=xy).prepare().solve(method="cosine")
 ```
 
 ```python
-m = result.assignments.set_index("spatial_id").loc[Q.index]
-assert m.reference_id.is_unique and m.reference_id.isin(R.index).all()
-assert len(m) == len(Q)
-display(m[["reference_id"]].head())
+display(result.assignments[["spatial_id", "reference_id"]].head())
 ```
 
 ```text
-reference_id
-AATCCCTGTCGCAAAC-1  TGATGAACAATTTGGT-1
-CTATTCAGTGCTAGCG-1  CTGTTCATCAACAAGG-1
-GGGCATGAGTGAACCT-1  CCACTTGGTGTCACGG-1
-CCTGAATAGCTATTGA-1  TCCTGTTCATAATTGC-1
-TGCGGTTCAGAAATGC-1  TTGTTGTTCCGCACAA-1
+spatial_id        reference_id
+0  AATCCCTGTCGCAAAC-1  TGATGAACAATTTGGT-1
+1  CTATTCAGTGCTAGCG-1  CTGTTCATCAACAAGG-1
+2  GGGCATGAGTGAACCT-1  CCACTTGGTGTCACGG-1
+3  CCTGAATAGCTATTGA-1  TCCTGTTCATAATTGC-1
+4  TGCGGTTCAGAAATGC-1  TTGTTGTTCCGCACAA-1
 ```
 
 ## Transfer features
@@ -108,12 +95,8 @@ TGCGGTTCAGAAATGC-1  TTGTTGTTCCGCACAA-1
 **Transfer features by reference cell ID**
 
 ```python
-pred = result.transfer(assay.loc[R.index], reduce="mean").to_df().loc[Q.index, markers]
-```
-
-```python
-np.testing.assert_allclose(pred, assay.loc[m.reference_id, markers], atol=1e-6)
-obs = truth.loc[Q.index, markers]
+pred = result.transfer_frame(assay, features=markers)
+obs = truth.loc[pred.index, markers]
 ```
 
 ## Visualize the results

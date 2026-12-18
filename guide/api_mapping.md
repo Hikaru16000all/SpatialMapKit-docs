@@ -1,7 +1,7 @@
 # Mapping
 
 ```{py:class} spatialmapkit.Mapping(reference: object, spatial: object, task: str = 'cell_unique')
-Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one reference per spatial unit or spot_capacity for multiple sources.
+Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one distinct reference per spatial unit, spot_capacity for multiple cells at a spot, or cell_weighted for weighted reference neighbors.
 ```
 
 ```{py:method} spatialmapkit.Mapping.prepare(*, features='shared', layer=None, capacity=None, capacity_source='user', spatial_key='spatial', transform='log1p')
@@ -16,11 +16,11 @@ Report dimensions, capacity and transformations without running a solver.
 Check method eligibility and the size of the dense candidate matrix.
 ```
 
-```{py:method} spatialmapkit.PreparedMapping.solve(method='cosine', *, seed=42)
-Return decoded assignments, native scores when available and provenance. Built-in interactive comparators accept cosine or pearson.
+```{py:method} spatialmapkit.PreparedMapping.solve(method='cosine', *, seed=42, **params)
+Return a mapping result. Pass method parameters directly or bind them with `smk.methods.spec`. A weighted run retains sparse weights instead of discrete assignments.
 ```
 
-```{py:method} spatialmapkit.PreparedMapping.submit(method='cosine', *, seed=42)
+```{py:method} spatialmapkit.PreparedMapping.submit(method='cosine', *, seed=42, **params)
 Start an in-process job. Use status(), result() or cancel() on the handle.
 ```
 
@@ -44,13 +44,67 @@ Save inputs, assignments, provenance and any native scores to a new directory. K
 Read a saved run from its directory for further analysis.
 ```
 
+## Built-in RNA mapping
+
+```{py:method} spatialmapkit.Mapping.from_frames(reference, spatial, *, xy=None, task='cell_unique')
+Create a mapping from RNA DataFrames indexed by cell ID. The optional coordinate table is reindexed to spatial IDs.
+```
+
+### Centered cosine
+
+[Visium](visium.md) uses the selected genes to normalize each cell and spot to 10,000 counts, apply log1p and center each gene within its assay. Cosine similarities guide the capacity-constrained assignment. Candidate scores are retained for refinement. Use raw counts with the default preparation settings. With `transform=None`, provide already centered values.
+
+```python
+result = (
+    smk.Mapping(reference, query, task="spot_capacity")
+    .prepare(features=genes, capacity=capacity)
+    .solve(method="centered_cosine")
+)
+obs, pred = result.expression_frames(held, reduce="sum", drop_unassigned=True)
+```
+
+### Weighted RNA neighbors
+
+[Stereo-seq](stereo.md) uses raw training counts. The method normalizes each row to 10,000 counts and applies log1p. It scales genes jointly with a standard deviation floor of 0.35, clips values at ±4 and fits PCA. A softmax over the top cosine similarities produces the weights. Lower temperatures emphasize closer matches.
+
+```python
+result = (
+    smk.Mapping(reference, query, task="cell_weighted")
+    .prepare(features=genes)
+    .solve(method="pca_knn", n_components=24, n_neighbors=40, temperature=0.07, seed=50)
+)
+obs, pred = result.expression_frames(held)
+```
+
+```{py:class} spatialmapkit.WeightedMappingRun
+The CSR matrix `weights` follows query rows and reference columns. Use `reconstruct`, `transfer`, `composition`, `expression_frames` or `transfer_frame` for weighted means. Discrete assignments, nuclear refinement and assignment serialization require an assignment-based mapping.
+```
+
+## Feature tables
+
+```{py:method} spatialmapkit.MappingRun.expression_frames(features, *, reduce='mean', symbols=None, drop_unassigned=False)
+Return measured and reconstructed RNA DataFrames in the same spatial order. Supply an optional Series of unique symbols indexed by gene ID. Empty spots retain NaN predictions unless dropped. For validation, pass only features excluded from mapping.
+```
+
+```{py:method} spatialmapkit.MappingRun.transfer_frame(assay, features=None, *, reduce='mean')
+Select paired assay columns and align rows to reference IDs before projection. Return a DataFrame indexed by spatial ID. Every reference must have a measured row.
+```
+
 ## Spot assignments
 
-For `task="spot_capacity"`, supply an indexed capacity vector and reference labels in `obs["cell_type"]`. CytoSPACE estimates fractions with Seurat by default and may sample the same reference more than once. Tangram Refinement preserves cell-to-spot probabilities before constrained assignment.
+CytoSPACE uses reference labels in `obs["cell_type"]` and estimates fractions with Seurat by default. Repeated sampling is allowed. Tangram Refinement retains probabilities before capacity-constrained assignment.
 
-`result.refine_coordinates(segmentation)` returns experimental inferred coordinates. The default `neighborhood` method requires local candidate scores. Check `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
+```{py:method} spatialmapkit.MappingRun.refine_coordinates(segmentation, method='neighborhood', **kwargs)
+Return experimental inferred nuclear positions without changing the original spot assignments. Inspect `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
+```
 
-For `method="neighborhood_area"`, also pass `object_area` indexed by segmentation ID and `reference_depth` indexed by reference ID. Use positive finite Series with raw training RNA totals and exclude validation genes. The cost combines distance divided by spot diameter with the absolute gap in within-spot percentile ranks. `method="area_rank"` uses the rank gap alone and does not require candidate scores. Area and RNA depth may be weakly associated across specimens.
+| Method | Evidence | Required input |
+| --- | --- | --- |
+| `neighborhood` | Direction inferred from nearby candidate scores | Candidate scores with known semantics and nuclear centers |
+| `area_rank` | Within-spot ranks of nuclear area and RNA depth | Mask areas and training RNA depth |
+| `neighborhood_area` | Distance divided by spot diameter plus the rank gap | Both kinds of evidence |
+
+The [localization tutorial](localization.md) runs all three on the same assignments. If only centroids are available, supply `object_area` indexed by nucleus ID for the rank methods. For transformed inputs, provide `reference_depth` indexed by reference ID using raw training counts. Both measurements must be finite and positive. Without overrides the rank methods count labeled pixels and sum reference counts over the mapping panel. Use `semantics` for candidate scores whose meaning is unknown.
 
 ### External candidates
 
