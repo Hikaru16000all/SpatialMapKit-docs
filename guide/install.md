@@ -1,6 +1,6 @@
 # Installation
 
-Use the current private source tree (0.3.1.dev1) for the tutorials.
+Use the current private source tree (0.3.1.dev2) for the tutorials.
 
 From the project root, create a Python 3.13 environment and activate it before installing the package.
 
@@ -45,6 +45,16 @@ The three capacity examples use Pearson in the main environment, `SMK_CYTOSPACE_
 
 ## Runtime compatibility
 
-SpatialMapKit 0.3.1.dev1 loads the separate 0.5.91 H5AD runner suite. The native adapter reads the primary binary export selected by each runner. See the method's upstream documentation for its original output. A runner may select spots by maximum weight, fill a separate quota, or retain discrete pairs. These operations can give different answers from the continuous map.
+SpatialMapKit 0.3.1.dev2 loads the separate 0.5.91 H5AD runner suite. The native adapter reads the primary binary export selected by each runner. See the method's upstream documentation for its original output. A runner may select spots by maximum weight, fill a separate quota, or retain discrete pairs. These operations can give different answers from the continuous map.
 
 On Windows, SIMO and SpaTrio use a process-local compatibility hook for Scanpy 1.10.3 and igraph random bits. CellMap uses serial R dispatch and explicitly resolves `stats::runif` in its coordinate worker. Different random streams can change individual draws. DEEPsc loads the MATLAB source tree from `software/DEEPsc` beside the runner directory or from `SMK_DEEPSC_SOURCE`.
+
+## Continuous coordinate workers
+
+Use the private historical runtime separately from the SpatialMapKit wheel. Only load trusted modules. Set `SMK_COORDINATE_ROOT` to the parent of `methods` and `software`. The Python worker loads `methods/refine_coordinates.py` or matching CPython bytecode. The archived runtime tested here uses CPython 3.9. Set `SMK_NATIVE_PYTHON` to its interpreter. Override these per method with `SMK_<METHOD>_COORDINATE_ROOT` and `SMK_<METHOD>_PYTHON` or pass `root=` and `python=` to the call.
+
+- SWOT, SpaTrio and density use the historical coordinate module. CellRefiner also needs its CPU utilities. CeLEry uses the historical `_celery_model` bridge with CeLEry and PyTorch. scSpace uses `_tca_fast` and the scSpace MLP.
+- CMAP needs Rscript, CMAP, singlecellmethods, Harmony, magrittr and irlba. CellTrek needs Rscript, Seurat, CellTrek and randomForest. Use `SMK_CMAP_RSCRIPT` or `SMK_CELLTREK_RSCRIPT` to select a separate executable. Pass `rscript=` to override it.
+- STEM weighting uses NumPy in the calling environment. This historical operation accepts a score matrix without training a new network.
+
+The tutorial uses a registered P26 image and a separate refined-tangram worker for the upstream mapping.

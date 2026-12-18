@@ -274,7 +274,7 @@ A spot assignment tells us which cells share a spot. It does not tell us which n
 
 ### What does a coordinate represent?
 
-The original project had eight coordinate strategies. Five start from an assigned spot. Three predict a location on the whole section. A separate experiment used a weighted average of spatial coordinates. These are historical approaches, not method names for `refine_coordinates()`.
+The original project had eight coordinate strategies. Five start from an assigned spot. Three predict a location on the whole section. A separate experiment used a weighted average of spatial coordinates. See the Continuous cell coordinates tutorial for all nine calls without segmentation.
 
 #### Start from an assigned spot
 
@@ -295,7 +295,7 @@ The original project had eight coordinate strategies. Five start from an assigne
 
 #### Match to segmented nuclei
 
-For example, `native.solve(method="cellrefiner")` returns cell–spot pairs. It does not run the particle model in `refine_coordinates()`. With binary pairs, use `area_rank` if nuclear areas and reference RNA depth are available. The other two options also require candidate scores. Below we keep the same assignments and nuclei for all three calls.
+For example, `native.solve(method="cellrefiner")` returns cell–spot pairs. To run the particle model separately, call `result.refine_coordinates(method="cellrefiner")`. With binary pairs, use `area_rank` if nuclear areas and reference RNA depth are available. The other two options also require candidate scores. Below we keep the same assignments and nuclei for all three calls.
 
 ### Neighborhood
 

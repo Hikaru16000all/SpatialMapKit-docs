@@ -94,7 +94,7 @@ Select paired assay columns and align rows to reference IDs before projection. R
 
 CytoSPACE uses reference labels in `obs["cell_type"]` and estimates fractions with Seurat by default. Repeated sampling is allowed. Tangram Refinement retains probabilities before capacity-constrained assignment.
 
-```{py:method} spatialmapkit.MappingRun.refine_coordinates(segmentation, method='neighborhood', **kwargs)
+```{py:method} spatialmapkit.MappingRun.refine_coordinates(segmentation=None, method='neighborhood', **kwargs)
 Return experimental inferred nuclear positions without changing the original spot assignments. Inspect `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
 ```
 
@@ -113,3 +113,9 @@ Call `run.with_candidates(scores, semantics="similarity", axis="reference")` to 
 ## Native assignments
 
 Prepare `task="native"` with raw counts and coordinates in `obsm["spatial"]`. Omit capacity. Use `cell_type="cell_type"` to select a reference annotation column. The method receives only the training panel and the specified annotations. A `NativeMappingRun` exposes `assignments`, `reconstruct`, `transfer`, `composition` and `expression_frames`. Its binary pairs carry no probabilities. Inspect `result.provenance["primary_export"]` and `result.provenance["strategy"]` for the output and discretization rule. A cell can occur at multiple spots. An empty spot has `prediction_valid=False`. For within-spot refinement with binary pairs, use `area_rank`. Neighborhood methods require additional candidate scores.
+
+## Continuous positions
+
+Call `result.refine_coordinates(method="cellrefiner", seed=50)` without segmentation on a discrete assignment result. Choose `cmap`, `cellrefiner`, `swot`, `spatrio`, `density`, `celery`, `celltrek`, `scspace` or `stem`. See [Continuous cell coordinates](coordinates.md) for all nine calls.
+
+The result retains one row per assignment. `spatial_id` stays fixed even when the inferred point lies outside the spot. `distance_to_spot` is the displacement from its center in input units. Pass `radius=` in those units to add `inside_spot`. Missing positions are marked `unlocated`. No predictions are clipped or snapped to nuclei. Use `weights=` with a reference-by-spot DataFrame for STEM if the map has no retained probabilities or transport mass. A row with no mass has no inferred coordinate.

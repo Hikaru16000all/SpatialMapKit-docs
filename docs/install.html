@@ -207,6 +207,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Visium mapping in the mouse hippocampus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mapping_methods.html">Choosing a mapping method</a></li>
 <li class="toctree-l2"><a class="reference internal" href="localization.html">Cells per spot and within-spot localization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coordinates.html">Continuous cell coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -260,7 +261,7 @@
         <article role="main" id="furo-main-content">
           <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
-<p>Use the current private source tree (0.3.1.dev1) for the tutorials.</p>
+<p>Use the current private source tree (0.3.1.dev2) for the tutorials.</p>
 <p>From the project root, create a Python 3.13 environment and activate it before installing the package.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 <span class="c1"># Linux or macOS</span>
@@ -293,8 +294,18 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 </section>
 <section id="runtime-compatibility">
 <h2>Runtime compatibility<a class="headerlink" href="#runtime-compatibility" title="Link to this heading">¶</a></h2>
-<p>SpatialMapKit 0.3.1.dev1 loads the separate 0.5.91 H5AD runner suite. The native adapter reads the primary binary export selected by each runner. See the method’s upstream documentation for its original output. A runner may select spots by maximum weight, fill a separate quota, or retain discrete pairs. These operations can give different answers from the continuous map.</p>
+<p>SpatialMapKit 0.3.1.dev2 loads the separate 0.5.91 H5AD runner suite. The native adapter reads the primary binary export selected by each runner. See the method’s upstream documentation for its original output. A runner may select spots by maximum weight, fill a separate quota, or retain discrete pairs. These operations can give different answers from the continuous map.</p>
 <p>On Windows, SIMO and SpaTrio use a process-local compatibility hook for Scanpy 1.10.3 and igraph random bits. CellMap uses serial R dispatch and explicitly resolves <code class="docutils literal notranslate"><span class="pre">stats::runif</span></code> in its coordinate worker. Different random streams can change individual draws. DEEPsc loads the MATLAB source tree from <code class="docutils literal notranslate"><span class="pre">software/DEEPsc</span></code> beside the runner directory or from <code class="docutils literal notranslate"><span class="pre">SMK_DEEPSC_SOURCE</span></code>.</p>
+</section>
+<section id="continuous-coordinate-workers">
+<h2>Continuous coordinate workers<a class="headerlink" href="#continuous-coordinate-workers" title="Link to this heading">¶</a></h2>
+<p>Use the private historical runtime separately from the SpatialMapKit wheel. Only load trusted modules. Set <code class="docutils literal notranslate"><span class="pre">SMK_COORDINATE_ROOT</span></code> to the parent of <code class="docutils literal notranslate"><span class="pre">methods</span></code> and <code class="docutils literal notranslate"><span class="pre">software</span></code>. The Python worker loads <code class="docutils literal notranslate"><span class="pre">methods/refine_coordinates.py</span></code> or matching CPython bytecode. The archived runtime tested here uses CPython 3.9. Set <code class="docutils literal notranslate"><span class="pre">SMK_NATIVE_PYTHON</span></code> to its interpreter. Override these per method with <code class="docutils literal notranslate"><span class="pre">SMK_&lt;METHOD&gt;_COORDINATE_ROOT</span></code> and <code class="docutils literal notranslate"><span class="pre">SMK_&lt;METHOD&gt;_PYTHON</span></code> or pass <code class="docutils literal notranslate"><span class="pre">root=</span></code> and <code class="docutils literal notranslate"><span class="pre">python=</span></code> to the call.</p>
+<ul class="simple">
+<li><p>SWOT, SpaTrio and density use the historical coordinate module. CellRefiner also needs its CPU utilities. CeLEry uses the historical <code class="docutils literal notranslate"><span class="pre">_celery_model</span></code> bridge with CeLEry and PyTorch. scSpace uses <code class="docutils literal notranslate"><span class="pre">_tca_fast</span></code> and the scSpace MLP.</p></li>
+<li><p>CMAP needs Rscript, CMAP, singlecellmethods, Harmony, magrittr and irlba. CellTrek needs Rscript, Seurat, CellTrek and randomForest. Use <code class="docutils literal notranslate"><span class="pre">SMK_CMAP_RSCRIPT</span></code> or <code class="docutils literal notranslate"><span class="pre">SMK_CELLTREK_RSCRIPT</span></code> to select a separate executable. Pass <code class="docutils literal notranslate"><span class="pre">rscript=</span></code> to override it.</p></li>
+<li><p>STEM weighting uses NumPy in the calling environment. This historical operation accepts a score matrix without training a new network.</p></li>
+</ul>
+<p>The tutorial uses a registered P26 image and a separate refined-tangram worker for the upstream mapping.</p>
 </section>
 </section>
 
@@ -357,6 +368,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <li><a class="reference internal" href="#optional-visium-environments">Optional Visium environments</a></li>
 <li><a class="reference internal" href="#optional-mapping-runtimes">Optional mapping runtimes</a></li>
 <li><a class="reference internal" href="#runtime-compatibility">Runtime compatibility</a></li>
+<li><a class="reference internal" href="#continuous-coordinate-workers">Continuous coordinate workers</a></li>
 </ul>
 </li>
 </ul>

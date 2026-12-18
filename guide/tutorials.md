@@ -29,6 +29,12 @@
 :img-top: _static/localization-figure-4.png
 :::
 
+:::{grid-item-card} Continuous cell coordinates
+:link: coordinates
+:link-type: doc
+:img-top: _static/coordinates-figure-2.png
+:::
+
 :::{grid-item-card} Visium HD
 :link: hd
 :link-type: doc
@@ -87,6 +93,7 @@ Quick start · Visium <quick>
 Visium mapping in the mouse hippocampus <visium>
 Choosing a mapping method <mapping_methods>
 Cells per spot and within-spot localization <localization>
+Continuous cell coordinates <coordinates>
 Visium HD <hd>
 Stereo-seq <stereo>
 Xenium <xenium>

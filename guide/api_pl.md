@@ -58,3 +58,4 @@ Use one geometry at a time. Array coordinates follow measured row order. The bin
 - `smk.pl.nuclear_outlines`, `smk.pl.nuclear_capacity` and `smk.pl.within_spot` show the [localization workflow](localization.md). `smk.pl.mapped_nuclei` shows inferred labels with matched nucleus crops.
 
 - `smk.pl.compare_localizations(centers, runs, spot=sid, **geometry)` tracks assignment IDs across inferred nuclear positions on a single registered field. Supply a dictionary of panel titles and refinement tables for the same spot assignments.
+- `smk.pl.coordinate_maps(centers, runs, image=image, bounds=bounds, highlight=ids, diameter=diameter)` compares continuous positions at the same scale. Rings mark the original spots. Each panel uses identical assignment IDs.

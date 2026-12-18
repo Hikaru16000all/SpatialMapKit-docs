@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Visium HD from bins to cells" href="hd.html"><link rel="prev" title="Choosing a mapping method" href="mapping_methods.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Continuous cell coordinates" href="coordinates.html"><link rel="prev" title="Choosing a mapping method" href="mapping_methods.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Cells per spot and within-spot localization - SpatialMapKit</title>
@@ -207,6 +207,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visium.html">Visium mapping in the mouse hippocampus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mapping_methods.html">Choosing a mapping method</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Cells per spot and within-spot localization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coordinates.html">Continuous cell coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hd.html">Visium HD</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stereo.html">Stereo-seq</a></li>
 <li class="toctree-l2"><a class="reference internal" href="xenium.html">Xenium</a></li>
@@ -507,7 +508,7 @@ custom                         2                  20                   7        
 <p>A spot assignment tells us which cells share a spot. It does not tell us which nucleus belongs to each cell. Keep the assignment fixed and choose one of three experimental ways to match cells to segmented nuclei. A nucleus can be used at most once. Cells without a match keep missing coordinates.</p>
 <section id="what-does-a-coordinate-represent">
 <h3>What does a coordinate represent?<a class="headerlink" href="#what-does-a-coordinate-represent" title="Link to this heading">¶</a></h3>
-<p>The original project had eight coordinate strategies. Five start from an assigned spot. Three predict a location on the whole section. A separate experiment used a weighted average of spatial coordinates. These are historical approaches, not method names for <code class="docutils literal notranslate"><span class="pre">refine_coordinates()</span></code>.</p>
+<p>The original project had eight coordinate strategies. Five start from an assigned spot. Three predict a location on the whole section. A separate experiment used a weighted average of spatial coordinates. See the Continuous cell coordinates tutorial for all nine calls without segmentation.</p>
 <section id="start-from-an-assigned-spot">
 <h4>Start from an assigned spot<a class="headerlink" href="#start-from-an-assigned-spot" title="Link to this heading">¶</a></h4>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -554,7 +555,7 @@ custom                         2                  20                   7        
 </section>
 <section id="match-to-segmented-nuclei">
 <h4>Match to segmented nuclei<a class="headerlink" href="#match-to-segmented-nuclei" title="Link to this heading">¶</a></h4>
-<p>For example, <code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cellrefiner&quot;)</span></code> returns cell–spot pairs. It does not run the particle model in <code class="docutils literal notranslate"><span class="pre">refine_coordinates()</span></code>. With binary pairs, use <code class="docutils literal notranslate"><span class="pre">area_rank</span></code> if nuclear areas and reference RNA depth are available. The other two options also require candidate scores. Below we keep the same assignments and nuclei for all three calls.</p>
+<p>For example, <code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cellrefiner&quot;)</span></code> returns cell–spot pairs. To run the particle model separately, call <code class="docutils literal notranslate"><span class="pre">result.refine_coordinates(method=&quot;cellrefiner&quot;)</span></code>. With binary pairs, use <code class="docutils literal notranslate"><span class="pre">area_rank</span></code> if nuclear areas and reference RNA depth are available. The other two options also require candidate scores. Below we keep the same assignments and nuclei for all three calls.</p>
 </section>
 </section>
 <section id="neighborhood">
@@ -632,12 +633,12 @@ Name: count, dtype: int64
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="hd.html">
+          <a class="next-page" href="coordinates.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Visium HD from bins to cells</div>
+                <div class="title">Continuous cell coordinates</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
