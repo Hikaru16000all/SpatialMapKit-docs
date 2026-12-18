@@ -287,6 +287,70 @@
 <h2>Tissue overlays<a class="headerlink" href="#tissue-overlays" title="Link to this heading">¶</a></h2>
 <p>Use <code class="docutils literal notranslate"><span class="pre">smk.pl.segmentation(spatial,</span> <span class="pre">segmentation)</span></code> to inspect centroids, <code class="docutils literal notranslate"><span class="pre">smk.pl.capacity(spatial,</span> <span class="pre">capacity)</span></code> for spot counts and <code class="docutils literal notranslate"><span class="pre">smk.pl.spatial(refined,</span> <span class="pre">color=&quot;cell_type&quot;)</span></code> for inferred positions.</p>
 </section>
+<section id="compare-measured-and-transferred-features">
+<h2>Compare measured and transferred features<a class="headerlink" href="#compare-measured-and-transferred-features" title="Link to this heading">¶</a></h2>
+<p>Pass two DataFrames indexed by spatial ID. The rows may be in different orders. Match the geometry to the measured IDs before plotting.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">smk</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">spatial_compare</span><span class="p">(</span>
+    <span class="n">measured</span><span class="p">,</span> <span class="n">predicted</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD45"</span><span class="p">,</span> <span class="s2">"CD68"</span><span class="p">],</span>
+    <span class="n">footprints</span><span class="o">=</span><span class="n">smk</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">outlines</span><span class="p">(</span><span class="n">boundaries</span><span class="p">,</span> <span class="n">ids</span><span class="o">=</span><span class="n">measured</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+    <span class="n">image</span><span class="o">=</span><span class="n">dapi</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span> <span class="n">scale_bar</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"antibody count"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Each column uses one scale for the measured and predicted panels by default. Use <code class="docutils literal notranslate"><span class="pre">scale=&quot;panel&quot;</span></code> for relative patterns with independently scaled intensities. Both modes plot the original observations without smoothing.</p>
+<section id="spatial-geometry">
+<h3>Spatial geometry<a class="headerlink" href="#spatial-geometry" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Arguments</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Cells or nuclei</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xy</span></code> as an indexed x, y table</p></td>
+<td><p><a class="reference internal" href="atac.html"><span class="std std-doc">ATAC</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Circular spots</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xy</span></code> and <code class="docutils literal notranslate"><span class="pre">diameter</span></code> in the same units</p></td>
+<td><p><a class="reference internal" href="visium.html"><span class="std std-doc">Visium</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Label image</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mask</span></code> and positive <code class="docutils literal notranslate"><span class="pre">mask_ids</span></code> in measured row order</p></td>
+<td><p><a class="reference internal" href="cosmx.html"><span class="std std-doc">CosMx</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Ordered vertices</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">footprints=smk.pl.outlines(boundaries,</span> <span class="pre">ids=measured.index)</span></code></p></td>
+<td><p><a class="reference internal" href="protein.html"><span class="std std-doc">Protein</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Reconstructed bins</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">footprints=smk.pl.bin_footprints(bins,</span> <span class="pre">ids,</span> <span class="pre">side=side,</span> <span class="pre">scale=scale)</span></code></p></td>
+<td><p><a class="reference internal" href="hd.html"><span class="std std-doc">Visium HD</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>CellBin borders</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">footprints=smk.pl.cellbin_field(xy,</span> <span class="pre">borders,</span> <span class="pre">selection,</span> <span class="pre">counts,</span> <span class="pre">ids=ids)</span></code></p></td>
+<td><p><a class="reference internal" href="stereo.html"><span class="std std-doc">Stereo-seq</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Use one geometry at a time. Array coordinates follow measured row order. The bin ID Series maps each measured cell ID to its original bin owner. The CellBin helper accepts all GEF cell IDs in file order and returns the selected footprints.</p>
+</section>
+<section id="display-options">
+<h3>Display options<a class="headerlink" href="#display-options" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">image</span></code> provides a registered background. Use <code class="docutils literal notranslate"><span class="pre">extent=(left,</span> <span class="pre">right,</span> <span class="pre">bottom,</span> <span class="pre">top)</span></code> for image placement and <code class="docutils literal notranslate"><span class="pre">bounds=(left,</span> <span class="pre">top,</span> <span class="pre">right,</span> <span class="pre">bottom)</span></code> for a crop in the same coordinate system.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scale_bar</span></code> is in micrometers. Set <code class="docutils literal notranslate"><span class="pre">um_per_unit</span></code> to micrometers per coordinate unit when drawing in pixels.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transform</span></code> accepts <code class="docutils literal notranslate"><span class="pre">&quot;log1p&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;sqrt&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;linear&quot;</span></code>. The default cap is the pooled 99th percentile. Set <code class="docutils literal notranslate"><span class="pre">percentile=100</span></code> to use the maximum.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cmap</span></code> accepts a Matplotlib colormap, a list of colors, <code class="docutils literal notranslate"><span class="pre">&quot;teal&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;fluorescence&quot;</span></code>. Use <code class="docutils literal notranslate"><span class="pre">labels</span></code> for the two row titles. The function returns a two-dimensional array of Matplotlib axes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smk.pl.tissue</span></code> shows the image and an optional region. <code class="docutils literal notranslate"><span class="pre">smk.pl.read_crop</span></code> reads a tile window from a grayscale TIFF. <code class="docutils literal notranslate"><span class="pre">smk.pl.composite</span></code> combines two registered channels.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smk.pl.marker_overlay</span></code> outlines positive cells for multiple markers. <code class="docutils literal notranslate"><span class="pre">smk.pl.footprint_scores</span></code> colors reconstructed bin footprints by mapping score.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smk.pl.nuclear_outlines</span></code>, <code class="docutils literal notranslate"><span class="pre">smk.pl.nuclear_capacity</span></code> and <code class="docutils literal notranslate"><span class="pre">smk.pl.within_spot</span></code> show the <a class="reference internal" href="localization.html"><span class="std std-doc">localization workflow</span></a>. <code class="docutils literal notranslate"><span class="pre">smk.pl.mapped_nuclei</span></code> shows inferred labels with matched nucleus crops.</p></li>
+</ul>
+</section>
+</section>
 </section>
 
         </article>
@@ -350,6 +414,11 @@
 <li><a class="reference internal" href="#spatialmapkit.pl.composition"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pl.composition()</span></code></a></li>
 <li><a class="reference internal" href="#spatialmapkit.pl.compare"><code class="docutils literal notranslate"><span class="pre">spatialmapkit.pl.compare()</span></code></a></li>
 <li><a class="reference internal" href="#tissue-overlays">Tissue overlays</a></li>
+<li><a class="reference internal" href="#compare-measured-and-transferred-features">Compare measured and transferred features</a><ul>
+<li><a class="reference internal" href="#spatial-geometry">Spatial geometry</a></li>
+<li><a class="reference internal" href="#display-options">Display options</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

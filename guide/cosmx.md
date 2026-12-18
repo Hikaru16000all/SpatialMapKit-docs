@@ -103,15 +103,7 @@ st.obsm["spatial"] = (
 ## Explore the tissue
 
 ```python
-# Use the Lung5 FOV 1 morphology image with its local cell coordinates.
-from matplotlib.colors import Normalize
-from matplotlib.cm import ScalarMappable
-
-fig, ax = plt.subplots(figsize=(9, 6), layout="constrained")
-ax.imshow(image)
-ax.set_title("Lung5  /  FOV 1    ·    original morphology composite")
-ax.axis("off")
-
+smk.pl.tissue(image, titles=["Lung5 / FOV 1"])
 plt.show()
 ```
 
@@ -144,28 +136,9 @@ print(st.shape, ref.shape)
 ## Visualize the results
 
 ```python
-# Keep the same field and coordinate limits for observed and predicted values.
-fig, axes = plt.subplots(2, 2, figsize=(12, 8.6), layout="constrained")
-for j, g in enumerate(markers):
-    norm = Normalize(0, np.log1p(max(q[g].max(), pred[g].max())))
-    for i, frame in enumerate([q, pred]):
-        ax = axes[i, j]
-        values = np.zeros(mask.max() + 1)
-        values[qids] = np.log1p(frame[g].values)
-        color = plt.cm.autumn(norm(values), bytes=True)
-        color[:, 3] = np.where(values > 0, 200, 0)
-        ax.imshow(image)
-        ax.imshow(color[mask], interpolation="nearest")
-        ax.set_title(g + ("  /  measured" if i == 0 else "  /  transferred"))
-        ax.axis("off")
-    fig.colorbar(
-        ScalarMappable(norm, cmap="autumn"),
-        ax=axes[:, j],
-        orientation="horizontal",
-        label="log(1 + RNA count)",
-        shrink=0.7,
-        pad=0.03,
-    )
+# qids links each FOV 1 cell to its original mask label.
+smk.pl.spatial_compare(q, pred, markers, image=image, mask=mask, mask_ids=qids,
+                       cmap="autumn", percentile=100, labels=("Measured", "Transferred"))
 plt.show()
 ```
 

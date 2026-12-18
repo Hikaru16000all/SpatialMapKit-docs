@@ -109,10 +109,8 @@ Excluded for zero training counts: 23
 ## Explore the tissue
 
 ```python
-# The 99.7th percentile controls DAPI display contrast in this field only.
-plt.figure(figsize=(6, 6))
-plt.imshow(field, cmap="bone", vmin=0, vmax=np.percentile(field, 99.7))
-plt.axis("off")
+contrast = (0, np.percentile(field, 99.7))
+smk.pl.tissue(field, contrast=contrast, titles=["VISp / DAPI"])
 plt.show()
 ```
 
@@ -142,19 +140,9 @@ predicted = run.transfer(assay.loc[ref.obs_names]).to_df()
 ## Visualize the results
 
 ```python
-# Keep the same field and coordinate limits for observed and predicted values.
-fig, axes = plt.subplots(1, 3, figsize=(13, 5.4), layout="constrained")
-for ax, title in zip(axes, ["VISp  /  DAPI", "Measured RNA", "Transferred RNA"]):
-    ax.imshow(field, cmap="bone", vmin=0, vmax=np.percentile(field, 99.7))
-    ax.set_title(title, weight="bold")
-    ax.axis("off")
-for ax, frame in zip(axes[1:], [measured, predicted]):
-    for gene, color in zip(markers, ["#ffba39", "#33eabb"]):
-        loc = pixels[q][frame[gene].values > 0]
-        ax.scatter(
-            *loc.T, s=21, edgecolors=color, facecolors="none", linewidths=1, label=gene
-        )
-axes[2].legend(loc="lower right")
+# Draw rings at positive cells in the registered DAPI field.
+smk.pl.marker_overlay(measured, predicted, markers, xy=pixels[q], image=field,
+                      contrast=contrast, colors=["#ffba39", "#33eabb"], title="VISp / DAPI")
 plt.show()
 ```
 

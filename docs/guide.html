@@ -292,6 +292,18 @@
 <h2>From tissue to nuclei<a class="headerlink" href="#from-tissue-to-nuclei" title="Link to this heading">¶</a></h2>
 <p>Use the <a class="reference internal" href="quick.html"><span class="std std-doc">Quick start</span></a> for RNA-derived spot counts and <a class="reference internal" href="localization.html"><span class="std std-doc">Cells per spot and within-spot localization</span></a> for nuclear segmentation and inferred cell positions. In the latter workflow, select the image scale, estimate counts from nuclei, solve the spot assignment and call <code class="docutils literal notranslate"><span class="pre">result.refine_coordinates(segmentation)</span></code>. Retain spot resolution for comparison with measured RNA. After Bin2cell reconstruction each position represents one cell.</p>
 </section>
+<section id="compare-measured-and-transferred-features">
+<h2>Compare measured and transferred features<a class="headerlink" href="#compare-measured-and-transferred-features" title="Link to this heading">¶</a></h2>
+<p>Pass two DataFrames indexed by spatial ID. The rows may be in different orders. Match the geometry to the measured IDs before plotting.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">smk</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">spatial_compare</span><span class="p">(</span>
+    <span class="n">measured</span><span class="p">,</span> <span class="n">predicted</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD45"</span><span class="p">,</span> <span class="s2">"CD68"</span><span class="p">],</span>
+    <span class="n">footprints</span><span class="o">=</span><span class="n">smk</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">outlines</span><span class="p">(</span><span class="n">boundaries</span><span class="p">,</span> <span class="n">ids</span><span class="o">=</span><span class="n">measured</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+    <span class="n">image</span><span class="o">=</span><span class="n">dapi</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span> <span class="n">scale_bar</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"antibody count"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Each column uses one scale for the measured and predicted panels by default. Use <code class="docutils literal notranslate"><span class="pre">scale=&quot;panel&quot;</span></code> for relative patterns with independently scaled intensities. Both modes plot the original observations without smoothing.</p>
+</section>
 </section>
 
         </article>
@@ -354,6 +366,7 @@
 <li><a class="reference internal" href="#prepare-rna">Prepare RNA</a></li>
 <li><a class="reference internal" href="#reuse-the-assignment">Reuse the assignment</a></li>
 <li><a class="reference internal" href="#from-tissue-to-nuclei">From tissue to nuclei</a></li>
+<li><a class="reference internal" href="#compare-measured-and-transferred-features">Compare measured and transferred features</a></li>
 </ul>
 </li>
 </ul>

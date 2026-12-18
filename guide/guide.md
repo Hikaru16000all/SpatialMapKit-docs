@@ -35,3 +35,17 @@ Use `run.transfer(assay)` for a measurement table indexed by reference cell ID. 
 ## From tissue to nuclei
 
 Use the [Quick start](quick.md) for RNA-derived spot counts and [Cells per spot and within-spot localization](localization.md) for nuclear segmentation and inferred cell positions. In the latter workflow, select the image scale, estimate counts from nuclei, solve the spot assignment and call `result.refine_coordinates(segmentation)`. Retain spot resolution for comparison with measured RNA. After Bin2cell reconstruction each position represents one cell.
+
+## Compare measured and transferred features
+
+Pass two DataFrames indexed by spatial ID. The rows may be in different orders. Match the geometry to the measured IDs before plotting.
+
+```python
+smk.pl.spatial_compare(
+    measured, predicted, ["CD45", "CD68"],
+    footprints=smk.pl.outlines(boundaries, ids=measured.index),
+    image=dapi, extent=extent, scale_bar=50, unit="antibody count",
+)
+```
+
+Each column uses one scale for the measured and predicted panels by default. Use `scale="panel"` for relative patterns with independently scaled intensities. Both modes plot the original observations without smoothing.
