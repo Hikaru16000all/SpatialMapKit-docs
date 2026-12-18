@@ -1,5 +1,7 @@
 # Developer API
 
+See [Choosing a mapping method](mapping_methods.md) for interactive solvers and external workflows.
+
 ```{py:function} spatialmapkit.methods.list(task=None)
 Discover methods by task and check interactive availability.
 ```

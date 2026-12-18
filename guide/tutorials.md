@@ -17,6 +17,12 @@
 :img-top: _static/visium-figure-4.png
 :::
 
+:::{grid-item-card} Choosing a mapping method
+:link: mapping_methods
+:link-type: doc
+:img-top: _static/mapping_methods-figure-2.png
+:::
+
 :::{grid-item-card} Cells per spot and within-spot localization
 :link: localization
 :link-type: doc
@@ -79,6 +85,7 @@
 
 Quick start · Visium <quick>
 Visium mapping in the mouse hippocampus <visium>
+Choosing a mapping method <mapping_methods>
 Cells per spot and within-spot localization <localization>
 Visium HD <hd>
 Stereo-seq <stereo>
