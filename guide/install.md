@@ -1,6 +1,6 @@
 # Installation
 
-Use the current private source tree (0.3.1.dev0) for the tutorials.
+Use the current private source tree (0.3.1.dev1) for the tutorials.
 
 From the project root, create a Python 3.13 environment and activate it before installing the package.
 
@@ -26,3 +26,25 @@ Use Python 3.11 for isolated model environments. Set `SMK_CYTOSPACE_PYTHON` to t
 Set `SMK_TANGRAM_REFINEMENT_PYTHON` to a refined-tangram 0.1.0 interpreter. For segmentation, install the stardist or cellpose extra, or set `SMK_SEGMENTATION_PYTHON` to an environment with the selected model. First use may download weights. The Visium notebook also uses tifffile, scikit-image and scikit-learn.
 
 The `pathology` extra installs PyTorch, OpenCV and scikit-image. For a separate inference environment, install this extra there and set `SMK_SEGMENTATION_PYTHON` to its Python executable. The mouse brain Visium tutorial uses Cellpose-SAM 4.2.1 with `cpsam_v2`. The notebooks extra includes Scanpy and umap-learn for the reference embedding. The Visium tutorial also downloads the Allen annotation table (1.39 GB). Allow at least 17 GB of disk space for the full-resolution fluorescence image, the Allen HPF matrix, model weights and derived caches. Set `SMK_RAW` to a dedicated cache folder. To use CellViT-256 or HoVer-Net on H&E, install the optional `pathology` extra. See [preprocessing](api_pp.md) for model sources.
+
+## Optional mapping runtimes
+
+The 21 methods under `task="native"` require the separate private H5AD runner suite (tested with 0.5.91). Keep its `methods` and sibling `software` directories together. Install each selected solver in its worker environment. The SpatialMapKit wheel does not include these runners, third-party source or licenses.
+
+Set these variables before launching Jupyter, or supply the paths as `solve(runners=..., python=...)`.
+
+```bash
+export SMK_NATIVE_RUNNERS=/path/to/suite/methods
+export SMK_NATIVE_PYTHON=/path/to/worker/bin/python
+export SMK_TANGRAM_PYTHON=/path/to/tangram/bin/python
+```
+
+A method-specific `SMK_<METHOD>_PYTHON` or `SMK_<METHOD>_RUNNERS` overrides the shared setting. Use uppercase method IDs. R-based methods need Rscript on PATH or `rscript=`. DEEPsc needs a licensed MATLAB installation on PATH or `matlab=`. Each call writes the training panel into a new temporary directory and runs the selected script in a separate process. Only use trusted runner directories.
+
+The three capacity examples use Pearson in the main environment, `SMK_CYTOSPACE_PYTHON` with CytoSPACE and R/Seurat, and `SMK_TANGRAM_REFINEMENT_PYTHON` with refined-tangram 0.1.0.
+
+## Runtime compatibility
+
+SpatialMapKit 0.3.1.dev1 loads the separate 0.5.91 H5AD runner suite. The native adapter reads the primary binary export selected by each runner. See the method's upstream documentation for its original output. A runner may select spots by maximum weight, fill a separate quota, or retain discrete pairs. These operations can give different answers from the continuous map.
+
+On Windows, SIMO and SpaTrio use a process-local compatibility hook for Scanpy 1.10.3 and igraph random bits. CellMap uses serial R dispatch and explicitly resolves `stats::runif` in its coordinate worker. Different random streams can change individual draws. DEEPsc loads the MATLAB source tree from `software/DEEPsc` beside the runner directory or from `SMK_DEEPSC_SOURCE`.

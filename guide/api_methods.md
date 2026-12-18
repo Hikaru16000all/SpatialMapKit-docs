@@ -1,6 +1,6 @@
 # Developer API
 
-See [Choosing a mapping method](mapping_methods.md) for interactive solvers and external workflows.
+See [Choosing a mapping method](mapping_methods.md) for capacity-based mapping and the 21 isolated native runners. Use `smk.methods.list(task="native")` for their IDs. Availability in the catalog does not check installed dependencies.
 
 ```{py:function} spatialmapkit.methods.list(task=None)
 Discover methods by task and check interactive availability.

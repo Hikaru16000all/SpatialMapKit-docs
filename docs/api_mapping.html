@@ -263,7 +263,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="spatialmapkit.Mapping">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">spatialmapkit.</span></span><span class="sig-name descname"><span class="pre">Mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spatial</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'cell_unique'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.Mapping" title="Link to this definition">¶</a></dt>
-<dd><p>Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one distinct reference per spatial unit, spot_capacity for multiple cells at a spot, or cell_weighted for weighted reference neighbors.</p>
+<dd><p>Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one distinct reference per spatial unit, spot_capacity for multiple cells at a spot, cell_weighted for weighted reference neighbors, or native for an isolated method-specific runner.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -419,6 +419,10 @@
 <p>Call <code class="docutils literal notranslate"><span class="pre">run.with_candidates(scores,</span> <span class="pre">semantics=&quot;similarity&quot;,</span> <span class="pre">axis=&quot;reference&quot;)</span></code> to create a separate run with labeled candidates. DataFrame rows must match reference IDs and columns must match spatial IDs. Use <code class="docutils literal notranslate"><span class="pre">axis=&quot;spatial&quot;</span></code> for the transpose. Declare similarity, distance, probability or mass. Mark absent candidates with NaN. For repeated draws, this interface assumes a shared score per reference and spot. Preserve any native coordinates separately.</p>
 </section>
 </section>
+<section id="native-assignments">
+<h2>Native assignments<a class="headerlink" href="#native-assignments" title="Link to this heading">¶</a></h2>
+<p>Prepare <code class="docutils literal notranslate"><span class="pre">task=&quot;native&quot;</span></code> with raw counts and coordinates in <code class="docutils literal notranslate"><span class="pre">obsm[&quot;spatial&quot;]</span></code>. Omit capacity. Use <code class="docutils literal notranslate"><span class="pre">cell_type=&quot;cell_type&quot;</span></code> to select a reference annotation column. The method receives only the training panel and the specified annotations. A <code class="docutils literal notranslate"><span class="pre">NativeMappingRun</span></code> exposes <code class="docutils literal notranslate"><span class="pre">assignments</span></code>, <code class="docutils literal notranslate"><span class="pre">reconstruct</span></code>, <code class="docutils literal notranslate"><span class="pre">transfer</span></code>, <code class="docutils literal notranslate"><span class="pre">composition</span></code> and <code class="docutils literal notranslate"><span class="pre">expression_frames</span></code>. Its binary pairs carry no probabilities. Inspect <code class="docutils literal notranslate"><span class="pre">result.provenance[&quot;primary_export&quot;]</span></code> and <code class="docutils literal notranslate"><span class="pre">result.provenance[&quot;strategy&quot;]</span></code> for the output and discretization rule. A cell can occur at multiple spots. An empty spot has <code class="docutils literal notranslate"><span class="pre">prediction_valid=False</span></code>. For within-spot refinement with binary pairs, use <code class="docutils literal notranslate"><span class="pre">area_rank</span></code>. Neighborhood methods require additional candidate scores.</p>
+</section>
 </section>
 
         </article>
@@ -507,6 +511,7 @@
 <li><a class="reference internal" href="#external-candidates">External candidates</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#native-assignments">Native assignments</a></li>
 </ul>
 </li>
 </ul>

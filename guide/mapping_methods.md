@@ -1,6 +1,6 @@
 # Choosing a mapping method
 
-Three of the 24 methods below run through `smk.Mapping` in a fresh session. We fit all three on one Visium field. For the other 21, see the external workflows under Run mapping.
+Choose the task first. Three methods use a shared spot capacity in this example. The other 21 use their own assignment rules through isolated runners. Both workflows use the same P26 training genes.
 
 ## Import packages
 
@@ -57,7 +57,9 @@ plt.show()
 
 ## Run mapping
 
-List interactive methods for mixed spots. This includes additional solvers outside the 24. The list checks API support only. Install both optional runtimes before running the whole notebook. The reference labels here come from RNA clustering.
+### Supply a capacity for each spot
+
+Select `spot_capacity` when you know how many cells to place at each spot. We estimate this once using training RNA. The reference labels come from RNA clustering. The catalog lists API support, including additional methods outside this guide.
 
 ```python
 print([m["id"] for m in smk.methods.list(task="spot_capacity") if m["interactive"]])
@@ -116,103 +118,131 @@ print(len(tangram_refinement.assignments))
 570
 ```
 
-### External workflows
+### Use each method’s own assignments
 
-These entry points refer to upstream software and are not executed here. Follow each link for input objects and parameters. For distances choose minima, for similarities choose maxima. Embeddings need a matching step. To reuse an external solver in SpatialMapKit, wrap it with `smk.methods.register` under a new name and return labeled assignments or a spot-by-cell score table with higher scores for better matches. The registered `tangram` file workflow is separate from the interactive `tangram_refinement` solver.
+Select `native` to run an external solver with its own assignment rules. Omit capacity. The input contains only training counts, reference labels and spatial coordinates. A reference may appear at several spots, and some spots may remain empty.
+
+Install the private H5AD runner suite (tested with 0.5.91) and the methods you plan to use. Set `SMK_NATIVE_RUNNERS` to its directory of `run_<method>.py` files and `SMK_NATIVE_PYTHON` to the worker interpreter. Override either per method, for example with `SMK_TANGRAM_PYTHON`. Harmony, LIGER, Seurat Transfer, CellMap, Cell2Spatial and CMAP need R packages. DEEPsc needs MATLAB. Use `rscript=` or `matlab=` for an executable outside PATH.
+
+The exported pairs can be native assignments or a discrete selection from scores. Check `mapped.provenance["strategy"]` and `mapped.provenance["primary_export"]`. Each cell–spot pair counts once. The example prints the number of assignments and the number of occupied spots.
+
+Choose one method below. The example runs Tangram. Each entry in the guide shows the replacement call.
+
+The notebook runs Pearson, CytoSPACE, Tangram Refinement and Tangram. All 21 native calls were also tested separately on this field. On Windows, the adapter uses serial R dispatch for CellMap and the newer Scanpy random-bit interface for SIMO and SpaTrio with Scanpy 1.10.3. DEEPsc uses the MATLAB sources under `software/DEEPsc` or `SMK_DEEPSC_SOURCE`.
+
+```python
+native = smk.Mapping(reference, query, task="native").prepare(features=genes)
+print([m["id"] for m in smk.methods.list(task="native")])
+```
+
+```text
+['tangram', 'euclidean', 'spearman', 'spage', 'celloc', 'cellrefiner', 'come', 'novosparc', 'polyomino', 'simo', 'spaotsc', 'spatrio', 'stem', 'swot', 'harmony', 'liger', 'seurattransfer', 'cellmap', 'cell2spatial', 'cmap', 'deepsc']
+```
+
+```python
+mapped = native.solve(method="tangram")
+print(len(mapped.assignments), mapped.assignments.spatial_id.nunique())
+```
+
+```text
+570 127
+```
 
 #### Expression similarity
 
 **[Euclidean](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.cdist.html)** · Choose the closest expression vector when both assays are on a comparable scale.
 
-`cdist(cells, spots, metric="euclidean")`
+`native.solve(method="euclidean")`
 
 **[Spearman](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html)** · Correlate gene ranks when assays preserve ordering better than magnitude. Tied zeros reduce information.
 
-`spearmanr(cell, spot).statistic`
+`native.solve(method="spearman")`
 
 #### Shared representations and anchors
 
 **[Harmony](https://github.com/immunogenomics/harmony)** · Correct assay effects in joint PCA space, then match neighbors when both assays contain similar populations.
 
-`RunHarmony() → kNN`
+`native.solve(method="harmony")`
 
 **[LIGER](https://github.com/welch-lab/liger)** · Separate shared programs from assay-specific factors before matching cells across platforms.
 
-`runINMF() → quantileNorm() → kNN`
+`native.solve(method="liger")`
 
 **[Seurat Transfer](https://github.com/satijalab/seurat)** · Find anchors between a labeled reference and a query to transfer labels or expression.
 
-`FindTransferAnchors() → TransferData()`
+`native.solve(method="seurattransfer")`
 
 **[SpaGE](https://github.com/tabdelaal/SpaGE)** · Align principal directions and borrow expression from nearby cells for a small spatial panel.
 
-`SpaGE()`
+`native.solve(method="spage")`
 
 #### Spot composition and regional constraints
 
 **[Cell2Spatial](https://github.com/lihuamei/Cell2Spatial)** · Estimate cell counts and match compatible cells to mixed spots when occupancy varies across tissue.
 
-`runCell2Spatial()`
+`native.solve(method="cell2spatial")`
 
 **[CellMap](https://github.com/liuhong-jia/CellMap)** · Use stable genes to estimate occupancy before assigning cells to multicellular spots.
 
-`CellMap()`
+`native.solve(method="cellmap")`
 
 **[CMAP](https://github.com/SuoLab-GZLab/CMAP)** · Infer tissue domains and predict domain membership for cells when tissue has distinct zones.
 
-`doHMRF() → PredictDomain()`
+`native.solve(method="cmap")`
 
 **[Polyomino](https://github.com/JiekaiLab/Polyomino)** · Constrain cell placement across several regional scales when individual spots are noisy.
 
-`Polyomino.allocate() → spot_matrix`
+`native.solve(method="polyomino")`
 
 #### Optimal transport and spatial structure
 
 **[Celloc](https://github.com/wwYinYin/Celloc)** · Learn transport weights between assays to recover cell locations or reconstruct mixed spots.
 
-`paired_align()`
+`native.solve(method="celloc")`
 
 **[CellRefiner](https://github.com/XiangyuKuang/cellrefiner)** · Combine expression and geometry, then use physical forces for subspot positioning.
 
-`spatial_mapping()`
+`native.solve(method="cellrefiner")`
 
 **[novoSpaRc](https://github.com/rajewsky-lab/novosparc)** · Match expression distances to tissue geometry when spatial landmarks are sparse.
 
-`Tissue.reconstruct()`
+`native.solve(method="novosparc")`
 
 **[SIMO](https://github.com/ZJUFanLab/SIMO)** · Match features and neighborhood structures to place single-cell profiles in a spatial multi-omics workflow.
 
-`alignment_1() → assign_coord_1()`
+`native.solve(method="simo")`
 
 **[SpaOTsc](https://github.com/zcang/SpaOTsc)** · Use structured transport to balance marker agreement and spatial distances for a partial spatial atlas.
 
-`spatial_sc.transport_plan()`
+`native.solve(method="spaotsc")`
 
 **[SpaTrio](https://github.com/ZJUFanLab/SpaTrio)** · Align neighborhood geometry and shared RNA to localize paired single-cell modalities.
 
-`ot_alignment() → assign_coord()`
+`native.solve(method="spatrio")`
 
 **[SWOT](https://github.com/GaoLabXDU/SWOT)** · Weight transport by spatial context when both spot composition and cell locations are needed.
 
-`compute_transportplan() → swot_deconvolution() → swot_restruction()`
+`native.solve(method="swot")`
 
 #### Learned and probabilistic maps
 
 **[COME](https://github.com/cindyway/COME)** · Use contrastive training to learn cell contributions to spots across assays.
 
-`pretrain_ae() → MapNet → Coefficient`
+`native.solve(method="come")`
+
+On this P26 field, COME assigned all 1,250 cells to one spot. On a larger field, only two of 742 spots received cells. Avoid using these assignments for spatial reconstruction.
 
 **[DEEPsc](https://github.com/fmaseda/DEEPsc)** · Train a neural similarity model on a spatial atlas for mapping noisy cell profiles.
 
-`TrainDEEPsc → RunMatchingAlgorithms (MATLAB)`
+`native.solve(method="deepsc")`
 
 **[STEM](https://github.com/WhirlFirst/STEM)** · Transfer learned representations to predict spot weights for single-cell RNA profiles.
 
-`SOmodel → netsc2st`
+`native.solve(method="stem")`
 
 **[Tangram](https://github.com/broadinstitute/Tangram)** · Optimize soft cell weights to reproduce measured spatial RNA. Use the weights to project other features.
 
-`tg.pp_adatas() → tg.map_cells_to_space()`
+`native.solve(method="tangram")`
 
 ## Transfer features
 

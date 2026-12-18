@@ -260,7 +260,7 @@
         <article role="main" id="furo-main-content">
           <section id="choosing-a-mapping-method">
 <h1>Choosing a mapping method<a class="headerlink" href="#choosing-a-mapping-method" title="Link to this heading">¶</a></h1>
-<p>Three of the 24 methods below run through <code class="docutils literal notranslate"><span class="pre">smk.Mapping</span></code> in a fresh session. We fit all three on one Visium field. For the other 21, see the external workflows under Run mapping.</p>
+<p>Choose the task first. Three methods use a shared spot capacity in this example. The other 21 use their own assignment rules through isolated runners. Both workflows use the same P26 training genes.</p>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -312,7 +312,9 @@
 </section>
 <section id="run-mapping">
 <h2>Run mapping<a class="headerlink" href="#run-mapping" title="Link to this heading">¶</a></h2>
-<p>List interactive methods for mixed spots. This includes additional solvers outside the 24. The list checks API support only. Install both optional runtimes before running the whole notebook. The reference labels here come from RNA clustering.</p>
+<section id="supply-a-capacity-for-each-spot">
+<h3>Supply a capacity for each spot<a class="headerlink" href="#supply-a-capacity-for-each-spot" title="Link to this heading">¶</a></h3>
+<p>Select <code class="docutils literal notranslate"><span class="pre">spot_capacity</span></code> when you know how many cells to place at each spot. We estimate this once using training RNA. The reference labels come from RNA clustering. The catalog lists API support, including additional methods outside this guide.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">([</span><span class="n">m</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">smk</span><span class="o">.</span><span class="n">methods</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">task</span><span class="o">=</span><span class="s2">"spot_capacity"</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="s2">"interactive"</span><span class="p">]])</span>
 </pre></div>
 </div>
@@ -327,6 +329,7 @@
 <span class="p">)</span>
 </pre></div>
 </div>
+</section>
 <section id="pearson">
 <h3>Pearson<a class="headerlink" href="#pearson" title="Link to this heading">¶</a></h3>
 <p>Match cells and spots with correlated expression profiles. Use this simple reference when the two assays share many informative genes.</p>
@@ -360,65 +363,84 @@
 </pre></div>
 </div>
 </section>
-<section id="external-workflows">
-<h3>External workflows<a class="headerlink" href="#external-workflows" title="Link to this heading">¶</a></h3>
-<p>These entry points refer to upstream software and are not executed here. Follow each link for input objects and parameters. For distances choose minima, for similarities choose maxima. Embeddings need a matching step. To reuse an external solver in SpatialMapKit, wrap it with <code class="docutils literal notranslate"><span class="pre">smk.methods.register</span></code> under a new name and return labeled assignments or a spot-by-cell score table with higher scores for better matches. The registered <code class="docutils literal notranslate"><span class="pre">tangram</span></code> file workflow is separate from the interactive <code class="docutils literal notranslate"><span class="pre">tangram_refinement</span></code> solver.</p>
+<section id="use-each-methods-own-assignments">
+<h3>Use each method’s own assignments<a class="headerlink" href="#use-each-methods-own-assignments" title="Link to this heading">¶</a></h3>
+<p>Select <code class="docutils literal notranslate"><span class="pre">native</span></code> to run an external solver with its own assignment rules. Omit capacity. The input contains only training counts, reference labels and spatial coordinates. A reference may appear at several spots, and some spots may remain empty.</p>
+<p>Install the private H5AD runner suite (tested with 0.5.91) and the methods you plan to use. Set <code class="docutils literal notranslate"><span class="pre">SMK_NATIVE_RUNNERS</span></code> to its directory of <code class="docutils literal notranslate"><span class="pre">run_&lt;method&gt;.py</span></code> files and <code class="docutils literal notranslate"><span class="pre">SMK_NATIVE_PYTHON</span></code> to the worker interpreter. Override either per method, for example with <code class="docutils literal notranslate"><span class="pre">SMK_TANGRAM_PYTHON</span></code>. Harmony, LIGER, Seurat Transfer, CellMap, Cell2Spatial and CMAP need R packages. DEEPsc needs MATLAB. Use <code class="docutils literal notranslate"><span class="pre">rscript=</span></code> or <code class="docutils literal notranslate"><span class="pre">matlab=</span></code> for an executable outside PATH.</p>
+<p>The exported pairs can be native assignments or a discrete selection from scores. Check <code class="docutils literal notranslate"><span class="pre">mapped.provenance[&quot;strategy&quot;]</span></code> and <code class="docutils literal notranslate"><span class="pre">mapped.provenance[&quot;primary_export&quot;]</span></code>. Each cell–spot pair counts once. The example prints the number of assignments and the number of occupied spots.</p>
+<p>Choose one method below. The example runs Tangram. Each entry in the guide shows the replacement call.</p>
+<p>The notebook runs Pearson, CytoSPACE, Tangram Refinement and Tangram. All 21 native calls were also tested separately on this field. On Windows, the adapter uses serial R dispatch for CellMap and the newer Scanpy random-bit interface for SIMO and SpaTrio with Scanpy 1.10.3. DEEPsc uses the MATLAB sources under <code class="docutils literal notranslate"><span class="pre">software/DEEPsc</span></code> or <code class="docutils literal notranslate"><span class="pre">SMK_DEEPSC_SOURCE</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">native</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">Mapping</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"native"</span><span class="p">)</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">m</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">smk</span><span class="o">.</span><span class="n">methods</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">task</span><span class="o">=</span><span class="s2">"native"</span><span class="p">)])</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>['tangram', 'euclidean', 'spearman', 'spage', 'celloc', 'cellrefiner', 'come', 'novosparc', 'polyomino', 'simo', 'spaotsc', 'spatrio', 'stem', 'swot', 'harmony', 'liger', 'seurattransfer', 'cellmap', 'cell2spatial', 'cmap', 'deepsc']
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mapped</span> <span class="o">=</span> <span class="n">native</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"tangram"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mapped</span><span class="o">.</span><span class="n">assignments</span><span class="p">),</span> <span class="n">mapped</span><span class="o">.</span><span class="n">assignments</span><span class="o">.</span><span class="n">spatial_id</span><span class="o">.</span><span class="n">nunique</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>570 127
+</pre></div>
+</div>
 <section id="expression-similarity">
 <h4>Expression similarity<a class="headerlink" href="#expression-similarity" title="Link to this heading">¶</a></h4>
 <p><strong><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.cdist.html">Euclidean</a></strong> · Choose the closest expression vector when both assays are on a comparable scale.</p>
-<p><code class="docutils literal notranslate"><span class="pre">cdist(cells,</span> <span class="pre">spots,</span> <span class="pre">metric=&quot;euclidean&quot;)</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;euclidean&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html">Spearman</a></strong> · Correlate gene ranks when assays preserve ordering better than magnitude. Tied zeros reduce information.</p>
-<p><code class="docutils literal notranslate"><span class="pre">spearmanr(cell,</span> <span class="pre">spot).statistic</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;spearman&quot;)</span></code></p>
 </section>
 <section id="shared-representations-and-anchors">
 <h4>Shared representations and anchors<a class="headerlink" href="#shared-representations-and-anchors" title="Link to this heading">¶</a></h4>
 <p><strong><a class="reference external" href="https://github.com/immunogenomics/harmony">Harmony</a></strong> · Correct assay effects in joint PCA space, then match neighbors when both assays contain similar populations.</p>
-<p><code class="docutils literal notranslate"><span class="pre">RunHarmony()</span> <span class="pre">→</span> <span class="pre">kNN</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;harmony&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/welch-lab/liger">LIGER</a></strong> · Separate shared programs from assay-specific factors before matching cells across platforms.</p>
-<p><code class="docutils literal notranslate"><span class="pre">runINMF()</span> <span class="pre">→</span> <span class="pre">quantileNorm()</span> <span class="pre">→</span> <span class="pre">kNN</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;liger&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/satijalab/seurat">Seurat Transfer</a></strong> · Find anchors between a labeled reference and a query to transfer labels or expression.</p>
-<p><code class="docutils literal notranslate"><span class="pre">FindTransferAnchors()</span> <span class="pre">→</span> <span class="pre">TransferData()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;seurattransfer&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/tabdelaal/SpaGE">SpaGE</a></strong> · Align principal directions and borrow expression from nearby cells for a small spatial panel.</p>
-<p><code class="docutils literal notranslate"><span class="pre">SpaGE()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;spage&quot;)</span></code></p>
 </section>
 <section id="spot-composition-and-regional-constraints">
 <h4>Spot composition and regional constraints<a class="headerlink" href="#spot-composition-and-regional-constraints" title="Link to this heading">¶</a></h4>
 <p><strong><a class="reference external" href="https://github.com/lihuamei/Cell2Spatial">Cell2Spatial</a></strong> · Estimate cell counts and match compatible cells to mixed spots when occupancy varies across tissue.</p>
-<p><code class="docutils literal notranslate"><span class="pre">runCell2Spatial()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cell2spatial&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/liuhong-jia/CellMap">CellMap</a></strong> · Use stable genes to estimate occupancy before assigning cells to multicellular spots.</p>
-<p><code class="docutils literal notranslate"><span class="pre">CellMap()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cellmap&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/SuoLab-GZLab/CMAP">CMAP</a></strong> · Infer tissue domains and predict domain membership for cells when tissue has distinct zones.</p>
-<p><code class="docutils literal notranslate"><span class="pre">doHMRF()</span> <span class="pre">→</span> <span class="pre">PredictDomain()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cmap&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/JiekaiLab/Polyomino">Polyomino</a></strong> · Constrain cell placement across several regional scales when individual spots are noisy.</p>
-<p><code class="docutils literal notranslate"><span class="pre">Polyomino.allocate()</span> <span class="pre">→</span> <span class="pre">spot_matrix</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;polyomino&quot;)</span></code></p>
 </section>
 <section id="optimal-transport-and-spatial-structure">
 <h4>Optimal transport and spatial structure<a class="headerlink" href="#optimal-transport-and-spatial-structure" title="Link to this heading">¶</a></h4>
 <p><strong><a class="reference external" href="https://github.com/wwYinYin/Celloc">Celloc</a></strong> · Learn transport weights between assays to recover cell locations or reconstruct mixed spots.</p>
-<p><code class="docutils literal notranslate"><span class="pre">paired_align()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;celloc&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/XiangyuKuang/cellrefiner">CellRefiner</a></strong> · Combine expression and geometry, then use physical forces for subspot positioning.</p>
-<p><code class="docutils literal notranslate"><span class="pre">spatial_mapping()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cellrefiner&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/rajewsky-lab/novosparc">novoSpaRc</a></strong> · Match expression distances to tissue geometry when spatial landmarks are sparse.</p>
-<p><code class="docutils literal notranslate"><span class="pre">Tissue.reconstruct()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;novosparc&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/ZJUFanLab/SIMO">SIMO</a></strong> · Match features and neighborhood structures to place single-cell profiles in a spatial multi-omics workflow.</p>
-<p><code class="docutils literal notranslate"><span class="pre">alignment_1()</span> <span class="pre">→</span> <span class="pre">assign_coord_1()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;simo&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/zcang/SpaOTsc">SpaOTsc</a></strong> · Use structured transport to balance marker agreement and spatial distances for a partial spatial atlas.</p>
-<p><code class="docutils literal notranslate"><span class="pre">spatial_sc.transport_plan()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;spaotsc&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/ZJUFanLab/SpaTrio">SpaTrio</a></strong> · Align neighborhood geometry and shared RNA to localize paired single-cell modalities.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ot_alignment()</span> <span class="pre">→</span> <span class="pre">assign_coord()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;spatrio&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/GaoLabXDU/SWOT">SWOT</a></strong> · Weight transport by spatial context when both spot composition and cell locations are needed.</p>
-<p><code class="docutils literal notranslate"><span class="pre">compute_transportplan()</span> <span class="pre">→</span> <span class="pre">swot_deconvolution()</span> <span class="pre">→</span> <span class="pre">swot_restruction()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;swot&quot;)</span></code></p>
 </section>
 <section id="learned-and-probabilistic-maps">
 <h4>Learned and probabilistic maps<a class="headerlink" href="#learned-and-probabilistic-maps" title="Link to this heading">¶</a></h4>
 <p><strong><a class="reference external" href="https://github.com/cindyway/COME">COME</a></strong> · Use contrastive training to learn cell contributions to spots across assays.</p>
-<p><code class="docutils literal notranslate"><span class="pre">pretrain_ae()</span> <span class="pre">→</span> <span class="pre">MapNet</span> <span class="pre">→</span> <span class="pre">Coefficient</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;come&quot;)</span></code></p>
+<p>On this P26 field, COME assigned all 1,250 cells to one spot. On a larger field, only two of 742 spots received cells. Avoid using these assignments for spatial reconstruction.</p>
 <p><strong><a class="reference external" href="https://github.com/fmaseda/DEEPsc">DEEPsc</a></strong> · Train a neural similarity model on a spatial atlas for mapping noisy cell profiles.</p>
-<p><code class="docutils literal notranslate"><span class="pre">TrainDEEPsc</span> <span class="pre">→</span> <span class="pre">RunMatchingAlgorithms</span> <span class="pre">(MATLAB)</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;deepsc&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/WhirlFirst/STEM">STEM</a></strong> · Transfer learned representations to predict spot weights for single-cell RNA profiles.</p>
-<p><code class="docutils literal notranslate"><span class="pre">SOmodel</span> <span class="pre">→</span> <span class="pre">netsc2st</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;stem&quot;)</span></code></p>
 <p><strong><a class="reference external" href="https://github.com/broadinstitute/Tangram">Tangram</a></strong> · Optimize soft cell weights to reproduce measured spatial RNA. Use the weights to project other features.</p>
-<p><code class="docutils literal notranslate"><span class="pre">tg.pp_adatas()</span> <span class="pre">→</span> <span class="pre">tg.map_cells_to_space()</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;tangram&quot;)</span></code></p>
 </section>
 </section>
 </section>
@@ -506,10 +528,11 @@
 <li><a class="reference internal" href="#load-and-preprocess">Load and preprocess</a></li>
 <li><a class="reference internal" href="#explore-the-tissue">Explore the tissue</a></li>
 <li><a class="reference internal" href="#run-mapping">Run mapping</a><ul>
+<li><a class="reference internal" href="#supply-a-capacity-for-each-spot">Supply a capacity for each spot</a></li>
 <li><a class="reference internal" href="#pearson">Pearson</a></li>
 <li><a class="reference internal" href="#cytospace">CytoSPACE</a></li>
 <li><a class="reference internal" href="#tangram-refinement">Tangram Refinement</a></li>
-<li><a class="reference internal" href="#external-workflows">External workflows</a><ul>
+<li><a class="reference internal" href="#use-each-methods-own-assignments">Use each method’s own assignments</a><ul>
 <li><a class="reference internal" href="#expression-similarity">Expression similarity</a></li>
 <li><a class="reference internal" href="#shared-representations-and-anchors">Shared representations and anchors</a></li>
 <li><a class="reference internal" href="#spot-composition-and-regional-constraints">Spot composition and regional constraints</a></li>

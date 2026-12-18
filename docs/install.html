@@ -260,7 +260,7 @@
         <article role="main" id="furo-main-content">
           <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
-<p>Use the current private source tree (0.3.1.dev0) for the tutorials.</p>
+<p>Use the current private source tree (0.3.1.dev1) for the tutorials.</p>
 <p>From the project root, create a Python 3.13 environment and activate it before installing the package.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 <span class="c1"># Linux or macOS</span>
@@ -278,6 +278,23 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <p>Use Python 3.11 for isolated model environments. Set <code class="docutils literal notranslate"><span class="pre">SMK_CYTOSPACE_PYTHON</span></code> to the interpreter with <a class="reference external" href="https://github.com/digitalcytometry/CytoSPACE/tree/6dfc9bd37d8c52697d86d4affd144a427619c81a">CytoSPACE 1.1.0</a>, NumPy below 2, pandas 2.1–2.2, datatable, Scanpy and OR-Tools 9.10.4067. Put Rscript with Seurat and dplyr on PATH for fraction estimation.</p>
 <p>Set <code class="docutils literal notranslate"><span class="pre">SMK_TANGRAM_REFINEMENT_PYTHON</span></code> to a refined-tangram 0.1.0 interpreter. For segmentation, install the stardist or cellpose extra, or set <code class="docutils literal notranslate"><span class="pre">SMK_SEGMENTATION_PYTHON</span></code> to an environment with the selected model. First use may download weights. The Visium notebook also uses tifffile, scikit-image and scikit-learn.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">pathology</span></code> extra installs PyTorch, OpenCV and scikit-image. For a separate inference environment, install this extra there and set <code class="docutils literal notranslate"><span class="pre">SMK_SEGMENTATION_PYTHON</span></code> to its Python executable. The mouse brain Visium tutorial uses Cellpose-SAM 4.2.1 with <code class="docutils literal notranslate"><span class="pre">cpsam_v2</span></code>. The notebooks extra includes Scanpy and umap-learn for the reference embedding. The Visium tutorial also downloads the Allen annotation table (1.39 GB). Allow at least 17 GB of disk space for the full-resolution fluorescence image, the Allen HPF matrix, model weights and derived caches. Set <code class="docutils literal notranslate"><span class="pre">SMK_RAW</span></code> to a dedicated cache folder. To use CellViT-256 or HoVer-Net on H&amp;E, install the optional <code class="docutils literal notranslate"><span class="pre">pathology</span></code> extra. See <a class="reference internal" href="api_pp.html"><span class="std std-doc">preprocessing</span></a> for model sources.</p>
+</section>
+<section id="optional-mapping-runtimes">
+<h2>Optional mapping runtimes<a class="headerlink" href="#optional-mapping-runtimes" title="Link to this heading">¶</a></h2>
+<p>The 21 methods under <code class="docutils literal notranslate"><span class="pre">task=&quot;native&quot;</span></code> require the separate private H5AD runner suite (tested with 0.5.91). Keep its <code class="docutils literal notranslate"><span class="pre">methods</span></code> and sibling <code class="docutils literal notranslate"><span class="pre">software</span></code> directories together. Install each selected solver in its worker environment. The SpatialMapKit wheel does not include these runners, third-party source or licenses.</p>
+<p>Set these variables before launching Jupyter, or supply the paths as <code class="docutils literal notranslate"><span class="pre">solve(runners=...,</span> <span class="pre">python=...)</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">SMK_NATIVE_RUNNERS</span><span class="o">=</span>/path/to/suite/methods
+<span class="nb">export</span><span class="w"> </span><span class="nv">SMK_NATIVE_PYTHON</span><span class="o">=</span>/path/to/worker/bin/python
+<span class="nb">export</span><span class="w"> </span><span class="nv">SMK_TANGRAM_PYTHON</span><span class="o">=</span>/path/to/tangram/bin/python
+</pre></div>
+</div>
+<p>A method-specific <code class="docutils literal notranslate"><span class="pre">SMK_&lt;METHOD&gt;_PYTHON</span></code> or <code class="docutils literal notranslate"><span class="pre">SMK_&lt;METHOD&gt;_RUNNERS</span></code> overrides the shared setting. Use uppercase method IDs. R-based methods need Rscript on PATH or <code class="docutils literal notranslate"><span class="pre">rscript=</span></code>. DEEPsc needs a licensed MATLAB installation on PATH or <code class="docutils literal notranslate"><span class="pre">matlab=</span></code>. Each call writes the training panel into a new temporary directory and runs the selected script in a separate process. Only use trusted runner directories.</p>
+<p>The three capacity examples use Pearson in the main environment, <code class="docutils literal notranslate"><span class="pre">SMK_CYTOSPACE_PYTHON</span></code> with CytoSPACE and R/Seurat, and <code class="docutils literal notranslate"><span class="pre">SMK_TANGRAM_REFINEMENT_PYTHON</span></code> with refined-tangram 0.1.0.</p>
+</section>
+<section id="runtime-compatibility">
+<h2>Runtime compatibility<a class="headerlink" href="#runtime-compatibility" title="Link to this heading">¶</a></h2>
+<p>SpatialMapKit 0.3.1.dev1 loads the separate 0.5.91 H5AD runner suite. The native adapter reads the primary binary export selected by each runner. See the method’s upstream documentation for its original output. A runner may select spots by maximum weight, fill a separate quota, or retain discrete pairs. These operations can give different answers from the continuous map.</p>
+<p>On Windows, SIMO and SpaTrio use a process-local compatibility hook for Scanpy 1.10.3 and igraph random bits. CellMap uses serial R dispatch and explicitly resolves <code class="docutils literal notranslate"><span class="pre">stats::runif</span></code> in its coordinate worker. Different random streams can change individual draws. DEEPsc loads the MATLAB source tree from <code class="docutils literal notranslate"><span class="pre">software/DEEPsc</span></code> beside the runner directory or from <code class="docutils literal notranslate"><span class="pre">SMK_DEEPSC_SOURCE</span></code>.</p>
 </section>
 </section>
 
@@ -338,6 +355,8 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
             <ul>
 <li><a class="reference internal" href="#">Installation</a><ul>
 <li><a class="reference internal" href="#optional-visium-environments">Optional Visium environments</a></li>
+<li><a class="reference internal" href="#optional-mapping-runtimes">Optional mapping runtimes</a></li>
+<li><a class="reference internal" href="#runtime-compatibility">Runtime compatibility</a></li>
 </ul>
 </li>
 </ul>

@@ -1,7 +1,7 @@
 # Mapping
 
 ```{py:class} spatialmapkit.Mapping(reference: object, spatial: object, task: str = 'cell_unique')
-Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one distinct reference per spatial unit, spot_capacity for multiple cells at a spot, or cell_weighted for weighted reference neighbors.
+Create a mapping problem from reference and spatial AnnData objects. Use cell_unique for one distinct reference per spatial unit, spot_capacity for multiple cells at a spot, cell_weighted for weighted reference neighbors, or native for an isolated method-specific runner.
 ```
 
 ```{py:method} spatialmapkit.Mapping.prepare(*, features='shared', layer=None, capacity=None, capacity_source='user', spatial_key='spatial', transform='log1p')
@@ -109,3 +109,7 @@ The [localization tutorial](localization.md) runs all three on the same assignme
 ### External candidates
 
 Call `run.with_candidates(scores, semantics="similarity", axis="reference")` to create a separate run with labeled candidates. DataFrame rows must match reference IDs and columns must match spatial IDs. Use `axis="spatial"` for the transpose. Declare similarity, distance, probability or mass. Mark absent candidates with NaN. For repeated draws, this interface assumes a shared score per reference and spot. Preserve any native coordinates separately.
+
+## Native assignments
+
+Prepare `task="native"` with raw counts and coordinates in `obsm["spatial"]`. Omit capacity. Use `cell_type="cell_type"` to select a reference annotation column. The method receives only the training panel and the specified annotations. A `NativeMappingRun` exposes `assignments`, `reconstruct`, `transfer`, `composition` and `expression_frames`. Its binary pairs carry no probabilities. Inspect `result.provenance["primary_export"]` and `result.provenance["strategy"]` for the output and discretization rule. A cell can occur at multiple spots. An empty spot has `prediction_valid=False`. For within-spot refinement with binary pairs, use `area_rank`. Neighborhood methods require additional candidate scores.
