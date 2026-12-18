@@ -505,38 +505,57 @@ custom                         2                  20                   7        
 <section id="infer-positions-within-each-spot">
 <h2>Infer positions within each spot<a class="headerlink" href="#infer-positions-within-each-spot" title="Link to this heading">¶</a></h2>
 <p>A spot assignment tells us which cells share a spot. It does not tell us which nucleus belongs to each cell. Keep the assignment fixed and choose one of three experimental ways to match cells to segmented nuclei. A nucleus can be used at most once. Cells without a match keep missing coordinates.</p>
-<section id="continuous-coordinates-and-segmented-nuclei">
-<h3>Continuous coordinates and segmented nuclei<a class="headerlink" href="#continuous-coordinates-and-segmented-nuclei" title="Link to this heading">¶</a></h3>
-<p>A different approach estimates an (x, y) position directly. The earlier coordinate study used four strategies with known spot membership. Their proposed positions can fall between nuclei.</p>
+<section id="what-does-a-coordinate-represent">
+<h3>What does a coordinate represent?<a class="headerlink" href="#what-does-a-coordinate-represent" title="Link to this heading">¶</a></h3>
+<p>The original project had eight coordinate strategies. Five start from an assigned spot. Three predict a location on the whole section. A separate experiment used a weighted average of spatial coordinates. These are historical approaches, not method names for <code class="docutils literal notranslate"><span class="pre">refine_coordinates()</span></code>.</p>
+<section id="start-from-an-assigned-spot">
+<h4>Start from an assigned spot<a class="headerlink" href="#start-from-an-assigned-spot" title="Link to this heading">¶</a></h4>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Approach</p></th>
-<th class="head"><p>What sets the position?</p></th>
-<th class="head"><p>When it is useful</p></th>
+<tr class="row-odd"><th class="head"><p>Strategy</p></th>
+<th class="head"><p>How it places a cell</p></th>
+<th class="head"><p>What to watch for</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference external" href="https://github.com/SuoLab-GZLab/CMAP">CMAP</a></p></td>
-<td><p>A spring model balances forces between linked cells.</p></td>
-<td><p>Explore relative placement using cell relationships.</p></td>
+<td><p>Resolve expression-based spring forces around the spot.</p></td>
+<td><p>Neighboring expression provides direction. A segmented nucleus need not lie at the target.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference external" href="https://github.com/XiangyuKuang/cellrefiner">CellRefiner</a></p></td>
-<td><p>A particle model combines attraction, repulsion and a pull toward the spot.</p></td>
-<td><p>Explore how cell interactions affect local arrangement.</p></td>
+<td><p>Balance particle attraction, repulsion and forces toward the assigned spot.</p></td>
+<td><p>A plausible relative arrangement can still have the wrong orientation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference external" href="https://github.com/GaoLabXDU/SWOT">SWOT</a></p></td>
-<td><p>Sample an angle and a radial offset around the spot center.</p></td>
-<td><p>Generate a possible layout when the exact position is unknown.</p></td>
+<td><p>Draw a random angle and sample a radius for uniform coverage of the disk.</p></td>
+<td><p>This generates a possible layout without identifying individual nuclei.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference external" href="https://github.com/ZJUFanLab/SpaTrio">SpaTrio</a></p></td>
-<td><p>Combine spatial coordinates by weighted averaging.</p></td>
-<td><p>Use support from several spatial locations to estimate a continuous position.</p></td>
+<td><p>Weight neighboring coordinates by the correlation between a cell and local expression profiles.</p></td>
+<td><p>The weighted position can lie between nuclei.</p></td>
+</tr>
+<tr class="row-even"><td><p>Density gradient</p></td>
+<td><p>Shift the spot center toward higher neighboring cell counts.</p></td>
+<td><p>Useful near a tissue boundary. Cells in one spot share the same shift.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>These describe the historical study. For example, <code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cellrefiner&quot;)</span></code> returns cell–spot pairs. It does not run the particle model in <code class="docutils literal notranslate"><span class="pre">refine_coordinates</span></code>. For binary pairs alone, use <code class="docutils literal notranslate"><span class="pre">area_rank</span></code> with measured areas and RNA depth. Use a neighborhood method only if candidate scores are available.</p>
+</section>
+<section id="predict-a-position-across-the-section">
+<h4>Predict a position across the section<a class="headerlink" href="#predict-a-position-across-the-section" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p><strong><a class="reference external" href="https://github.com/QihuangZhang/CeLEry">CeLEry</a></strong> learns coordinates from spatial RNA. The original direct predictor ignores spot membership. A separate experiment kept its prediction, clipped it to the spot edge, or pulled it toward the center using a smooth or exponential weight.</p></li>
+<li><p><strong><a class="reference external" href="https://github.com/navinlabcode/CellTrek">CellTrek</a></strong> embeds the reference and spatial data together. The project used a random forest to predict coordinates in this shared space.</p></li>
+<li><p><strong><a class="reference external" href="https://github.com/ZJUFanLab/scSpace">scSpace</a></strong> aligns the two assays with transfer component analysis and trains a neural network on measured positions.</p></li>
+<li><p><strong><a class="reference external" href="https://github.com/WhirlFirst/STEM">STEM</a> weighted coordinates</strong> use the full cell-to-spot score vector as weights after normalization. This separate calculation requires more than the winning spot. With two equally weighted spots it returns their midpoint.</p></li>
+</ul>
+</section>
+<section id="match-to-segmented-nuclei">
+<h4>Match to segmented nuclei<a class="headerlink" href="#match-to-segmented-nuclei" title="Link to this heading">¶</a></h4>
+<p>For example, <code class="docutils literal notranslate"><span class="pre">native.solve(method=&quot;cellrefiner&quot;)</span></code> returns cell–spot pairs. It does not run the particle model in <code class="docutils literal notranslate"><span class="pre">refine_coordinates()</span></code>. With binary pairs, use <code class="docutils literal notranslate"><span class="pre">area_rank</span></code> if nuclear areas and reference RNA depth are available. The other two options also require candidate scores. Below we keep the same assignments and nuclei for all three calls.</p>
+</section>
 </section>
 <section id="neighborhood">
 <h3>Neighborhood<a class="headerlink" href="#neighborhood" title="Link to this heading">¶</a></h3>
@@ -682,7 +701,12 @@ Name: count, dtype: int64
 </li>
 <li><a class="reference internal" href="#run-mapping">Run mapping</a></li>
 <li><a class="reference internal" href="#infer-positions-within-each-spot">Infer positions within each spot</a><ul>
-<li><a class="reference internal" href="#continuous-coordinates-and-segmented-nuclei">Continuous coordinates and segmented nuclei</a></li>
+<li><a class="reference internal" href="#what-does-a-coordinate-represent">What does a coordinate represent?</a><ul>
+<li><a class="reference internal" href="#start-from-an-assigned-spot">Start from an assigned spot</a></li>
+<li><a class="reference internal" href="#predict-a-position-across-the-section">Predict a position across the section</a></li>
+<li><a class="reference internal" href="#match-to-segmented-nuclei">Match to segmented nuclei</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#neighborhood">Neighborhood</a></li>
 <li><a class="reference internal" href="#area-rank">Area rank</a></li>
 <li><a class="reference internal" href="#neighborhood-and-area-rank">Neighborhood and area rank</a></li>

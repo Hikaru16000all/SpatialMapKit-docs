@@ -272,18 +272,30 @@ print(f"{len(result.assignments):,} cells assigned to {(capacity > 0).sum()} spo
 
 A spot assignment tells us which cells share a spot. It does not tell us which nucleus belongs to each cell. Keep the assignment fixed and choose one of three experimental ways to match cells to segmented nuclei. A nucleus can be used at most once. Cells without a match keep missing coordinates.
 
-### Continuous coordinates and segmented nuclei
+### What does a coordinate represent?
 
-A different approach estimates an (x, y) position directly. The earlier coordinate study used four strategies with known spot membership. Their proposed positions can fall between nuclei.
+The original project had eight coordinate strategies. Five start from an assigned spot. Three predict a location on the whole section. A separate experiment used a weighted average of spatial coordinates. These are historical approaches, not method names for `refine_coordinates()`.
 
-| Approach | What sets the position? | When it is useful |
+#### Start from an assigned spot
+
+| Strategy | How it places a cell | What to watch for |
 | --- | --- | --- |
-| [CMAP](https://github.com/SuoLab-GZLab/CMAP) | A spring model balances forces between linked cells. | Explore relative placement using cell relationships. |
-| [CellRefiner](https://github.com/XiangyuKuang/cellrefiner) | A particle model combines attraction, repulsion and a pull toward the spot. | Explore how cell interactions affect local arrangement. |
-| [SWOT](https://github.com/GaoLabXDU/SWOT) | Sample an angle and a radial offset around the spot center. | Generate a possible layout when the exact position is unknown. |
-| [SpaTrio](https://github.com/ZJUFanLab/SpaTrio) | Combine spatial coordinates by weighted averaging. | Use support from several spatial locations to estimate a continuous position. |
+| [CMAP](https://github.com/SuoLab-GZLab/CMAP) | Resolve expression-based spring forces around the spot. | Neighboring expression provides direction. A segmented nucleus need not lie at the target. |
+| [CellRefiner](https://github.com/XiangyuKuang/cellrefiner) | Balance particle attraction, repulsion and forces toward the assigned spot. | A plausible relative arrangement can still have the wrong orientation. |
+| [SWOT](https://github.com/GaoLabXDU/SWOT) | Draw a random angle and sample a radius for uniform coverage of the disk. | This generates a possible layout without identifying individual nuclei. |
+| [SpaTrio](https://github.com/ZJUFanLab/SpaTrio) | Weight neighboring coordinates by the correlation between a cell and local expression profiles. | The weighted position can lie between nuclei. |
+| Density gradient | Shift the spot center toward higher neighboring cell counts. | Useful near a tissue boundary. Cells in one spot share the same shift. |
 
-These describe the historical study. For example, `native.solve(method="cellrefiner")` returns cell–spot pairs. It does not run the particle model in `refine_coordinates`. For binary pairs alone, use `area_rank` with measured areas and RNA depth. Use a neighborhood method only if candidate scores are available.
+#### Predict a position across the section
+
+- **[CeLEry](https://github.com/QihuangZhang/CeLEry)** learns coordinates from spatial RNA. The original direct predictor ignores spot membership. A separate experiment kept its prediction, clipped it to the spot edge, or pulled it toward the center using a smooth or exponential weight.
+- **[CellTrek](https://github.com/navinlabcode/CellTrek)** embeds the reference and spatial data together. The project used a random forest to predict coordinates in this shared space.
+- **[scSpace](https://github.com/ZJUFanLab/scSpace)** aligns the two assays with transfer component analysis and trains a neural network on measured positions.
+- **[STEM](https://github.com/WhirlFirst/STEM) weighted coordinates** use the full cell-to-spot score vector as weights after normalization. This separate calculation requires more than the winning spot. With two equally weighted spots it returns their midpoint.
+
+#### Match to segmented nuclei
+
+For example, `native.solve(method="cellrefiner")` returns cell–spot pairs. It does not run the particle model in `refine_coordinates()`. With binary pairs, use `area_rank` if nuclear areas and reference RNA depth are available. The other two options also require candidate scores. Below we keep the same assignments and nuclei for all three calls.
 
 ### Neighborhood
 
