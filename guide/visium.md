@@ -65,8 +65,6 @@ assert tiff.stat().st_size == 1763006484
 
 ## Load and preprocess
 
-Reserve a panel of genes for validation. Use training RNA clusters as reference labels.
-
 ```python
 def read_counts(path, selected=None):
     with h5py.File(path) as h:
@@ -209,13 +207,10 @@ print(query.n_obs,capacity.sum())
 
 ## Run mapping
 
-Run Tangram Refinement with the segmented spot counts. The experimental within-spot step combines neighborhood scores with ranks of nuclear area and reference RNA depth. Coordinates are inferred.
-
 ```python
 result=(smk.Mapping(reference,query,task='spot_capacity')
         .prepare(features=genes,capacity=capacity)
         .solve(method='tangram_refinement',seed=50))
-# Measure mask area in pixels and use only training RNA counts.
 labels, sizes = np.unique(segmentation.labels, return_counts=True)
 positive = labels > 0
 area = pd.Series(sizes[positive], index=labels[positive].astype(str))
@@ -236,7 +231,6 @@ for ax,title in zip(axes,['Assigned spot centers','Inferred coordinates']):
     ax.set_title(title)
 spot_xy=loc.loc[refined.spatial_id,[5,4]].to_numpy()
 axes[0].scatter(*spot_xy.T,s=16,color='cyan')
-# Colors distinguish the reference RNA clusters.
 cluster = refined.cell_type.astype(int)
 axes[1].scatter(refined.x, refined.y, c=cluster, cmap='tab10', vmin=0, vmax=9,
                 s=13, edgecolors='white', linewidths=.35)
@@ -260,8 +254,6 @@ pred=prediction[valid].to_df()
 ```
 
 ## Visualize the results
-
-Compare measured and transferred RNA at spot resolution.
 
 ```python
 fig,axes=plt.subplots(2,3,figsize=(12,8),layout='constrained')
