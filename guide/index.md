@@ -34,7 +34,7 @@ Explore protein transfer →
 
 ## Getting started
 
-[Install SpatialMapKit](install.md) from an authorized checkout. Then [start with Visium](visium.md) to map Xenium cells to breast tissue spots.
+[Install SpatialMapKit](install.md) from an authorized checkout. Follow the [Quick start](quick.md) for breast tissue or [map hippocampal cells](visium.md) with DAPI nuclear segmentation.
 
 :::::{grid} 1 1 3 3
 :gutter: 2

@@ -1,6 +1,6 @@
 # Installation
 
-Use the current private source tree (0.3.1.dev0) for CellViT-256 and HoVer-Net. The 0.3.0 wheel predates these adapters.
+Use the current private source tree (0.3.1.dev0) for the tutorials.
 
 From the project root, create a Python 3.13 environment and activate it before installing the package.
 
@@ -9,7 +9,7 @@ python -m venv .venv
 # Linux or macOS
 source .venv/bin/activate
 # Windows PowerShell users can instead run .venv\Scripts\Activate.ps1
-python -m pip install -e ".[notebooks,pathology]"
+python -m pip install -e ".[notebooks,cellpose-sam]"
 python -c "import spatialmapkit as smk; print(smk.datasets.list())"
 ```
 
@@ -25,4 +25,4 @@ Use Python 3.11 for isolated model environments. Set `SMK_CYTOSPACE_PYTHON` to t
 
 Set `SMK_TANGRAM_REFINEMENT_PYTHON` to a refined-tangram 0.1.0 interpreter. For segmentation, install the stardist or cellpose extra, or set `SMK_SEGMENTATION_PYTHON` to an environment with the selected model. First use may download weights. The Visium notebook also uses tifffile, scikit-image and scikit-learn.
 
-The `pathology` extra installs PyTorch, OpenCV and scikit-image. For a separate inference environment, install this extra there and set `SMK_SEGMENTATION_PYTHON` to its Python executable. The Visium tutorial accepts a local CellViT-256 checkpoint via `SMK_CELLVIT_WEIGHTS`. See [preprocessing](api_pp.md) for model sources.
+The `pathology` extra installs PyTorch, OpenCV and scikit-image. For a separate inference environment, install this extra there and set `SMK_SEGMENTATION_PYTHON` to its Python executable. The mouse brain Visium tutorial uses Cellpose-SAM 4.2.1 with `cpsam_v2`. Allow at least 15 GB of disk space for the full-resolution fluorescence image, the Allen HPF matrix, model weights and derived caches. Set `SMK_RAW` to a dedicated cache folder. To use CellViT-256 or HoVer-Net on H&E, install the optional `pathology` extra. See [preprocessing](api_pp.md) for model sources.
