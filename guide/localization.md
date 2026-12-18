@@ -270,7 +270,20 @@ print(f"{len(result.assignments):,} cells assigned to {(capacity > 0).sum()} spo
 
 ## Infer positions within each spot
 
-Keep each cell in its assigned spot and match it to one detected nucleus. The three experimental methods use different clues to choose the pairing. Coordinates are inferred.
+A spot assignment tells us which cells share a spot. It does not tell us which nucleus belongs to each cell. Keep the assignment fixed and choose one of three experimental ways to match cells to segmented nuclei. A nucleus can be used at most once. Cells without a match keep missing coordinates.
+
+### Continuous coordinates and segmented nuclei
+
+A different approach estimates an (x, y) position directly. The earlier coordinate study used four strategies with known spot membership. Their proposed positions can fall between nuclei.
+
+| Approach | What sets the position? | When it is useful |
+| --- | --- | --- |
+| [CMAP](https://github.com/SuoLab-GZLab/CMAP) | A spring model balances forces between linked cells. | Explore relative placement using cell relationships. |
+| [CellRefiner](https://github.com/XiangyuKuang/cellrefiner) | A particle model combines attraction, repulsion and a pull toward the spot. | Explore how cell interactions affect local arrangement. |
+| [SWOT](https://github.com/GaoLabXDU/SWOT) | Sample an angle and a radial offset around the spot center. | Generate a possible layout when the exact position is unknown. |
+| [SpaTrio](https://github.com/ZJUFanLab/SpaTrio) | Combine spatial coordinates by weighted averaging. | Use support from several spatial locations to estimate a continuous position. |
+
+These describe the historical study. For example, `native.solve(method="cellrefiner")` returns cell–spot pairs. It does not run the particle model in `refine_coordinates`. For binary pairs alone, use `area_rank` with measured areas and RNA depth. Use a neighborhood method only if candidate scores are available.
 
 ### Neighborhood
 
@@ -319,11 +332,6 @@ refined = result.refine_coordinates(segmentation, method="neighborhood_area")
 
 ```python
 print(refined.location_status.value_counts())
-display(pd.DataFrame({
-    "Neighborhood": direction.nucleus_id,
-    "Area rank": by_area.nucleus_id,
-    "Joint": refined.nucleus_id,
-}).loc[refined.spatial_id == sid])
 ```
 
 ```text
@@ -332,16 +340,19 @@ inferred    4303
 Name: count, dtype: int64
 ```
 
-```text
-Neighborhood Area rank Joint
-1629         2864      2864  2864
-1630         3007      3134  3134
-1631         2940      2814  2814
-1632         3162      3045  3045
-1633         2814      2940  2940
-1634         3045      3162  3162
-1635         3134      3007  3007
+### Compare one spot
+
+Track the same cell number across the three panels. The DAPI image and nuclear centers stay fixed. A change in number at a nucleus means the methods assigned different cells to it. The labels show inferred matches, not measured cell identities.
+
+```python
+runs = {"Neighborhood": direction, "Area rank": by_area, "Joint": refined}
+smk.pl.compare_localizations(centers, runs, spot=sid, scale_bar=10, **geometry)
+plt.show()
 ```
+
+![Cells per spot and within-spot localization, figure 4](_static/localization-figure-4.png)
+
+### From spot centers to inferred nuclei
 
 ```python
 # Select four neighboring spots in the hippocampal field.
@@ -351,4 +362,4 @@ smk.pl.within_spot(selected, refined, bounds=(10570, 5460, 11180, 6270),
 plt.show()
 ```
 
-![Cells per spot and within-spot localization, figure 4](_static/localization-figure-4.png)
+![Cells per spot and within-spot localization, figure 5](_static/localization-figure-5.png)

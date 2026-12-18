@@ -56,3 +56,5 @@ Use one geometry at a time. Array coordinates follow measured row order. The bin
 - `smk.pl.tissue` shows the image and an optional region. `smk.pl.read_crop` reads a tile window from a grayscale TIFF. `smk.pl.composite` combines two registered channels.
 - `smk.pl.marker_overlay` outlines positive cells for multiple markers. `smk.pl.footprint_scores` colors reconstructed bin footprints by mapping score.
 - `smk.pl.nuclear_outlines`, `smk.pl.nuclear_capacity` and `smk.pl.within_spot` show the [localization workflow](localization.md). `smk.pl.mapped_nuclei` shows inferred labels with matched nucleus crops.
+
+- `smk.pl.compare_localizations(centers, runs, spot=sid, **geometry)` tracks assignment IDs across inferred nuclear positions on a single registered field. Supply a dictionary of panel titles and refinement tables for the same spot assignments.
