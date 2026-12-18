@@ -2,8 +2,6 @@
 
 ## Import packages
 
-Set up a writable cache and a separate output directory.
-
 ```python
 from pathlib import Path
 import os, sys, tempfile, json, subprocess, shutil, gzip
@@ -78,7 +76,6 @@ from xml.etree import ElementTree
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-# Extract only these two ZIP members. An existing vendor export also works.
 def extract_member(path, key, start, size, expected):
     if path.exists() and path.stat().st_size == expected:
         return path
@@ -122,8 +119,6 @@ print(overview.shape, pixel_size)
 ```
 
 ## Load and preprocess
-
-Separate RNA from antibodies. Select disjoint query and reference cells by centroid distance.
 
 ```python
 def tenx(path):
@@ -179,8 +174,6 @@ jffdfgfd-1       0     0      0      0      0
 ```
 
 ## Explore the tissue
-
-Use the OME pixel calibration to locate the query field in the DAPI image.
 
 ```python
 import tifffile, numpy as np
@@ -239,8 +232,6 @@ plt.show()
 
 ## Run mapping
 
-Assign each query a distinct source using shared RNA and cosine similarity.
-
 ```python
 import anndata as ad
 
@@ -270,8 +261,6 @@ jffdnkck-1   mglolmni-1
 
 ## Transfer features
 
-Transfer antibodies by matched cell ID and check each value against the reference.
-
 ```python
 pred = result.transfer(assay.loc[R.index, markers], reduce="mean").to_df().loc[Q.index, markers]
 np.testing.assert_allclose(pred, assay.loc[m.reference_id, markers], atol=1e-6)
@@ -279,8 +268,6 @@ obs = truth.loc[Q.index, markers]
 ```
 
 ## Visualize the results
-
-Draw each cell at its original boundary on DAPI. Both rows use one scale per target. The antibodies were withheld from the fit. Cells come from one section.
 
 ```python
 boundaries = pd.read_parquet(boundary_file)

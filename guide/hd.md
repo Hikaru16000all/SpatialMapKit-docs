@@ -2,8 +2,6 @@
 
 ## Import packages
 
-Install bin2cell 0.3.5. Use a local cache with room for two uncompressed Parquet files.
-
 ```python
 from pathlib import Path
 import os, sys, tempfile, json, subprocess, shutil, gzip
@@ -86,8 +84,6 @@ reference_path=original(source,'cell_filtered_feature_cell_matrix.h5')
 
 ## Load and preprocess
 
-Keep cells with 5–100 bins and use the 460 µm field at row 3, column 12, selected during exploration of Slc34a1, Slc12a1 and Fxyd2. Retain complete cells across field edges. Use Bin2cell with the published masks, verify counts against the published matrix and keep cells with 50–3,000 training counts.
-
 ```python
 def read_counts(path, selected=None):
     with h5py.File(path) as h:
@@ -110,7 +106,6 @@ def batches(path, columns):
     for chunk in pq.ParquetFile(local).iter_batches(batch_size=250000,columns=columns):
         yield chunk.to_pandas()
 
-# Keep whole cells, including those without published type annotations.
 parts=[]
 for a in batches(mapping_path,['square_002um','cell_id','in_cell']):
     a=a[a.in_cell & a.cell_id.notna()]
@@ -122,7 +117,6 @@ grid=pd.concat(parts,ignore_index=True)
 summary=grid.groupby('id').agg(row=('row','mean'),col=('col','mean'),size=('id','size'))
 summary=summary[summary['size'].between(5,100)]
 tile=(summary[['row','col']]//230).astype(int)
-# Choose a field by measured marker coexistence, before any mapping.
 screen=read_counts(check_path)
 available=pd.Index(screen.obs_names.str.slice(7,16).astype(int))
 tile=tile.loc[tile.index.intersection(available)]
@@ -146,7 +140,6 @@ scale=json.load(gzip.open(scale_path))
 assert scale['bin_size_um']==2
 bins.uns['spatial']={sample:{'scalefactors':scale.copy()}}
 codes,keys=pd.factorize(bins.obs.cell_id)
-# Published cell membership defines the segmentation on the original bin grid.
 centers = bins.obs.groupby('cell_id')[['pxl_col_in_fullres', 'pxl_row_in_fullres']].mean()
 centers.columns = ['x','y']
 segmentation = smk.pp.segment_cells(bins, method='centroids', centroids=centers.loc[keys], scale=1)
@@ -203,8 +196,6 @@ Withheld genes: ['Kap', 'Umod', 'Gpx3', 'Aqp2', 'Aqp1', 'Egf', 'Slc27a2', 'Pck1'
 
 ## Explore the tissue
 
-Scale full-resolution centroids into the original image frame.
-
 ```python
 image=np.asarray(Image.open(gzip.open(image_path)))
 xy=query.obsm['spatial']*scale['tissue_hires_scalef']
@@ -227,8 +218,6 @@ plt.show()
 
 ## Run mapping
 
-Exclude the full test panel from both RNA matrices. Assign each reconstructed cell a distinct reference cell. Prefix IDs by specimen.
-
 ```python
 problem=smk.Mapping(reference[:,genes].copy(),query[:,genes].copy(),task='cell_unique')
 result=problem.prepare(features='shared').solve(method='cosine')
@@ -248,8 +237,6 @@ GSM10122934_47822-7:cellid_000207243-1  GSM10122935_47822-8:cellid_000010266-1
 
 ## Transfer features
 
-Transfer the withheld RNA counts using the assigned cell IDs. Use Kap, Gpx3 and Umod as examples selected during exploratory analysis.
-
 ```python
 obs=query[:,held].to_df()
 pred=result.transfer(reference[:,held].to_df()).to_df().loc[query.obs_names]
@@ -259,8 +246,6 @@ assert set(markers).issubset(obs.columns) and obs.index.equals(pred.index)
 ```
 
 ## Visualize the results
-
-Draw measured and transferred RNA on the original bins of each reconstructed cell. Leave zero counts transparent.
 
 ```python
 ids=query.obs_names.str.split(':').str[-1]

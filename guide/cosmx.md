@@ -2,8 +2,6 @@
 
 ## Import packages
 
-Load readers and configure the raw data cache.
-
 ```python
 from pathlib import Path
 import os
@@ -35,8 +33,6 @@ with ThreadPoolExecutor(4) as pool:
 ```
 
 ## Load and preprocess
-
-Check the vertically flipped centroids against segmentation IDs and withhold EPCAM and CD74.
 
 ```python
 from PIL import Image
@@ -85,8 +81,6 @@ st.obsm["spatial"] = a.set_index("cell_ID").loc[qids,["CenterX_local_px","Center
 
 ## Explore the tissue
 
-Inspect the original field before mapping.
-
 ```python
 from matplotlib.colors import Normalize
 from matplotlib.cm import ScalarMappable
@@ -102,15 +96,11 @@ plt.show()
 
 ## Run mapping
 
-Fit using only the remaining RNA features.
-
 ```python
 run = smk.Mapping(ref,st).prepare().solve()
 ```
 
 ## Transfer features
-
-Transfer the two withheld RNA features to the query cells.
 
 ```python
 pred = run.transfer(r[markers]).to_df()
@@ -122,8 +112,6 @@ print(st.shape, ref.shape)
 ```
 
 ## Visualize the results
-
-Plot measured and transferred EPCAM and CD74 counts on the original cell segmentation.
 
 ```python
 fig, axes = plt.subplots(2,2,figsize=(12,8.6), layout="constrained")

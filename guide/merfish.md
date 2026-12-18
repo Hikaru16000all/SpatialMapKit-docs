@@ -2,8 +2,6 @@
 
 ## Import packages
 
-Load readers and configure the raw data cache.
-
 ```python
 from pathlib import Path
 import os, subprocess
@@ -41,8 +39,6 @@ photo = download("DAPI_Overview.tif", base+"DAPI_Overview.tif", 841150632)
 ```
 
 ## Load and preprocess
-
-Fit the DAPI transform on 1,500 cells. Compare 899 other centroids against shifted controls. Exclude cells with zero training RNA.
 
 ```python
 table = pd.read_csv(file)
@@ -96,8 +92,6 @@ Excluded for zero training counts: 23
 
 ## Explore the tissue
 
-Inspect the original field before mapping.
-
 ```python
 plt.figure(figsize=(6,6))
 plt.imshow(field,cmap="bone",vmin=0,vmax=np.percentile(field,99.7))
@@ -109,15 +103,11 @@ plt.show()
 
 ## Run mapping
 
-Fit using only the remaining RNA features.
-
 ```python
 run = smk.Mapping(ref,st).prepare().solve()
 ```
 
 ## Transfer features
-
-Transfer the two withheld RNA features to the query cells.
 
 ```python
 assay = table[markers].set_axis(counts.index)
@@ -126,8 +116,6 @@ predicted = run.transfer(assay.loc[ref.obs_names]).to_df()
 ```
 
 ## Visualize the results
-
-Rings show transcript detection. Registration is estimated from the same specimen.
 
 ```python
 fig,axes = plt.subplots(1,3,figsize=(13,5.4),layout="constrained")

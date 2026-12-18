@@ -260,7 +260,6 @@
 <h1>Single-cell RNA transfer in the mouse olfactory bulb<a class="headerlink" href="#single-cell-rna-transfer-in-the-mouse-olfactory-bulb" title="Link to this heading">¶</a></h1>
 <section id="import-packages">
 <h2>Import packages<a class="headerlink" href="#import-packages" title="Link to this heading">¶</a></h2>
-<p>Use SpatialMapKit for RNA similarity and Matplotlib for the original cell polygons.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">subprocess</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span><span class="o">,</span><span class="w"> </span><span class="nn">gzip</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -310,7 +309,6 @@
 </section>
 <section id="load-and-preprocess">
 <h2>Load and preprocess<a class="headerlink" href="#load-and-preprocess" title="Link to this heading">¶</a></h2>
-<p>Exclude the entire test panel before filtering. Keep cells with at least 420 remaining transcripts. Select 2,600 target cells near (5100, 7200) and sample 12,000 distinct reference cells from the remaining pool.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">gef</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
  <span class="n">g</span><span class="o">=</span><span class="n">f</span><span class="p">[</span><span class="s1">'cellBin'</span><span class="p">]</span>
  <span class="n">cells</span><span class="o">=</span><span class="n">g</span><span class="p">[</span><span class="s1">'cell'</span><span class="p">][:]</span>
@@ -342,7 +340,6 @@
 </section>
 <section id="explore-the-tissue">
 <h2>Explore the tissue<a class="headerlink" href="#explore-the-tissue" title="Link to this heading">¶</a></h2>
-<p>The overview shows the vendor segmentation. The selected field shows total transcripts for each target cell.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mpl</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rectangle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyCollection</span>
@@ -391,7 +388,6 @@
 </section>
 <section id="run-mapping">
 <h2>Run mapping<a class="headerlink" href="#run-mapping" title="Link to this heading">¶</a></h2>
-<p>Compute cosine similarity with SpatialMapKit in a shared 24-component RNA space. For each target, convert the 40 highest similarities into transfer weights with a softmax temperature of 0.07. Reference cells can contribute to multiple targets. Coordinates play no role in these weights.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">PCA</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">threadpoolctl</span><span class="w"> </span><span class="kn">import</span> <span class="n">threadpool_limits</span>
@@ -415,7 +411,6 @@
 </section>
 <section id="transfer-features">
 <h2>Transfer features<a class="headerlink" href="#transfer-features" title="Link to this heading">¶</a></h2>
-<p>Apply the RNA weights to the withheld counts for each target cell. The field and example genes Apoe, Apod and Pcp4 were selected during exploratory analysis.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">assay</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span><span class="n">test</span><span class="p">]</span><span class="o">.</span><span class="n">toarray</span><span class="p">(),</span><span class="n">index</span><span class="o">=</span><span class="n">ids</span><span class="p">,</span><span class="n">columns</span><span class="o">=</span><span class="n">symbols</span><span class="p">[</span><span class="n">test</span><span class="p">])</span>
 <span class="n">obs</span><span class="o">=</span><span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
 <span class="n">values</span><span class="o">=</span><span class="n">assay</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">R</span><span class="o">.</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">idx</span><span class="p">]</span>
@@ -428,7 +423,6 @@
 </section>
 <section id="visualize-the-results">
 <h2>Visualize the results<a class="headerlink" href="#visualize-the-results" title="Link to this heading">¶</a></h2>
-<p>Plot counts on the original cell outlines. Use one scale per gene across both rows and the enlarged view.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">lower</span><span class="p">,</span><span class="n">upper</span><span class="p">):</span>
     <span class="n">fig</span><span class="p">,</span><span class="n">axes</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span><span class="mi">9</span><span class="p">),</span><span class="n">layout</span><span class="o">=</span><span class="s1">'constrained'</span><span class="p">)</span>
     <span class="n">cmap</span><span class="o">=</span><span class="n">LinearSegmentedColormap</span><span class="o">.</span><span class="n">from_list</span><span class="p">(</span><span class="s1">'counts'</span><span class="p">,[</span><span class="s1">'#dadfe2'</span><span class="p">,</span><span class="s1">'#59c5bb'</span><span class="p">,</span><span class="s1">'#057881'</span><span class="p">,</span><span class="s1">'#222255'</span><span class="p">,</span><span class="s1">'#301137'</span><span class="p">])</span>

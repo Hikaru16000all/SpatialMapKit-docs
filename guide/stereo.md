@@ -2,8 +2,6 @@
 
 ## Import packages
 
-Use SpatialMapKit for RNA similarity and Matplotlib for the original cell polygons.
-
 ```python
 from pathlib import Path
 import os, sys, tempfile, json, subprocess, shutil, gzip
@@ -56,8 +54,6 @@ gef=fetch("FP200009107_E414.adjusted.cellbin.gef","https://demo.stomicsdb.tech/F
 
 ## Load and preprocess
 
-Exclude the entire test panel before filtering. Keep cells with at least 420 remaining transcripts. Select 2,600 target cells near (5100, 7200) and sample 12,000 distinct reference cells from the remaining pool.
-
 ```python
 with h5py.File(gef) as f:
  g=f['cellBin']
@@ -89,8 +85,6 @@ print(Q.shape,R.shape,len(test))
 ```
 
 ## Explore the tissue
-
-The overview shows the vendor segmentation. The selected field shows total transcripts for each target cell.
 
 ```python
 import pandas as pd, numpy as np, matplotlib.pyplot as plt, matplotlib as mpl
@@ -141,8 +135,6 @@ plt.show()
 
 ## Run mapping
 
-Compute cosine similarity with SpatialMapKit in a shared 24-component RNA space. For each target, convert the 40 highest similarities into transfer weights with a softmax temperature of 0.07. Reference cells can contribute to multiple targets. Coordinates play no role in these weights.
-
 ```python
 from sklearn.preprocessing import normalize
 from sklearn.decomposition import PCA
@@ -167,8 +159,6 @@ print(weights.shape)
 
 ## Transfer features
 
-Apply the RNA weights to the withheld counts for each target cell. The field and example genes Apoe, Apod and Pcp4 were selected during exploratory analysis.
-
 ```python
 assay=pd.DataFrame(X[:,test].toarray(),index=ids,columns=symbols[test])
 obs=assay.loc[Q.index]
@@ -180,8 +170,6 @@ assert set(markers).isdisjoint(symbols[genes])
 ```
 
 ## Visualize the results
-
-Plot counts on the original cell outlines. Use one scale per gene across both rows and the enlarged view.
 
 ```python
 def compare(lower,upper):

@@ -2,8 +2,6 @@
 
 ## Import packages
 
-Import the packages for this tutorial.
-
 ```python
 from pathlib import Path
 import os, sys, tempfile, json, subprocess, shutil, gzip
@@ -78,8 +76,6 @@ sc=geo('GSM10116355_P26_Xe5k_cell_feature_matrix.h5',167930832)
 
 ## Load and preprocess
 
-Reserve a subset of genes for validation.
-
 ```python
 def counts(path):
     with h5py.File(path) as f:
@@ -120,7 +116,6 @@ from sklearn.preprocessing import normalize
 from threadpoolctl import threadpool_limits
 
 query.obsm['spatial'] = xy.loc[query.obs_names].to_numpy()
-# Use training RNA clusters as reference labels, without assigning cell type names.
 with threadpool_limits(limits=2):
     z=TruncatedSVD(20,random_state=50).fit_transform(normalize(reference[:,genes].X))
     labels=KMeans(8,n_init=5,random_state=50).fit_predict(z)
@@ -155,8 +150,6 @@ plt.show()
 
 ## Run mapping
 
-Use CytoSPACE for mapping and its RNA estimator for the number of cells per spot.
-
 ```python
 capacity = smk.pp.estimate_cells_per_spot(query, method='cytospace', features=genes)
 mapping = smk.Mapping(reference, query, task='spot_capacity')
@@ -171,7 +164,6 @@ print(len(result.assignments))
 ## Transfer features
 
 ```python
-# Illustrative genes selected during exploration.
 markers = ['VIM','EPCAM','KRT5']
 obs=query[:,test].to_df()
 prediction=result.reconstruct(features=list(test),reduce='sum')
@@ -183,8 +175,6 @@ assert obs.index.equals(pred.index) and set(markers).issubset(obs.columns)
 ```
 
 ## Visualize the results
-
-Plot measured and predicted gene expression in tissue.
 
 ```python
 def overlay(ax,frame,g,norm):

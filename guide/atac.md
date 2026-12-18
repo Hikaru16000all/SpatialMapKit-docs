@@ -2,8 +2,6 @@
 
 ## Import packages
 
-Prepare the Python environment. Install R with Matrix and SeuratObject and make Rscript available on PATH.
-
 ```python
 from pathlib import Path
 import os, sys, tempfile, json, subprocess, shutil, gzip
@@ -59,8 +57,6 @@ annotation=fetch("refGene.txt.gz","https://hgdownload.soe.ucsc.edu/goldenPath/hg
 ```
 
 ## Load and preprocess
-
-Align RNA, peaks and coordinates by nucleus ID. Sum peak midpoints within the longest coding transcript and 2 kb upstream per gene, per 10,000 peak counts. Split eligible nuclei with a fixed seed.
 
 ```python
 import scipy.io as io
@@ -148,8 +144,6 @@ GGGCATGAGTGAACCT-1      49   14      4     2      2
 
 ## Explore the tissue
 
-Locate the query nuclei within the full spatial embedding.
-
 ```python
 fig,ax=plt.subplots(figsize=(6,5))
 ax.scatter(*all_xy.values.T,s=5,color='#b4bcc8',label='All nuclei')
@@ -162,8 +156,6 @@ plt.show()
 ![ATAC transfer in Slide-tags melanoma, figure 1](_static/atac-figure-1.png)
 
 ## Run mapping
-
-Use RNA alone to assign one distinct reference nucleus per query.
 
 ```python
 import anndata as ad
@@ -194,8 +186,6 @@ TGCGGTTCAGAAATGC-1  TTGTTGTTCCGCACAA-1
 
 ## Transfer features
 
-Transfer the three exploratory targets and verify the matched source values.
-
 ```python
 pred = result.transfer(assay.loc[R.index], reduce="mean").to_df().loc[Q.index, markers]
 np.testing.assert_allclose(pred, assay.loc[m.reference_id, markers], atol=1e-6)
@@ -203,8 +193,6 @@ obs = truth.loc[Q.index, markers]
 ```
 
 ## Visualize the results
-
-Each column uses one pooled color range. Gray indicates zero activity. Points mark individual nuclei without smoothing. Activity is derived from ATAC counts.
 
 ```python
 from matplotlib.colors import Normalize
