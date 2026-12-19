@@ -94,8 +94,8 @@ Select paired assay columns and align rows to reference IDs before projection. R
 
 CytoSPACE uses reference labels in `obs["cell_type"]` and estimates fractions with Seurat by default. Repeated sampling is allowed. Tangram Refinement retains probabilities before capacity-constrained assignment.
 
-```{py:method} spatialmapkit.MappingRun.refine_coordinates(segmentation=None, method='neighborhood', **kwargs)
-Return experimental inferred nuclear positions without changing the original spot assignments. Inspect `location_status` and `attrs["unmatched_nuclei"]`. A matched nucleus does not establish cell identity.
+```{py:method} spatialmapkit.MappingRun.refine_coordinates(segmentation=None, method=None, **kwargs)
+With discrete assignments, `result.refine_coordinates()` returns the assigned spot centers. Passing segmentation alone selects neighborhood matching for compatibility. Experimental `result.refine_coordinates(method="msr", spot_diameter=diameter)` estimates within-spot offsets from neighboring RNA and available candidate scores. Use the coordinate units of the registered tissue. Optional `constraint="soft"` or `"hard"` requires registered segmentation. Inspect `location_status`. Continuous MSR did not outperform spot centers on three simulated-spot datasets. Neither an inferred position nor a nuclear match establishes cell identity or physical contact.
 ```
 
 | Method | Evidence | Required input |

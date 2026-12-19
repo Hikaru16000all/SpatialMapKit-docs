@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=b8553e35" />
-    
-    
+
+
 
 
 <style>
@@ -23,7 +23,7 @@
   --color-code-foreground: #1e1e1e;
   --color-brand-primary: #095e60;
   --color-brand-content: #006c6e;
-  
+
   }
   @media not print {
     body[data-theme="dark"] {
@@ -31,7 +31,7 @@
   --color-code-foreground: #d0d0d0;
   --color-brand-primary: #76e1ce;
   --color-brand-content: #76e1ce;
-  
+
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
@@ -39,17 +39,17 @@
   --color-code-foreground: #d0d0d0;
   --color-brand-primary: #76e1ce;
   --color-brand-content: #76e1ce;
-  
+
       }
     }
   }
 </style></head>
   <body>
-    
+
     <script>
       document.body.dataset.theme = localStorage.getItem("theme") || "auto";
     </script>
-    
+
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
   <symbol id="svg-toc" viewBox="0 0 24 24">
@@ -188,11 +188,11 @@
   </header>
   <aside class="sidebar-drawer">
     <div class="sidebar-container">
-      
+
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
-  
+
   <span class="sidebar-brand-text">SpatialMapKit</span>
-  
+
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
   <input type="hidden" name="check_keywords" value="yes">
@@ -231,7 +231,7 @@
 </div>
 
       </div>
-      
+
     </div>
   </aside>
   <div class="main">
@@ -244,7 +244,7 @@
           <span>Back to top</span>
         </a>
         <div class="content-icon-container">
-          
+
 
 <div class="theme-toggle-container theme-toggle-content">
             <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
@@ -386,8 +386,8 @@
 <p>CytoSPACE uses reference labels in <code class="docutils literal notranslate"><span class="pre">obs[&quot;cell_type&quot;]</span></code> and estimates fractions with Seurat by default. Repeated sampling is allowed. Tangram Refinement retains probabilities before capacity-constrained assignment.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="spatialmapkit.MappingRun.refine_coordinates">
-<span class="sig-prename descclassname"><span class="pre">spatialmapkit.MappingRun.</span></span><span class="sig-name descname"><span class="pre">refine_coordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">segmentation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'neighborhood'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.MappingRun.refine_coordinates" title="Link to this definition">¶</a></dt>
-<dd><p>Return experimental inferred nuclear positions without changing the original spot assignments. Inspect <code class="docutils literal notranslate"><span class="pre">location_status</span></code> and <code class="docutils literal notranslate"><span class="pre">attrs[&quot;unmatched_nuclei&quot;]</span></code>. A matched nucleus does not establish cell identity.</p>
+<span class="sig-prename descclassname"><span class="pre">spatialmapkit.MappingRun.</span></span><span class="sig-name descname"><span class="pre">refine_coordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">segmentation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spatialmapkit.MappingRun.refine_coordinates" title="Link to this definition">¶</a></dt>
+<dd><p>With discrete assignments, <code class="docutils literal notranslate"><span class="pre">result.refine_coordinates()</span></code> returns the assigned spot centers. Passing segmentation alone selects neighborhood matching for compatibility. Experimental <code class="docutils literal notranslate"><span class="pre">result.refine_coordinates(method=&quot;msr&quot;,</span> <span class="pre">spot_diameter=diameter)</span></code> estimates within-spot offsets from neighboring RNA and available candidate scores. Use the coordinate units of the registered tissue. Optional <code class="docutils literal notranslate"><span class="pre">constraint=&quot;soft&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;hard&quot;</span></code> requires registered segmentation. Inspect <code class="docutils literal notranslate"><span class="pre">location_status</span></code>. Continuous MSR did not outperform spot centers on three simulated-spot datasets. Neither an inferred position nor a nuclear match establishes cell identity or physical contact.</p>
 </dd></dl>
 
 <div class="table-wrapper colwidths-auto docutils container">
@@ -434,7 +434,7 @@
         </article>
       </div>
       <footer>
-        
+
         <div class="related-pages">
           <a class="next-page" href="api_datasets.html">
               <div class="page-info">
@@ -451,9 +451,9 @@
                 <div class="context">
                   <span>Previous</span>
                 </div>
-                
+
                 <div class="title">API reference</div>
-                
+
               </div>
             </a>
         </div>
@@ -463,20 +463,20 @@
                 Copyright &#169; 2026, SpatialMapKit contributors
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
-            
+
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+
           </div>
           <div class="right-details">
-            
+
           </div>
         </div>
-        
+
       </footer>
     </div>
     <aside class="toc-drawer">
-      
-      
+
+
       <div class="toc-sticky toc-scroll">
         <div class="toc-title-container">
           <span class="toc-title">
@@ -526,8 +526,8 @@
           </div>
         </div>
       </div>
-      
-      
+
+
     </aside>
   </div>
 </div><script src="_static/documentation_options.js?v=3b5cce75"></script>

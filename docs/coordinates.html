@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="_static/atlas.css?v=b8553e35" />
-    
-    
+
+
 
 
 <style>
@@ -23,7 +23,7 @@
   --color-code-foreground: #1e1e1e;
   --color-brand-primary: #095e60;
   --color-brand-content: #006c6e;
-  
+
   }
   @media not print {
     body[data-theme="dark"] {
@@ -31,7 +31,7 @@
   --color-code-foreground: #d0d0d0;
   --color-brand-primary: #76e1ce;
   --color-brand-content: #76e1ce;
-  
+
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
@@ -39,17 +39,17 @@
   --color-code-foreground: #d0d0d0;
   --color-brand-primary: #76e1ce;
   --color-brand-content: #76e1ce;
-  
+
       }
     }
   }
 </style></head>
   <body>
-    
+
     <script>
       document.body.dataset.theme = localStorage.getItem("theme") || "auto";
     </script>
-    
+
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
   <symbol id="svg-toc" viewBox="0 0 24 24">
@@ -188,11 +188,11 @@
   </header>
   <aside class="sidebar-drawer">
     <div class="sidebar-container">
-      
+
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
-  
+
   <span class="sidebar-brand-text">SpatialMapKit</span>
-  
+
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
   <input type="hidden" name="check_keywords" value="yes">
@@ -231,7 +231,7 @@
 </div>
 
       </div>
-      
+
     </div>
   </aside>
   <div class="main">
@@ -244,7 +244,7 @@
           <span>Back to top</span>
         </a>
         <div class="content-icon-container">
-          
+
 
 <div class="theme-toggle-container theme-toggle-content">
             <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
@@ -312,7 +312,7 @@
 </section>
 <section id="run-mapping">
 <h2>Run mapping<a class="headerlink" href="#run-mapping" title="Link to this heading">¶</a></h2>
-<p>Keep the Tangram Refinement assignments and the cell-to-spot probabilities. Use the training genes alone for all nine methods.</p>
+<p>Keep the Tangram Refinement assignments and the cell-to-spot probabilities. Use the training genes alone for all methods.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">capacity</span> <span class="o">=</span> <span class="n">smk</span><span class="o">.</span><span class="n">pp</span><span class="o">.</span><span class="n">estimate_cells_per_spot</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cytospace"</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -339,6 +339,30 @@
 <span class="n">runs</span> <span class="o">=</span> <span class="p">{}</span>
 </pre></div>
 </div>
+<section id="spot-centers-and-experimental-msr">
+<h3>Spot centers and experimental MSR<a class="headerlink" href="#spot-centers-and-experimental-msr" title="Link to this heading">¶</a></h3>
+<p>The default returns each assigned spot center. MSR estimates offsets from mapping scores and neighboring RNA without changing spot membership. Use the capture diameter in the same units as the coordinates. Segmentation is optional. With registered nuclei, <code class="docutils literal notranslate"><span class="pre">constraint=&quot;soft&quot;</span></code> attracts positions toward nearby nuclei and <code class="docutils literal notranslate"><span class="pre">constraint=&quot;hard&quot;</span></code> matches them one-to-one where possible.</p>
+<p>Use MSR to explore possible arrangements within a spot. Across three Xenium datasets with simulated spots, continuous MSR did not reduce mean localization error relative to spot centers. Nuclear matching was close to chance. Avoid interpreting inferred positions as measured contacts or individual cell identities.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">assigned</span> <span class="o">=</span> <span class="n">locate</span><span class="p">()</span>
+<span class="n">msr</span> <span class="o">=</span> <span class="n">locate</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"msr"</span><span class="p">,</span> <span class="n">spot_diameter</span><span class="o">=</span><span class="n">diameter</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">assigned</span><span class="p">[[</span><span class="s2">"reference_id"</span><span class="p">,</span> <span class="s2">"spatial_id"</span><span class="p">]]</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">msr</span><span class="p">[[</span><span class="s2">"reference_id"</span><span class="p">,</span> <span class="s2">"spatial_id"</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">msr</span><span class="o">.</span><span class="n">location_status</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'inferred': 553, 'low_information': 17}
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">centers</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">])</span>
+<span class="n">highlight</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CTGACGTCCTGGTTGG-1"</span><span class="p">,</span> <span class="s2">"AAGTCGTTAATGCAGG-1"</span><span class="p">,</span> <span class="s2">"CGAGTCGCACGCAGTA-1"</span><span class="p">]</span>
+<span class="n">smk</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">coordinate_maps</span><span class="p">(</span>
+    <span class="n">centers</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Assigned centers"</span><span class="p">:</span> <span class="n">assigned</span><span class="p">,</span> <span class="s2">"MSR (inferred)"</span><span class="p">:</span> <span class="n">msr</span><span class="p">},</span> <span class="n">image</span><span class="o">=</span><span class="n">image</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mi">1790</span><span class="p">,</span> <span class="mi">1440</span><span class="p">,</span> <span class="mi">2180</span><span class="p">,</span> <span class="mi">1830</span><span class="p">),</span>
+    <span class="n">highlight</span><span class="o">=</span><span class="n">highlight</span><span class="p">,</span> <span class="n">diameter</span><span class="o">=</span><span class="n">diameter</span><span class="p">,</span> <span class="n">um_per_unit</span><span class="o">=</span><span class="mi">55</span> <span class="o">/</span> <span class="n">diameter</span><span class="p">,</span> <span class="n">scale_bar</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><img alt="Continuous cell coordinates, figure 2" src="_images/coordinates-figure-2.png" /></p>
+</section>
 <section id="spot-based-positions">
 <h3>Spot-based positions<a class="headerlink" href="#spot-based-positions" title="Link to this heading">¶</a></h3>
 <p>CMAP and CellRefiner use forces. SWOT samples a disk. SpaTrio uses expression correlations. Density moves the whole group by one shared offset.</p>
@@ -370,23 +394,21 @@
 <section id="compare-the-same-field">
 <h2>Compare the same field<a class="headerlink" href="#compare-the-same-field" title="Link to this heading">¶</a></h2>
 <p>The same colors track cells from three spots in every panel. Overlapping cells can share a dot. This section has no independent cell identity ground truth.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">centers</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">obsm</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">query</span><span class="o">.</span><span class="n">obs_names</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">])</span>
-<span class="n">highlight</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CTGACGTCCTGGTTGG-1"</span><span class="p">,</span> <span class="s2">"AAGTCGTTAATGCAGG-1"</span><span class="p">,</span> <span class="s2">"CGAGTCGCACGCAGTA-1"</span><span class="p">]</span>
-<span class="n">smk</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">coordinate_maps</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">smk</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">coordinate_maps</span><span class="p">(</span>
     <span class="n">centers</span><span class="p">,</span> <span class="n">runs</span><span class="p">,</span> <span class="n">image</span><span class="o">=</span><span class="n">image</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mi">1790</span><span class="p">,</span> <span class="mi">1440</span><span class="p">,</span> <span class="mi">2180</span><span class="p">,</span> <span class="mi">1830</span><span class="p">),</span>
     <span class="n">highlight</span><span class="o">=</span><span class="n">highlight</span><span class="p">,</span> <span class="n">diameter</span><span class="o">=</span><span class="n">diameter</span><span class="p">,</span> <span class="n">um_per_unit</span><span class="o">=</span><span class="mi">55</span> <span class="o">/</span> <span class="n">diameter</span><span class="p">,</span> <span class="n">scale_bar</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
-<p><img alt="Continuous cell coordinates, figure 2" src="_images/coordinates-figure-2.png" /></p>
+<p><img alt="Continuous cell coordinates, figure 3" src="_images/coordinates-figure-3.png" /></p>
 </section>
 </section>
 
         </article>
       </div>
       <footer>
-        
+
         <div class="related-pages">
           <a class="next-page" href="hd.html">
               <div class="page-info">
@@ -403,9 +425,9 @@
                 <div class="context">
                   <span>Previous</span>
                 </div>
-                
+
                 <div class="title">Cells per spot and within-spot localization</div>
-                
+
               </div>
             </a>
         </div>
@@ -415,20 +437,20 @@
                 Copyright &#169; 2026, SpatialMapKit contributors
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
-            
+
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+
           </div>
           <div class="right-details">
-            
+
           </div>
         </div>
-        
+
       </footer>
     </div>
     <aside class="toc-drawer">
-      
-      
+
+
       <div class="toc-sticky toc-scroll">
         <div class="toc-title-container">
           <span class="toc-title">
@@ -445,6 +467,7 @@
 <li><a class="reference internal" href="#explore-the-tissue">Explore the tissue</a></li>
 <li><a class="reference internal" href="#run-mapping">Run mapping</a></li>
 <li><a class="reference internal" href="#infer-continuous-positions">Infer continuous positions</a><ul>
+<li><a class="reference internal" href="#spot-centers-and-experimental-msr">Spot centers and experimental MSR</a></li>
 <li><a class="reference internal" href="#spot-based-positions">Spot-based positions</a></li>
 <li><a class="reference internal" href="#weighted-coordinates">Weighted coordinates</a></li>
 <li><a class="reference internal" href="#section-wide-prediction">Section-wide prediction</a></li>
@@ -458,8 +481,8 @@
           </div>
         </div>
       </div>
-      
-      
+
+
     </aside>
   </div>
 </div><script src="_static/documentation_options.js?v=3b5cce75"></script>

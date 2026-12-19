@@ -55,7 +55,7 @@ plt.show()
 
 ## Run mapping
 
-Keep the Tangram Refinement assignments and the cell-to-spot probabilities. Use the training genes alone for all nine methods.
+Keep the Tangram Refinement assignments and the cell-to-spot probabilities. Use the training genes alone for all methods.
 
 ```python
 capacity = smk.pp.estimate_cells_per_spot(query, method="cytospace", features=genes)
@@ -88,6 +88,35 @@ locate = result.refine_coordinates
 options = dict(seed=50, radius=diameter / 2)
 runs = {}
 ```
+
+### Spot centers and experimental MSR
+
+The default returns each assigned spot center. MSR estimates offsets from mapping scores and neighboring RNA without changing spot membership. Use the capture diameter in the same units as the coordinates. Segmentation is optional. With registered nuclei, `constraint="soft"` attracts positions toward nearby nuclei and `constraint="hard"` matches them one-to-one where possible.
+
+Use MSR to explore possible arrangements within a spot. Across three Xenium datasets with simulated spots, continuous MSR did not reduce mean localization error relative to spot centers. Nuclear matching was close to chance. Avoid interpreting inferred positions as measured contacts or individual cell identities.
+
+```python
+assigned = locate()
+msr = locate(method="msr", spot_diameter=diameter)
+assert assigned[["reference_id", "spatial_id"]].equals(msr[["reference_id", "spatial_id"]])
+print(msr.location_status.value_counts().to_dict())
+```
+
+```text
+{'inferred': 553, 'low_information': 17}
+```
+
+```python
+centers = pd.DataFrame(query.obsm["spatial"], index=query.obs_names, columns=["x", "y"])
+highlight = ["CTGACGTCCTGGTTGG-1", "AAGTCGTTAATGCAGG-1", "CGAGTCGCACGCAGTA-1"]
+smk.pl.coordinate_maps(
+    centers, {"Assigned centers": assigned, "MSR (inferred)": msr}, image=image, bounds=(1790, 1440, 2180, 1830),
+    highlight=highlight, diameter=diameter, um_per_unit=55 / diameter, scale_bar=100,
+)
+plt.show()
+```
+
+![Continuous cell coordinates, figure 2](_static/coordinates-figure-2.png)
 
 ### Spot-based positions
 
@@ -124,8 +153,6 @@ runs["scSpace"] = locate(method="scspace", **options)
 The same colors track cells from three spots in every panel. Overlapping cells can share a dot. This section has no independent cell identity ground truth.
 
 ```python
-centers = pd.DataFrame(query.obsm["spatial"], index=query.obs_names, columns=["x", "y"])
-highlight = ["CTGACGTCCTGGTTGG-1", "AAGTCGTTAATGCAGG-1", "CGAGTCGCACGCAGTA-1"]
 smk.pl.coordinate_maps(
     centers, runs, image=image, bounds=(1790, 1440, 2180, 1830),
     highlight=highlight, diameter=diameter, um_per_unit=55 / diameter, scale_bar=100,
@@ -133,4 +160,4 @@ smk.pl.coordinate_maps(
 plt.show()
 ```
 
-![Continuous cell coordinates, figure 2](_static/coordinates-figure-2.png)
+![Continuous cell coordinates, figure 3](_static/coordinates-figure-3.png)
